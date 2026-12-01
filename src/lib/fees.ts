@@ -14,7 +14,10 @@ export const MIN_ORDER_AMOUNT_REASON =
   "so the freelancer still receives at least $10 after fees and can cash it out to a bank";
 
 /** "11.364" -> "11.36", "0.636" -> "0.64": amounts shown in the UI, to the cent. */
-export function formatUsdc(amount: string | number): string {
+export function toCents(amount: string | number): string {
   const value = typeof amount === "number" ? amount : Number(amount);
   return Number.isFinite(value) ? value.toFixed(2) : "0.00";
 }
+
+// Backward compatibility: retain old name for internal usage.
+export const formatUsdc = toCents;
