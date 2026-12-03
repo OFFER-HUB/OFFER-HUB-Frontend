@@ -409,7 +409,15 @@ export function BuyerActionPanel({
         </div>
       )}
 
-      {["RELEASED", "REFUNDED", "CLOSED"].includes(status) && (
+      {(status === "CANCELLED" || status === "EXPIRED") && (
+        <div className="p-4 rounded-xl bg-background border border-black/5 text-center">
+          <p className="text-xs font-semibold text-text-secondary">
+            {status === "CANCELLED" ? "This order was cancelled." : "This order expired before it was paid."}
+          </p>
+        </div>
+      )}
+
+      {["COMPLETED", "RELEASED", "REFUNDED", "CLOSED"].includes(status) && (
         <div className="p-4 rounded-xl bg-background border border-black/5 text-center">
           <p className="text-xs font-semibold text-text-secondary">
             This order has been completed and settled.
