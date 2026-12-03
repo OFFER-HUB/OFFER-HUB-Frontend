@@ -98,4 +98,15 @@ describe("useOrderRoles — payout tracker only follows a real release", () => {
     const r = roles({ ...ORDER, status: "CLOSED" });
     expect(r.isPayoutExpected).toBe(false);
   });
+
+  it.each([
+    ["COMPLETED", true],
+    ["CANCELLED", false],
+    ["EXPIRED", false],
+    ["REFUNDED", false],
+  ] as const)("offers the review on a %s order: %s", (status, expected) => {
+    const r = roles({ ...ORDER, status });
+
+    expect(r.canLeaveReview).toBe(expected);
+  });
 });

@@ -44,8 +44,12 @@ export const ORDER_STEP_LABELS: Partial<Record<OrderStatus, OrderStepInfo>> = {
   ESCROW_FUNDING: { step: 4, label: "Processing...", action: "Processing", nextLabel: null },
   IN_PROGRESS: { step: 5, label: "Work in Progress", action: null, nextLabel: null },
   DELIVERED: { step: 5, label: "Delivered", action: null, nextLabel: null },
+  REVISION_REQUESTED: { step: 5, label: "Changes Requested", action: null, nextLabel: null },
   RELEASED: { step: 6, label: "Payment Released", action: null, nextLabel: null },
   REFUNDED: { step: 6, label: "Refunded", action: null, nextLabel: null },
+  COMPLETED: { step: 7, label: "Completed", action: null, nextLabel: null },
+  CANCELLED: { step: 1, label: "Cancelled", action: null, nextLabel: null },
+  EXPIRED: { step: 1, label: "Expired", action: null, nextLabel: null },
   CLOSED: { step: 7, label: "Completed", action: null, nextLabel: null },
 };
 

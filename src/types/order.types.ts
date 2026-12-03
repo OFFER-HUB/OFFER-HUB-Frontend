@@ -8,12 +8,36 @@ export type OrderStatus =
   | 'ESCROW_FUNDED'
   | 'IN_PROGRESS'
   | 'DELIVERED'
+  | 'REVISION_REQUESTED'
   | 'RELEASE_REQUESTED'
   | 'RELEASED'
   | 'REFUND_REQUESTED'
   | 'REFUNDED'
   | 'DISPUTED'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'EXPIRED'
+  /** Legacy: only orders the API could not classify. */
   | 'CLOSED';
+
+/** Orders that will never change again. */
+export const TERMINAL_ORDER_STATUSES: ReadonlySet<OrderStatus> = new Set<OrderStatus>([
+  'COMPLETED',
+  'REFUNDED',
+  'CANCELLED',
+  'EXPIRED',
+  'CLOSED',
+]);
+
+/**
+ * Orders that count as finished work. `CLOSED` and `RELEASED` are kept so the
+ * UI works against an API from before `COMPLETED` existed.
+ */
+export const COMPLETED_ORDER_STATUSES: ReadonlySet<OrderStatus> = new Set<OrderStatus>([
+  'COMPLETED',
+  'RELEASED',
+  'CLOSED',
+]);
 
 export type OrderSource = 'DIRECT' | 'SERVICE' | 'APPLICATION';
 
@@ -165,10 +189,14 @@ export const ORDER_STATUS_CONFIG: Record<OrderStatus, { label: string; color: st
   ESCROW_FUNDED: { label: 'Escrow Funded', color: 'text-success', bg: 'bg-success/10' },
   IN_PROGRESS: { label: 'In Progress', color: 'text-primary', bg: 'bg-primary/10' },
   DELIVERED: { label: 'Delivered', color: 'text-warning', bg: 'bg-warning/10' },
+  REVISION_REQUESTED: { label: 'Changes Requested', color: 'text-warning', bg: 'bg-warning/10' },
   RELEASE_REQUESTED: { label: 'Release Requested', color: 'text-warning', bg: 'bg-warning/10' },
   RELEASED: { label: 'Released', color: 'text-success', bg: 'bg-success/10' },
   REFUND_REQUESTED: { label: 'Refund Requested', color: 'text-warning', bg: 'bg-warning/10' },
   REFUNDED: { label: 'Refunded', color: 'text-warning', bg: 'bg-warning/10' },
   DISPUTED: { label: 'Disputed', color: 'text-error', bg: 'bg-error/10' },
+  COMPLETED: { label: 'Completed', color: 'text-success', bg: 'bg-success/10' },
+  CANCELLED: { label: 'Cancelled', color: 'text-text-secondary', bg: 'bg-text-secondary/10' },
+  EXPIRED: { label: 'Expired', color: 'text-text-secondary', bg: 'bg-text-secondary/10' },
   CLOSED: { label: 'Closed', color: 'text-text-secondary', bg: 'bg-text-secondary/10' },
 };

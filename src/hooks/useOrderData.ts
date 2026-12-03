@@ -5,7 +5,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { getOrderById } from "@/lib/api/orders";
 import { getOrderReview } from "@/lib/api/reviews";
 import { ORDER_LOAD_ERRORS } from "@/constants/order-messages";
-import type { Order, OrderStatus } from "@/types/order.types";
+import { TERMINAL_ORDER_STATUSES, type Order } from "@/types/order.types";
 import type { OrderReview } from "@/types/review.types";
 
 export interface UseOrderDataResult {
@@ -33,9 +33,6 @@ export interface UseOrderDataResult {
   /** True only while a manually-triggered refetch is in flight — drives the refresh button's spinner. */
   isRefetching: boolean;
 }
-
-/** Nothing changes on an order once it reaches this status — stop polling. */
-const TERMINAL_STATUS: OrderStatus = 'CLOSED';
 
 /** How often the order is re-read in the background while the tab is visible. */
 const POLL_INTERVAL_MS = 15_000;
@@ -136,10 +133,12 @@ export function useOrderData(orderId: string): UseOrderDataResult {
   // Background polling: the other party's uploads, notes, and status changes
   // only ever landed once this page was reloaded — nothing refreshed the
   // order on its own. Paused while the tab is hidden (no point polling a
-  // page nobody is looking at) and stopped once the order is CLOSED, since
+  // page nobody is looking at) and stopped once the order is finished, since
   // nothing on it changes again after that.
+  const isFinished = order ? TERMINAL_ORDER_STATUSES.has(order.status) : false;
+
   useEffect(() => {
-    if (!token || !orderId || order?.status === TERMINAL_STATUS) return;
+    if (!token || !orderId || isFinished) return;
 
     let intervalId: ReturnType<typeof setInterval> | null = null;
 
@@ -180,7 +179,7 @@ export function useOrderData(orderId: string): UseOrderDataResult {
       stop();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [token, orderId, order?.status]);
+  }, [token, orderId, isFinished]);
 
   const dismissLoadError = useCallback(() => setLoadError(null), []);
 

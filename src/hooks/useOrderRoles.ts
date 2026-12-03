@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useAuthStore } from "@/stores/auth-store";
-import type { Order, OrderParticipant } from "@/types/order.types";
+import { COMPLETED_ORDER_STATUSES, type Order, type OrderParticipant } from "@/types/order.types";
 import type { OrderReview } from "@/types/review.types";
 
 export interface UseOrderRolesParams {
@@ -64,7 +64,7 @@ export function useOrderRoles({
       order?.status === "DELIVERED" || order?.metadata?.completedBySeller === true;
     const hasCompletedMilestone = order?.milestones?.some((m) => m.status === "COMPLETED") ?? false;
     const refundRequiresDispute = order?.status === "DELIVERED" || hasCompletedMilestone;
-    const isOrderComplete = order?.status === "RELEASED" || order?.status === "CLOSED";
+    const isOrderComplete = Boolean(order && COMPLETED_ORDER_STATUSES.has(order.status));
     const isPayoutExpected =
       order?.escrow?.status === "RELEASED" || order?.escrow?.status === "RELEASING";
 
