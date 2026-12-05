@@ -35,8 +35,9 @@ export function EscrowDetailsCard({
 }: EscrowDetailsCardProps): React.JSX.Element {
   const [copied, setCopied] = useState(false);
   const contractId = escrow.trustlessContractId;
-  const isSettled = orderStatus === "CLOSED" || escrow.status === FUNDED_ESCROW_STATUS;
-  const displayStatus = orderStatus === "CLOSED" ? COMPLETED_LABEL : escrow.status;
+  const isCompleted = orderStatus === "COMPLETED" || orderStatus === "CLOSED";
+  const isSettled = isCompleted || escrow.status === FUNDED_ESCROW_STATUS;
+  const displayStatus = isCompleted ? COMPLETED_LABEL : escrow.status;
 
   const copyAddress = useCallback(async (): Promise<void> => {
     if (!contractId) return;

@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
+import { COMPLETED_ORDER_STATUSES } from "@/types/order.types";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { NEUMORPHIC_CARD, PRIMARY_BUTTON, ICON_BUTTON } from "@/lib/styles";
 import { SERVICE_CATEGORIES } from "@/data/service.data";
@@ -208,6 +209,7 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
   const activeOrders = orders.filter((o) =>
     o.status === "IN_PROGRESS" ||
     o.status === "DELIVERED" ||
+    o.status === "REVISION_REQUESTED" ||
     o.status === "ORDER_CREATED" ||
     o.status === "FUNDS_RESERVED" ||
     o.status === "ESCROW_CREATING" ||
@@ -215,7 +217,7 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
     o.status === "ESCROW_FUNDED"
   );
   const completedOrders = orders.filter(
-    (o) => o.status === "RELEASED" || o.status === "CLOSED"
+    (o) => (COMPLETED_ORDER_STATUSES as ReadonlySet<string>).has(o.status)
   );
 
   return (

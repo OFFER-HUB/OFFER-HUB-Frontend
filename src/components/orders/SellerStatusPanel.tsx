@@ -51,7 +51,7 @@ export function SellerStatusPanel({
   onMarkCompleted,
   onRequestDispute,
 }: SellerStatusPanelProps): React.JSX.Element {
-  const wasRefunded = escrowStatus === "REFUNDED";
+  const wasRefunded = status === "REFUNDED" || escrowStatus === "REFUNDED";
   return (
     <div className={NEUMORPHIC_CARD}>
       <h2 className="text-lg font-semibold text-text-primary mb-4">Order Status</h2>
@@ -178,7 +178,16 @@ export function SellerStatusPanel({
         />
       )}
 
-      {(status === "RELEASED" || status === "CLOSED") &&
+      {(status === "CANCELLED" || status === "EXPIRED") && (
+        <OrderStatusCallout
+          tone="warning"
+          iconPath={ICON_PATHS.flag}
+          title={status === "CANCELLED" ? "Order Cancelled" : "Order Expired"}
+          description="This order ended before any funds were locked in escrow."
+        />
+      )}
+
+      {(status === "COMPLETED" || status === "RELEASED" || status === "REFUNDED" || status === "CLOSED") &&
         (wasRefunded ? (
           <OrderStatusCallout
             tone="warning"

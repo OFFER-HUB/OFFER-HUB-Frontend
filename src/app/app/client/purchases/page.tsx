@@ -21,6 +21,9 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: str
   COMPLETED: { label: "Completed", color: "text-success", bgColor: "bg-success/10" },
   RELEASED: { label: "Released", color: "text-success", bgColor: "bg-success/10" },
   REFUNDED: { label: "Refunded", color: "text-warning", bgColor: "bg-warning/10" },
+  REVISION_REQUESTED: { label: "Changes Requested", color: "text-warning", bgColor: "bg-warning/10" },
+  CANCELLED: { label: "Cancelled", color: "text-text-secondary", bgColor: "bg-gray-100" },
+  EXPIRED: { label: "Expired", color: "text-text-secondary", bgColor: "bg-gray-100" },
   CLOSED: { label: "Closed", color: "text-text-secondary", bgColor: "bg-gray-100" },
   DISPUTED: { label: "Disputed", color: "text-error", bgColor: "bg-error/10" },
 };
@@ -32,8 +35,8 @@ const STATUS_FILTER_OPTIONS = [
   { value: "IN_PROGRESS", label: "In Progress" },
   { value: "DELIVERED", label: "Delivered" },
   { value: "COMPLETED", label: "Completed" },
-  { value: "RELEASED", label: "Released" },
-  { value: "CLOSED", label: "Closed" },
+  { value: "REFUNDED", label: "Refunded" },
+  { value: "CANCELLED", label: "Cancelled" },
 ];
 
 export default function ClientPurchasesPage() {

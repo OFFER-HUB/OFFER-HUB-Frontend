@@ -22,6 +22,7 @@ const ACTIVE_STATUSES: Set<OrderStatus> = new Set([
   "ESCROW_FUNDED",
   "IN_PROGRESS",
   "DELIVERED",
+  "REVISION_REQUESTED",
   "RELEASE_REQUESTED",
   "REFUND_REQUESTED",
 ]);
@@ -481,10 +482,10 @@ export default function OrdersPage(): React.JSX.Element {
             >
               <option value="ALL">All Statuses</option>
               <option value="IN_PROGRESS">In Progress</option>
-              <option value="ESCROW_FUNDED">Escrow Funded</option>
               <option value="DELIVERED">Delivered</option>
-              <option value="RELEASED">Released</option>
-              <option value="CLOSED">Closed</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="REFUNDED">Refunded</option>
+              <option value="CANCELLED">Cancelled</option>
             </select>
           </div>
         </div>
