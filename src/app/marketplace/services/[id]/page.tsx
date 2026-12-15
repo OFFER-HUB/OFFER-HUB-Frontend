@@ -11,20 +11,16 @@ import { Toast } from "@/components/ui/Toast";
 import { Navbar } from "@/components/landing/Navbar";
 import { HireServiceModal } from "@/components/marketplace/HireServiceModal";
 import { useAuthStore } from "@/stores/auth-store";
+import { FaqAccordion } from "@/components/marketplace/FaqAccordion";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
-
-const CATEGORY_MAP: Record<string, string> = {
-  WEB_DEVELOPMENT: "Web Development",
-  MOBILE_DEVELOPMENT: "Mobile Development",
-  DESIGN: "Design & Creative",
-  WRITING: "Writing & Translation",
-  MARKETING: "Marketing & Sales",
-  VIDEO: "Video & Animation",
-  MUSIC: "Music & Audio",
-  DATA: "Data & Analytics",
-  OTHER: "Other Services",
-};
+import {
+  formatBudget,
+  formatMemberSince,
+  getMarketplaceCategoryLabel,
+  parseAverageRating,
+  parseBudget,
+} from "@/lib/marketplace-display";
 
 interface FAQItem {
   question: string;
@@ -68,7 +64,6 @@ export default function ServiceDetailPage(): React.JSX.Element {
   const [copiedServiceId, setCopiedServiceId] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [activeTab, setActiveTab] = useState<"overview" | "specialist" | "process" | "faq">("overview");
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   useEffect(() => {
     async function fetchService() {
@@ -156,18 +151,13 @@ export default function ServiceDetailPage(): React.JSX.Element {
     );
   }
 
-  const price = parseFloat(service.price);
-  const averageRating = service.averageRating ? parseFloat(service.averageRating) : null;
-  const category = CATEGORY_MAP[service.category] || service.category;
-  
+  const price = parseBudget(service.price);
+  const averageRating = parseAverageRating(service.averageRating);
+  const category = getMarketplaceCategoryLabel(service.category);
+
   const createdDate = formatDate(service.createdAt);
 
-  const memberSince = service.user?.createdAt
-    ? new Date(service.user.createdAt).toLocaleDateString("en-US", {
-        month: "short",
-        year: "numeric",
-      })
-    : null;
+  const memberSince = formatMemberSince(service.user?.createdAt);
 
   const freelancerFullName = [service.user?.firstName, service.user?.lastName].filter(Boolean).join(" ");
   const freelancerDisplayName = freelancerFullName || service.user?.username || service.user?.email?.split("@")[0] || "Specialist";
@@ -319,7 +309,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                   <Icon path={ICON_PATHS.currency} size="sm" className="text-primary" />
                   <div>
                     <p className="text-[10px] uppercase font-bold text-text-secondary tracking-wider">Fixed Price</p>
-                    <p className="text-xs font-bold text-text-primary font-mono">${price.toLocaleString()} USD</p>
+                    <p className="text-xs font-bold text-text-primary font-mono">${formatBudget(price)} USD</p>
                   </div>
                 </div>
 
@@ -665,35 +655,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    {PLATFORM_FAQS.map((faq, idx) => {
-                      const isOpen = openFaqIndex === idx;
-                      return (
-                        <div
-                          key={faq.question}
-                          className="rounded-2xl bg-white/60 shadow-[2px_2px_6px_#e2e8f0] border border-white overflow-hidden transition-all duration-200"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                            className="w-full flex items-center justify-between p-4 sm:p-5 text-left text-sm font-bold text-[#111827]"
-                          >
-                            <span>{faq.question}</span>
-                            <Icon
-                              path={isOpen ? ICON_PATHS.chevronDown : ICON_PATHS.chevronRight}
-                              size="sm"
-                              className="text-text-secondary flex-shrink-0"
-                            />
-                          </button>
-                          {isOpen && (
-                            <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-text-secondary leading-relaxed border-t border-black/5 pt-3">
-                              {faq.answer}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <FaqAccordion faqs={PLATFORM_FAQS} />
                 </div>
               )}
 
@@ -721,7 +683,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
 
                 <div className="flex items-baseline gap-2 mb-6">
                   <span className="text-4xl font-extrabold text-[#111827] tracking-tight font-mono">
-                    ${price.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+                    ${formatBudget(price)}
                   </span>
                   <span className="text-xs font-semibold text-text-secondary uppercase">USD</span>
                 </div>

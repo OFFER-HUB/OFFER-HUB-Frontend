@@ -12,20 +12,16 @@ import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Toast } from "@/components/ui/Toast";
 import { Navbar } from "@/components/landing/Navbar";
+import { FaqAccordion } from "@/components/marketplace/FaqAccordion";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
-
-const CATEGORY_MAP: Record<string, string> = {
-  WEB_DEVELOPMENT: "Web Development",
-  MOBILE_DEVELOPMENT: "Mobile Development",
-  DESIGN: "Design & Creative",
-  WRITING: "Writing & Translation",
-  MARKETING: "Marketing & Sales",
-  VIDEO: "Video & Animation",
-  MUSIC: "Music & Audio",
-  DATA: "Data & Analytics",
-  OTHER: "Other Services",
-};
+import {
+  formatBudget,
+  formatDeadlineLong,
+  formatMemberSince,
+  getMarketplaceCategoryLabel,
+  parseBudget,
+} from "@/lib/marketplace-display";
 
 interface FAQItem {
   question: string;
@@ -64,7 +60,6 @@ export default function OfferDetailPage(): React.JSX.Element {
   const [copiedOfferId, setCopiedOfferId] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [activeTab, setActiveTab] = useState<"overview" | "client" | "process" | "faq">("overview");
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const { token, isAuthenticated } = useAuthStore();
 
@@ -195,22 +190,13 @@ export default function OfferDetailPage(): React.JSX.Element {
     );
   }
 
-  const budget = parseFloat(offer.budget);
-  const deadline = new Date(offer.deadline).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  const category = CATEGORY_MAP[offer.category] || offer.category;
-  
+  const budget = parseBudget(offer.budget);
+  const deadline = formatDeadlineLong(offer.deadline);
+  const category = getMarketplaceCategoryLabel(offer.category);
+
   const createdDate = formatDate(offer.createdAt);
 
-  const memberSince = offer.user?.createdAt
-    ? new Date(offer.user.createdAt).toLocaleDateString("en-US", {
-        month: "short",
-        year: "numeric",
-      })
-    : null;
+  const memberSince = formatMemberSince(offer.user?.createdAt);
 
   const clientFullName = [offer.user?.firstName, offer.user?.lastName].filter(Boolean).join(" ");
   const clientDisplayName = clientFullName || offer.user?.username || offer.user?.email?.split("@")[0] || "Client";
@@ -356,7 +342,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                   <Icon path={ICON_PATHS.currency} size="sm" className="text-primary" />
                   <div>
                     <p className="text-[10px] uppercase font-bold text-text-secondary tracking-wider">Project Budget</p>
-                    <p className="text-xs font-bold text-text-primary font-mono">${budget.toLocaleString()} USD</p>
+                    <p className="text-xs font-bold text-text-primary font-mono">${formatBudget(budget)} USD</p>
                   </div>
                 </div>
 
@@ -723,35 +709,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    {OFFER_FAQS.map((faq, idx) => {
-                      const isOpen = openFaqIndex === idx;
-                      return (
-                        <div
-                          key={faq.question}
-                          className="rounded-2xl bg-white/60 shadow-[2px_2px_6px_#e2e8f0] border border-white overflow-hidden transition-all duration-200"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                            className="w-full flex items-center justify-between p-4 sm:p-5 text-left text-sm font-bold text-[#111827]"
-                          >
-                            <span>{faq.question}</span>
-                            <Icon
-                              path={isOpen ? ICON_PATHS.chevronDown : ICON_PATHS.chevronRight}
-                              size="sm"
-                              className="text-text-secondary flex-shrink-0"
-                            />
-                          </button>
-                          {isOpen && (
-                            <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-text-secondary leading-relaxed border-t border-black/5 pt-3">
-                              {faq.answer}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <FaqAccordion faqs={OFFER_FAQS} />
                 </div>
               )}
 
@@ -779,7 +737,7 @@ export default function OfferDetailPage(): React.JSX.Element {
 
                 <div className="flex items-baseline gap-2 mb-6">
                   <span className="text-4xl font-extrabold text-[#111827] tracking-tight font-mono">
-                    ${budget.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+                    ${formatBudget(budget)}
                   </span>
                   <span className="text-xs font-semibold text-text-secondary uppercase">USD</span>
                 </div>
