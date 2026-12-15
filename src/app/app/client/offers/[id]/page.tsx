@@ -17,78 +17,24 @@ import {
   NEUMORPHIC_CARD,
   NEUMORPHIC_INSET,
   ICON_BUTTON,
-  ICON_CONTAINER,
   ACTION_BUTTON_DEFAULT,
   ACTION_BUTTON_WARNING,
   ACTION_BUTTON_DANGER,
   ACTION_BUTTON_SUBTLE,
 } from "@/lib/styles";
-import { getOfferById, deleteOffer, updateOfferStatus, type Offer, type OfferCategory, type OfferAttachment } from "@/lib/api/offers";
+import { getOfferById, deleteOffer, updateOfferStatus, type OfferAttachment } from "@/lib/api/offers";
 import { getOfferApplications, updateApplicationStatus } from "@/lib/api/applications";
 import { ApplicationCard } from "@/components/offers/ApplicationCard";
 import type { Application } from "@/types/application.types";
 import { isOfferEligibleForDispute } from "@/lib/disputes/helpers";
 import { getRatingByOfferId, addRating } from "@/data/rating.data";
-import type { Applicant, ClientOfferDetail, OfferStatus } from "@/types/client-offer.types";
+import type { ClientOfferDetail } from "@/types/client-offer.types";
 import type { FreelancerRating } from "@/types/rating.types";
-
-function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-
-interface DetailItemProps {
-  icon: string;
-  iconBgColor: string;
-  label: string;
-  value: string;
-}
-
-function DetailItem({ icon, iconBgColor, label, value }: DetailItemProps): React.JSX.Element {
-  return (
-    <div className="flex items-center gap-3">
-      <div className={cn(ICON_CONTAINER, iconBgColor)}>
-        <Icon path={icon} size="sm" className="text-white" />
-      </div>
-      <div>
-        <p className="text-sm text-text-secondary">{label}</p>
-        <p className="font-semibold text-text-primary">{value}</p>
-      </div>
-    </div>
-  );
-}
-
-const CATEGORY_MAP: Record<OfferCategory, string> = {
-  WEB_DEVELOPMENT: "Web Development",
-  MOBILE_DEVELOPMENT: "Mobile Development",
-  DESIGN: "Design & Creative",
-  WRITING: "Writing & Translation",
-  MARKETING: "Marketing & Sales",
-  VIDEO: "Video & Animation",
-  MUSIC: "Music & Audio",
-  DATA: "Data & Analytics",
-  OTHER: "Other",
-};
-
-function mapApiOfferToDetail(apiOffer: Offer): ClientOfferDetail & { apiAttachments?: OfferAttachment[] } {
-  return {
-    id: apiOffer.id,
-    title: apiOffer.title,
-    description: apiOffer.description,
-    category: CATEGORY_MAP[apiOffer.category] || apiOffer.category,
-    budget: parseFloat(apiOffer.budget),
-    deadline: apiOffer.deadline.split("T")[0],
-    status: apiOffer.status.toLowerCase() as OfferStatus,
-    createdAt: apiOffer.createdAt.split("T")[0],
-    applicants: [], // TODO: Will be populated when applicants feature is added
-    hiredFreelancer: undefined,
-    attachments: undefined,
-    apiAttachments: apiOffer.attachments,
-  };
-}
+import { formatDate } from "@/lib/date-formatters";
+import {
+  mapApiOfferToDetail,
+} from "@/lib/client-offer";
+import { OfferDetailItem } from "@/components/offers/OfferDetailItem";
 
 export default function OfferPanelPage(): React.JSX.Element {
   const params = useParams();
@@ -97,7 +43,7 @@ export default function OfferPanelPage(): React.JSX.Element {
   const token = useAuthStore((state) => state.token);
   const [mounted, setMounted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [offer, setOffer] = useState<(ClientOfferDetail & { apiAttachments?: OfferAttachment[] }) | null>(null);
+  const [offer, setOffer] = useState<ClientOfferDetail & { apiAttachments?: OfferAttachment[] } | null>(null);
   const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
   const [existingRating, setExistingRating] = useState<FreelancerRating | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -109,8 +55,7 @@ export default function OfferPanelPage(): React.JSX.Element {
   useEffect(() => {
     setMode("client");
     setMounted(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [setMode]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -149,7 +94,7 @@ export default function OfferPanelPage(): React.JSX.Element {
         const apps = await getOfferApplications(token, offerId);
         setApplications(apps);
       } catch (error) {
-        console.error('Failed to fetch applications:', error);
+        console.error("Failed to fetch applications:", error);
       } finally {
         setIsLoadingApplications(false);
       }
@@ -162,12 +107,11 @@ export default function OfferPanelPage(): React.JSX.Element {
     if (!token || !offer) return;
 
     try {
-      await updateApplicationStatus(token, applicationId, { status: 'ACCEPTED' });
-      // Refresh applications
+      await updateApplicationStatus(token, applicationId, { status: "ACCEPTED" });
       const apps = await getOfferApplications(token, offer.id);
       setApplications(apps);
     } catch (error) {
-      console.error('Failed to accept application:', error);
+      console.error("Failed to accept application:", error);
       throw error;
     }
   }
@@ -176,12 +120,11 @@ export default function OfferPanelPage(): React.JSX.Element {
     if (!token || !offer) return;
 
     try {
-      await updateApplicationStatus(token, applicationId, { status: 'REJECTED' });
-      // Refresh applications
+      await updateApplicationStatus(token, applicationId, { status: "REJECTED" });
       const apps = await getOfferApplications(token, offer.id);
       setApplications(apps);
     } catch (error) {
-      console.error('Failed to reject application:', error);
+      console.error("Failed to reject application:", error);
       throw error;
     }
   }
@@ -277,7 +220,9 @@ export default function OfferPanelPage(): React.JSX.Element {
         <div className="lg:col-span-2 space-y-6">
           <div className={NEUMORPHIC_CARD}>
             <h2 className="text-lg font-semibold text-text-primary mb-4">Description</h2>
-            <p className="text-text-secondary whitespace-pre-line break-words">{offer.description}</p>
+            <p className="text-text-secondary whitespace-pre-line break-words">
+              {offer.description}
+            </p>
           </div>
 
           {offer.apiAttachments && offer.apiAttachments.length > 0 && (
@@ -288,10 +233,9 @@ export default function OfferPanelPage(): React.JSX.Element {
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                 {offer.apiAttachments.map((attachment) => {
                   const isImage = attachment.mimeType.startsWith("image/");
-                  const backendUrl = BACKEND_URL;
                   const fileUrl = attachment.url.startsWith("http")
                     ? attachment.url
-                    : `${backendUrl}${attachment.url}`;
+                    : `${BACKEND_URL}${attachment.url}`;
 
                   return (
                     <a
@@ -365,19 +309,19 @@ export default function OfferPanelPage(): React.JSX.Element {
           <div className={NEUMORPHIC_CARD}>
             <h2 className="text-lg font-semibold text-text-primary mb-4">Details</h2>
             <div className="space-y-4">
-              <DetailItem
+              <OfferDetailItem
                 icon={ICON_PATHS.currency}
                 iconBgColor="bg-primary"
                 label="Budget"
                 value={`$${offer.budget.toLocaleString()}`}
               />
-              <DetailItem
+              <OfferDetailItem
                 icon={ICON_PATHS.clock}
                 iconBgColor="bg-secondary"
                 label="Deadline"
                 value={formatDate(offer.deadline)}
               />
-              <DetailItem
+              <OfferDetailItem
                 icon={ICON_PATHS.users}
                 iconBgColor="bg-accent"
                 label="Applicants"
