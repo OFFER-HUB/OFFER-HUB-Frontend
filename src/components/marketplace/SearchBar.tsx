@@ -1,147 +1,93 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/cn";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 
-const locationOptions = [
-  { value: "Worldwide", label: "Worldwide" },
-  { value: "United States", label: "United States" },
-  { value: "Europe", label: "Europe" },
-  { value: "Asia", label: "Asia" },
-  { value: "Remote", label: "Remote Only" },
-];
+interface SearchBarProps {
+  /** Controlled text of the input (what the user is typing). */
+  value: string;
+  onChange: (value: string) => void;
+  /** Fired on submit (button or Enter). */
+  onSubmit: () => void;
+  /** Clears both the input and the applied search. */
+  onClear: () => void;
+  placeholder?: string;
+  className?: string;
+}
 
-export function SearchBar() {
-  const [location, setLocation] = useState("Worldwide");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsDropdownOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleSelectLocation = (value: string) => {
-    setLocation(value);
-    setIsDropdownOpen(false);
-  };
+/**
+ * Search form of the marketplace list pages.
+ *
+ * Controlled on purpose: the page decides when the typed text becomes the
+ * applied search term (on submit), so both the offers and the services page
+ * share the same behaviour instead of each hand-rolling the form.
+ */
+export function SearchBar({
+  value,
+  onChange,
+  onSubmit,
+  onClear,
+  placeholder = "Search...",
+  className,
+}: SearchBarProps): React.JSX.Element {
+  function handleSubmit(event: React.FormEvent): void {
+    event.preventDefault();
+    onSubmit();
+  }
 
   return (
-    <div
-      className={cn(
-        "flex items-center gap-4 p-3 rounded-3xl bg-white",
-        "shadow-[6px_6px_12px_#d1d5db,-6px_-6px_12px_#ffffff]"
-      )}
-    >
-      {/* Location Selector - Custom Dropdown */}
-      <div className="relative" ref={dropdownRef}>
-        <button
-          type="button"
-          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-          className={cn(
-            "flex items-center gap-2 px-4 py-2.5 rounded-xl",
-            "bg-background",
-            "shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]",
-            "hover:shadow-[inset_3px_3px_6px_#d1d5db,inset_-3px_-3px_6px_#ffffff]",
-            "transition-all duration-200"
-          )}
-        >
-          <svg className="h-5 w-5 text-primary flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span className="text-sm font-medium text-text-primary">{location}</span>
-          <svg
-            className={cn(
-              "h-4 w-4 text-text-secondary transition-transform duration-200",
-              isDropdownOpen && "rotate-180"
-            )}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-
-        {/* Dropdown Menu */}
-        {isDropdownOpen && (
-          <div
-            className={cn(
-              "absolute top-full left-0 mt-2 min-w-[180px] py-2 rounded-2xl bg-white z-50",
-              "shadow-[6px_6px_12px_#d1d5db,-6px_-6px_12px_#ffffff]",
-              "border border-border-light/50",
-              "animate-fade-in"
-            )}
-          >
-            {locationOptions.map((option, index) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => handleSelectLocation(option.value)}
-                className={cn(
-                  "w-full px-4 py-2.5 text-left text-sm transition-all duration-150",
-                  "opacity-0 animate-slide-in-right",
-                  location === option.value
-                    ? "bg-primary/10 text-primary font-medium"
-                    : "text-text-secondary hover:bg-background hover:text-text-primary hover:pl-5"
-                )}
-                style={{ animationDelay: `${index * 0.03}s`, animationFillMode: "forwards" }}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Search Input */}
+    <form onSubmit={handleSubmit} className={cn("max-w-4xl", className)}>
       <div
         className={cn(
-          "flex-1 flex items-center gap-2 px-4 py-2 rounded-xl",
-          "bg-background",
-          "shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
+          "flex items-center gap-3 p-3 rounded-3xl bg-white",
+          "shadow-[6px_6px_14px_#d1d5db,-6px_-6px_14px_#ffffff]",
+          "border border-white/80"
         )}
       >
-        <svg className="h-5 w-5 text-text-secondary/50 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <input
-          type="text"
-          placeholder="Search for jobs, skills, or companies..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+        <div
           className={cn(
-            "flex-1 py-0.5 text-sm text-text-primary placeholder-text-secondary/50",
-            "bg-transparent focus:outline-none"
+            "flex-1 flex items-center gap-3 px-5 py-3 rounded-2xl",
+            "bg-background",
+            "shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
           )}
-        />
-      </div>
+        >
+          <Icon
+            path={ICON_PATHS.search}
+            size="sm"
+            className="text-text-secondary/60 flex-shrink-0"
+          />
+          <input
+            type="text"
+            placeholder={placeholder}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            className="flex-1 bg-transparent text-sm text-text-primary placeholder-text-secondary/50 focus:outline-none"
+          />
+          {value && (
+            <button
+              type="button"
+              onClick={onClear}
+              className="p-1 rounded-full text-text-secondary hover:text-text-primary hover:bg-gray-200 transition-colors"
+              title="Clear search"
+            >
+              <Icon path={ICON_PATHS.close} size="sm" />
+            </button>
+          )}
+        </div>
 
-      {/* Search Button */}
-      <button
-        className={cn(
-          "p-2.5 rounded-xl flex-shrink-0",
-          "bg-primary text-white",
-          "hover:bg-primary-hover transition-all duration-200",
-          "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]",
-          "hover:shadow-[6px_6px_12px_#d1d5db,-6px_-6px_12px_#ffffff]",
-          "active:shadow-[inset_3px_3px_6px_rgba(0,0,0,0.2)]"
-        )}
-        aria-label="Search"
-      >
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-      </button>
-    </div>
+        <button
+          type="submit"
+          className={cn(
+            "px-7 py-3 rounded-2xl flex items-center gap-2 font-bold text-sm",
+            "bg-primary text-white transition-all duration-200 cursor-pointer flex-shrink-0",
+            "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]",
+            "hover:bg-primary-hover hover:shadow-[5px_5px_10px_#d1d5db,-5px_-5px_10px_#ffffff]",
+            "active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)]"
+          )}
+        >
+          <span>Search</span>
+        </button>
+      </div>
+    </form>
   );
 }
