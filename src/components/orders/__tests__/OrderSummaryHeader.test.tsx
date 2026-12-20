@@ -19,13 +19,13 @@ const ORDER: Order = {
 
 describe("OrderSummaryHeader — refresh button", () => {
   it("renders no refresh button when onRefresh is not provided", () => {
-    render(<OrderSummaryHeader order={ORDER} statusLabel="In progress" />);
+    render(<OrderSummaryHeader order={ORDER} />);
     expect(screen.queryByTitle("Refresh order")).not.toBeInTheDocument();
   });
 
   it("calls onRefresh when clicked", async () => {
     const onRefresh = vi.fn();
-    render(<OrderSummaryHeader order={ORDER} statusLabel="In progress" onRefresh={onRefresh} />);
+    render(<OrderSummaryHeader order={ORDER} onRefresh={onRefresh} />);
 
     await userEvent.click(screen.getByTitle("Refresh order"));
     expect(onRefresh).toHaveBeenCalledTimes(1);
@@ -35,7 +35,6 @@ describe("OrderSummaryHeader — refresh button", () => {
     render(
       <OrderSummaryHeader
         order={ORDER}
-        statusLabel="In progress"
         onRefresh={vi.fn()}
         isRefreshing
       />,
@@ -44,5 +43,22 @@ describe("OrderSummaryHeader — refresh button", () => {
     const button = screen.getByTitle("Refresh order");
     expect(button).toBeDisabled();
     expect(button.querySelector("svg")).toHaveClass("animate-spin");
+  });
+});
+
+describe("OrderSummaryHeader — status", () => {
+  it.each([
+    ["DISPUTED", "In dispute"],
+    ["ESCROW_FUNDED", "In progress"],
+    ["RELEASE_REQUESTED", "Releasing"],
+  ] as const)("shows the label of %s, not the raw value", (status, label) => {
+    render(<OrderSummaryHeader order={{ ...ORDER, status }} />);
+    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.queryByText(status)).not.toBeInTheDocument();
+  });
+
+  it("shows a late order as late", () => {
+    render(<OrderSummaryHeader order={{ ...ORDER, late: true }} />);
+    expect(screen.getByText("Late")).toBeInTheDocument();
   });
 });

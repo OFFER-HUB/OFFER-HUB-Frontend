@@ -7,7 +7,6 @@ import { DisputeResolutionForm } from "@/components/admin/disputes/DisputeResolu
 import { OrderSummaryHeader } from "@/components/orders/OrderSummaryHeader";
 import { BuyerActionPanel } from "@/components/orders/BuyerActionPanel";
 import { SellerStatusPanel } from "@/components/orders/SellerStatusPanel";
-import { resolveOrderStep } from "@/constants/order-steps";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Order, OrderStatus } from "@/types/order.types";
 import type { AdminDispute, ResolveDisputePayload } from "@/types/admin.types";
@@ -228,11 +227,10 @@ describe("Dispute & Refund Lifecycle Integration Flow (#448)", () => {
       ...BASE_ORDER,
       status: settledStatus,
     };
-    const step = resolveOrderStep(settledStatus);
 
     // 1. Order Summary Header reflects resolved status label
     const { unmount: unmountHeader } = render(
-      <OrderSummaryHeader order={settledOrder} statusLabel={step.label} />
+      <OrderSummaryHeader order={settledOrder} />
     );
     expect(screen.getByText("Refunded")).toBeInTheDocument();
     expect(screen.getByText("Brand Identity Design")).toBeInTheDocument();
@@ -261,15 +259,11 @@ describe("Dispute & Refund Lifecycle Integration Flow (#448)", () => {
       ...BASE_ORDER,
       status: releasedStatus,
     };
-    const step = resolveOrderStep(releasedStatus);
-
-    // Verify header status
-    expect(step.label).toBe("Payment Released");
 
     const { unmount: unmountHeader } = render(
-      <OrderSummaryHeader order={releasedOrder} statusLabel={step.label} />
+      <OrderSummaryHeader order={releasedOrder} />
     );
-    expect(screen.getByText("Payment Released")).toBeInTheDocument();
+    expect(screen.getByText("Releasing")).toBeInTheDocument();
     unmountHeader();
 
     // Verify buyer action panel settled message

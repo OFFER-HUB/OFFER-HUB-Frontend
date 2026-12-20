@@ -1,7 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ORDER_STATUS_CONFIG } from "@/types/order.types";
+import {
+  JOB_STATUS,
+  ORDER_STATUS,
+  PROPOSAL_STATUS,
+  REQUEST_STATUS,
+  type StatusEntry,
+} from "@/constants/status-map";
 
 const FILE = path.resolve(process.cwd(), "docs/standards/glossary.md");
 const glossary = readFileSync(FILE, "utf8");
@@ -22,9 +28,19 @@ describe("docs/standards/glossary.md", () => {
     }
   });
 
-  it("labels every order status", () => {
-    for (const status of Object.keys(ORDER_STATUS_CONFIG)) {
-      expect(glossary).toContain(`\`${status}\``);
+  it.each<[string, Record<string, StatusEntry>]>([
+    ["Order", ORDER_STATUS],
+    ["Job", JOB_STATUS],
+    ["Proposal", PROPOSAL_STATUS],
+    ["Request", REQUEST_STATUS],
+  ])("uses the labels of the status map in %s", (heading, map) => {
+    const section = glossary.split(`\n### ${heading}\n`)[1].split("\n### ")[0];
+    const rows = section.split("\n").filter((line) => line.startsWith("| `"));
+
+    for (const [status, { label }] of Object.entries(map)) {
+      if (status === "LATE" || status === "READY_TO_CLAIM") continue; // derived, not API values
+      const row = rows.find((line) => line.split("|")[1].includes(`\`${status}\``));
+      expect(row?.split("|")[2].trim(), status).toBe(label);
     }
   });
 

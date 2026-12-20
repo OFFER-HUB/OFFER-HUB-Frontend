@@ -48,8 +48,8 @@ test.describe("D2.1 client-side signing — Release Funds", () => {
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Done" }).click();
 
-    // resolveOrderStep's RELEASED label — the order was refetched after release.
-    await expect(page.getByText("Payment Released")).toBeVisible();
+    // The RELEASED label of the status map — the order was refetched after release.
+    await expect(page.getByText("Releasing", { exact: true })).toBeVisible();
   });
 
   test("simulated wallet rejection shows an error state with a retry option", async ({ page }) => {

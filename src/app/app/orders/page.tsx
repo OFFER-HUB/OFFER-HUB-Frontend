@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { listOrders } from "@/lib/api/orders";
 import type { Order, OrderStatus } from "@/types/order.types";
-import { ORDER_STATUS_CONFIG } from "@/types/order.types";
+import { getStatusEntry, ORDER_STATUS, toDisplayStatus } from "@/constants/status-map";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -30,6 +31,13 @@ const ACTIVE_STATUSES: Set<OrderStatus> = new Set([
   "REFUND_REQUESTED",
 ]);
 
+/** One option per label: several API statuses can share one. */
+const STATUS_LABELS = [...new Set(Object.values(ORDER_STATUS).map((entry) => entry.label))];
+
+function getStatusLabel(order: Order): string {
+  return getStatusEntry("order", toDisplayStatus(order)).label;
+}
+
 function getCounterpartyName(order: Order, isBuyer: boolean): string {
   const otherUser = isBuyer ? order.seller : order.buyer;
   if (!otherUser) return "Unknown";
@@ -46,12 +54,6 @@ function OrderCard({
   const isBuyer = order.buyerId === currentUserId;
   const counterpartyName = getCounterpartyName(order, isBuyer);
   const amount = parseFloat(order.amount);
-  const statusConfig = ORDER_STATUS_CONFIG[order.status] ?? {
-    label: order.status,
-    color: "text-text-secondary",
-    bg: "bg-text-secondary/10",
-  };
-  const isActive = ACTIVE_STATUSES.has(order.status);
 
   const formattedDate = formatDate(order.createdAt);
 
@@ -110,16 +112,7 @@ function OrderCard({
         </div>
 
         <div className="flex items-center gap-3">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold shrink-0",
-              statusConfig.bg,
-              statusConfig.color
-            )}
-          >
-            {isActive && <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />}
-            <span>{statusConfig.label}</span>
-          </span>
+          <StatusBadge kind="order" status={toDisplayStatus(order)} />
 
           <div className="w-8 h-8 rounded-full flex items-center justify-center bg-white shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff] text-text-secondary group-hover:text-primary group-hover:translate-x-0.5 transition-all">
             <Icon path={ICON_PATHS.chevronRight} size="sm" />
@@ -206,7 +199,7 @@ export default function OrdersPage(): React.JSX.Element {
 
     // Specific status dropdown filter
     if (statusFilter !== "ALL") {
-      result = result.filter((order) => order.status === statusFilter);
+      result = result.filter((order) => getStatusLabel(order) === statusFilter);
     }
 
     // Search query filter
@@ -484,12 +477,12 @@ export default function OrdersPage(): React.JSX.Element {
                 "outline-none"
               )}
             >
-              <option value="ALL">All Statuses</option>
-              <option value="IN_PROGRESS">In Progress</option>
-              <option value="DELIVERED">Delivered</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="REFUNDED">Refunded</option>
-              <option value="CANCELLED">Cancelled</option>
+              <option value="ALL">All statuses</option>
+              {STATUS_LABELS.map((label) => (
+                <option key={label} value={label}>
+                  {label}
+                </option>
+              ))}
             </select>
           </div>
         </div>

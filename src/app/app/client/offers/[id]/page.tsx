@@ -29,7 +29,7 @@ import { ApplicationCard } from "@/components/offers/ApplicationCard";
 import type { Application } from "@/types/application.types";
 import { isOfferEligibleForDispute } from "@/lib/disputes/helpers";
 import { getRatingByOfferId, addRating } from "@/data/rating.data";
-import type { Applicant, ClientOfferDetail, OfferStatus } from "@/types/client-offer.types";
+import type { ClientOfferDetail } from "@/types/client-offer.types";
 import type { FreelancerRating } from "@/types/rating.types";
 
 function formatDate(dateString: string): string {
@@ -81,7 +81,7 @@ function mapApiOfferToDetail(apiOffer: Offer): ClientOfferDetail & { apiAttachme
     category: CATEGORY_MAP[apiOffer.category] || apiOffer.category,
     budget: parseFloat(apiOffer.budget),
     deadline: apiOffer.deadline.split("T")[0],
-    status: apiOffer.status.toLowerCase() as OfferStatus,
+    status: apiOffer.status,
     createdAt: apiOffer.createdAt.split("T")[0],
     applicants: [], // TODO: Will be populated when applicants feature is added
     hiredFreelancer: undefined,
@@ -207,7 +207,7 @@ export default function OfferPanelPage(): React.JSX.Element {
 
     try {
       await updateOfferStatus(token, offer.id, { status: "CLOSED" });
-      setOffer((prev) => prev ? { ...prev, status: "closed" } : null);
+      setOffer((prev) => prev ? { ...prev, status: "CLOSED" } : null);
     } catch (error) {
       console.error("Failed to close offer:", error);
     } finally {
@@ -266,7 +266,7 @@ export default function OfferPanelPage(): React.JSX.Element {
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-text-primary">{offer.title}</h1>
           <div className="flex items-center gap-2 mt-1">
-            <StatusBadge status={offer.status} />
+            <StatusBadge kind="job" status={offer.status} />
             <span className="text-text-secondary">•</span>
             <span className="text-sm text-text-secondary">{offer.category}</span>
           </div>
@@ -386,7 +386,7 @@ export default function OfferPanelPage(): React.JSX.Element {
             </div>
           </div>
 
-          {offer.status === "completed" && offer.hiredFreelancer && (
+          {(offer.status === "FILLED" || offer.status === "COMPLETED") && offer.hiredFreelancer && (
             <div className={NEUMORPHIC_CARD}>
               <h2 className="text-lg font-semibold text-text-primary mb-4">
                 Hired Freelancer
@@ -432,7 +432,7 @@ export default function OfferPanelPage(): React.JSX.Element {
                 <Icon path={ICON_PATHS.edit} size="md" />
                 Edit job
               </Link>
-              {offer.status === "active" && (
+              {offer.status === "ACTIVE" && (
                 <button
                   onClick={handleCloseOffer}
                   disabled={isClosing}

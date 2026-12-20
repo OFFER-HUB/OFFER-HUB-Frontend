@@ -56,3 +56,6 @@ export interface ServiceOrder {
   deliveryDate: string;
   hasDispute: boolean;
 }
+
+/** A client's ask for a service, before an order exists. */
+export type ServiceRequestStatus = "REQUESTED" | "ACCEPTED" | "DECLINED" | "CANCELLED" | "EXPIRED";

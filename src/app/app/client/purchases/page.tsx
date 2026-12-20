@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useModeStore } from "@/stores/mode-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { getMyPurchases } from "@/lib/api/orders";
-import type { Order } from "@/types/order.types";
+import type { Order, OrderStatus } from "@/types/order.types";
+import { ORDER_STATUS, toDisplayStatus } from "@/constants/status-map";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { cn } from "@/lib/cn";
@@ -13,32 +15,16 @@ import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { pageTitle } from "@/lib/page-title";
 
-const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
-  ORDER_CREATED: { label: "Created", color: "text-blue-600", bgColor: "bg-blue-100" },
-  FUNDS_RESERVED: { label: "Funds Reserved", color: "text-yellow-600", bgColor: "bg-yellow-100" },
-  ESCROW_CREATING: { label: "Creating Escrow", color: "text-orange-600", bgColor: "bg-orange-100" },
-  ESCROW_FUNDING: { label: "Funding Escrow", color: "text-orange-600", bgColor: "bg-orange-100" },
-  IN_PROGRESS: { label: "In Progress", color: "text-primary", bgColor: "bg-primary/10" },
-  DELIVERED: { label: "Delivered", color: "text-warning", bgColor: "bg-warning/10" },
-  COMPLETED: { label: "Completed", color: "text-success", bgColor: "bg-success/10" },
-  RELEASED: { label: "Released", color: "text-success", bgColor: "bg-success/10" },
-  REFUNDED: { label: "Refunded", color: "text-warning", bgColor: "bg-warning/10" },
-  REVISION_REQUESTED: { label: "Changes Requested", color: "text-warning", bgColor: "bg-warning/10" },
-  CANCELLED: { label: "Cancelled", color: "text-text-secondary", bgColor: "bg-gray-100" },
-  EXPIRED: { label: "Expired", color: "text-text-secondary", bgColor: "bg-gray-100" },
-  CLOSED: { label: "Closed", color: "text-text-secondary", bgColor: "bg-gray-100" },
-  DISPUTED: { label: "Disputed", color: "text-error", bgColor: "bg-error/10" },
-};
-
-const STATUS_FILTER_OPTIONS = [
-  { value: "", label: "All Status" },
-  { value: "ORDER_CREATED", label: "Created" },
-  { value: "FUNDS_RESERVED", label: "Funds Reserved" },
-  { value: "IN_PROGRESS", label: "In Progress" },
-  { value: "DELIVERED", label: "Delivered" },
-  { value: "COMPLETED", label: "Completed" },
-  { value: "REFUNDED", label: "Refunded" },
-  { value: "CANCELLED", label: "Cancelled" },
+const FILTER_STATUSES: OrderStatus[] = [
+  "ORDER_CREATED",
+  "IN_PROGRESS",
+  "DELIVERED",
+  "REVISION_REQUESTED",
+  "DISPUTED",
+  "COMPLETED",
+  "REFUNDED",
+  "CANCELLED",
+  "EXPIRED",
 ];
 
 export default function ClientPurchasesPage() {
@@ -78,11 +64,6 @@ export default function ClientPurchasesPage() {
     fetchPurchases();
   }, [token, statusFilter]);
 
-
-  function getStatusConfig(status: string) {
-    return STATUS_CONFIG[status] || { label: status, color: "text-text-secondary", bgColor: "bg-gray-100" };
-  }
-
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
@@ -103,9 +84,10 @@ export default function ClientPurchasesPage() {
               "focus:outline-none"
             )}
           >
-            {STATUS_FILTER_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            <option value="">All statuses</option>
+            {FILTER_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {ORDER_STATUS[status].label}
               </option>
             ))}
           </select>
@@ -132,7 +114,6 @@ export default function ClientPurchasesPage() {
       ) : (
         <div className="space-y-4">
           {purchases.map((order) => {
-            const statusConfig = getStatusConfig(order.status);
             const metadata = order.metadata as Record<string, any> | null;
             const serviceTitle = metadata?.serviceTitle || order.title || "Service";
             const sellerName = getMarketplaceUserDisplayName(order.seller);
@@ -150,17 +131,11 @@ export default function ClientPurchasesPage() {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   {/* Left: Order Info */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h3 className="font-semibold text-text-primary truncate">
+                    <div className="flex flex-col items-start gap-2 mb-2 sm:flex-row sm:items-center sm:gap-3">
+                      <h3 className="max-w-full font-semibold text-text-primary truncate">
                         {serviceTitle}
                       </h3>
-                      <span className={cn(
-                        "px-2.5 py-1 rounded-full text-xs font-medium",
-                        statusConfig.bgColor,
-                        statusConfig.color
-                      )}>
-                        {statusConfig.label}
-                      </span>
+                      <StatusBadge kind="order" status={toDisplayStatus(order)} />
                     </div>
                     <div className="flex flex-wrap items-center gap-4 text-sm text-text-secondary">
                       <div className="flex items-center gap-1.5">

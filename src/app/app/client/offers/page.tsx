@@ -11,7 +11,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, PRIMARY_BUTTON } from "@/lib/styles";
 import { getMyOffers, deleteOffer, type Offer } from "@/lib/api/offers";
-import type { ClientOffer, FilterStatus, OfferStatus } from "@/types/client-offer.types";
+import { getStatusEntry, JOB_STATUS } from "@/constants/status-map";
+import type { ClientOffer } from "@/types/client-offer.types";
 import { pageTitle } from "@/lib/page-title";
 
 function mapApiOfferToClientOffer(offer: Offer): ClientOffer {
@@ -33,13 +34,22 @@ function mapApiOfferToClientOffer(offer: Offer): ClientOffer {
     category: categoryMap[offer.category] || offer.category,
     budget: parseFloat(offer.budget),
     deadline: offer.deadline.split("T")[0],
-    status: offer.status.toLowerCase() as OfferStatus,
+    status: offer.status,
     applicants: offer.applicantsCount,
     createdAt: offer.createdAt.split("T")[0],
   };
 }
 
-const FILTER_STATUSES: FilterStatus[] = ["all", "active", "pending", "closed"];
+const ALL_JOBS = "All";
+/** Filters go by label: several API statuses can share one. Nothing creates drafts yet. */
+const JOB_FILTERS = [
+  ALL_JOBS,
+  JOB_STATUS.ACTIVE.label,
+  JOB_STATUS.HIRING.label,
+  JOB_STATUS.FILLED.label,
+  JOB_STATUS.CLOSED.label,
+  JOB_STATUS.EXPIRED.label,
+];
 
 interface OfferRowProps {
   offer: ClientOffer;
@@ -71,7 +81,7 @@ function OfferRow({ offer, onDelete }: OfferRowProps): React.JSX.Element {
       </div>
 
       <div className="flex items-center gap-3">
-        <StatusBadge status={offer.status} />
+        <StatusBadge kind="job" status={offer.status} />
 
         <div className="flex items-center gap-2">
           <Link
@@ -119,13 +129,9 @@ function OfferRow({ offer, onDelete }: OfferRowProps): React.JSX.Element {
   );
 }
 
-function formatFilterLabel(status: FilterStatus): string {
-  return status.charAt(0).toUpperCase() + status.slice(1);
-}
-
-function countByStatus(offers: ClientOffer[], status: FilterStatus): number {
-  if (status === "all") return offers.length;
-  return offers.filter((o) => o.status === status).length;
+function filterJobs(offers: ClientOffer[], label: string): ClientOffer[] {
+  if (label === ALL_JOBS) return offers;
+  return offers.filter((offer) => getStatusEntry("job", offer.status).label === label);
 }
 
 export default function ManageOffersPage(): React.JSX.Element {
@@ -133,7 +139,7 @@ export default function ManageOffersPage(): React.JSX.Element {
   const token = useAuthStore((state) => state.token);
   const [mounted, setMounted] = useState(false);
   const [offers, setOffers] = useState<ClientOffer[]>([]);
-  const [filter, setFilter] = useState<FilterStatus>("all");
+  const [filter, setFilter] = useState(ALL_JOBS);
   const [isLoading, setIsLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -188,7 +194,7 @@ export default function ManageOffersPage(): React.JSX.Element {
     }
   }
 
-  const filteredOffers = filter === "all" ? offers : offers.filter((o) => o.status === filter);
+  const filteredOffers = filterJobs(offers, filter);
 
   return (
     <div className="space-y-6">
@@ -212,18 +218,18 @@ export default function ManageOffersPage(): React.JSX.Element {
         ) : (
           <>
             <div className="flex flex-wrap gap-2 mb-6">
-              {FILTER_STATUSES.map((status) => (
+              {JOB_FILTERS.map((label) => (
                 <button
-                  key={status}
-                  onClick={() => setFilter(status)}
+                  key={label}
+                  onClick={() => setFilter(label)}
                   className={cn(
                     "px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer",
-                    filter === status
+                    filter === label
                       ? "bg-primary text-white shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]"
                       : "text-text-secondary hover:text-text-primary hover:bg-background"
                   )}
                 >
-                  {formatFilterLabel(status)} ({countByStatus(offers, status)})
+                  {label} ({filterJobs(offers, label).length})
                 </button>
               ))}
             </div>
