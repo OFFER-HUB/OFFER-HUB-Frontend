@@ -82,7 +82,7 @@ export const ORDER_CLIPBOARD_MESSAGES = {
   failed: "Could not copy the address. Copy it manually instead.",
 } as const;
 
-/** Name shown in the review modal when the seller has no name, username or email. */
+/** Name shown in the review modal when the seller has no name or username. */
 export const DEFAULT_FREELANCER_LABEL = "the freelancer";
 
 /** Name stored on the review payload when the seller has none of the above. */

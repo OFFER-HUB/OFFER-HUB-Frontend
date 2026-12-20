@@ -13,6 +13,7 @@ import { HireServiceModal } from "@/components/marketplace/HireServiceModal";
 import { useAuthStore } from "@/stores/auth-store";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 const CATEGORY_MAP: Record<string, string> = {
   WEB_DEVELOPMENT: "Web Development",
@@ -170,7 +171,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
     : null;
 
   const freelancerFullName = [service.user?.firstName, service.user?.lastName].filter(Boolean).join(" ");
-  const freelancerDisplayName = freelancerFullName || service.user?.username || service.user?.email?.split("@")[0] || "Specialist";
+  const freelancerDisplayName = getMarketplaceUserDisplayName(service.user, "Specialist");
   const freelancerHandle = service.user?.username ? `@${service.user.username}` : null;
   const freelancerLocation = service.user?.location || service.user?.country || null;
   const professionalTitle = service.user?.professionalTitle || null;

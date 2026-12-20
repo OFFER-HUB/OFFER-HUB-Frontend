@@ -4,6 +4,7 @@ import {
   type MarketplaceOffer,
   type MarketplaceService,
 } from "@/lib/api/marketplace";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 export type SearchTab = "offers" | "services" | "freelancers";
 
@@ -257,11 +258,7 @@ export function sortFreelancerHits(
 ): FreelancerSearchHit[] {
   const copy = [...hits];
   const nameHit = (h: FreelancerSearchHit) => {
-    const u = h.user;
-    const name =
-      u.firstName && u.lastName
-        ? `${u.firstName} ${u.lastName}`
-        : u.username || u.email?.split("@")[0] || "";
+    const name = getMarketplaceUserDisplayName(h.user, "");
     return name + " " + h.services.map((s) => s.title).join(" ");
   };
   switch (sort) {

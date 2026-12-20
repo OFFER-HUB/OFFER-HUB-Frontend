@@ -5,6 +5,8 @@ import type {
   DisputeReason,
   DisputeStatus,
 } from "@/types/dispute.types";
+import type { OrderParticipant } from "@/types/order.types";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 /** Raw dispute shape returned by the API (with nested order). */
 export interface ApiDispute {
@@ -25,8 +27,8 @@ export interface ApiDispute {
     serviceId?: string | null;
     buyerId?: string;
     sellerId?: string;
-    buyer?: { id: string; email?: string | null };
-    seller?: { id: string; email?: string | null };
+    buyer?: OrderParticipant;
+    seller?: OrderParticipant;
     service?: { id: string; title?: string } | null;
   };
 }
@@ -91,11 +93,6 @@ function unwrapPayload<T>(json: unknown): T {
 
 export function unwrapApiResponse<T>(json: unknown): T {
   return unwrapPayload<T>(json);
-}
-
-function displayName(user?: { email?: string | null; id?: string }): string {
-  if (!user) return "Unknown";
-  return user.email?.split("@")[0] ?? user.id ?? "Unknown";
 }
 
 function mapEvidence(
@@ -242,8 +239,8 @@ export function mapApiDisputeToDispute(
     createdAt,
     updatedAt,
     resolution: api.decisionNote ?? undefined,
-    freelancerName: isSeller ? undefined : displayName(order?.seller),
-    clientName: isSeller ? displayName(order?.buyer) : undefined,
+    freelancerName: isSeller ? undefined : getMarketplaceUserDisplayName(order?.seller),
+    clientName: isSeller ? getMarketplaceUserDisplayName(order?.buyer, "Client") : undefined,
   };
 }
 

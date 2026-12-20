@@ -19,7 +19,6 @@ function buildOffer(overrides: Partial<MarketplaceOffer> = {}): MarketplaceOffer
     applicantsCount: 1,
     user: {
       id: "usr_1",
-      email: "josuemarin2009@example.com",
       username: "josuemarin",
       firstName: "Josue",
       lastName: "Marin",
@@ -32,24 +31,22 @@ function buildOffer(overrides: Partial<MarketplaceOffer> = {}): MarketplaceOffer
 }
 
 describe("OfferCard", () => {
-  it("shows the client's name, never the email", () => {
+  it("shows the client's full name", () => {
     render(<OfferCard offer={buildOffer()} />);
     expect(screen.getByText("Josue Marin")).toBeInTheDocument();
-    expect(screen.queryByText(/josuemarin2009/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/@/)).not.toBeInTheDocument();
   });
 
-  it("falls back to the username, then to the email's local part", () => {
+  it("falls back to the username, then to a generic label", () => {
     const noName = buildOffer({ user: { ...buildOffer().user, firstName: null, lastName: null } });
     const { unmount } = render(<OfferCard offer={noName} />);
     expect(screen.getByText("josuemarin")).toBeInTheDocument();
     unmount();
 
-    const onlyEmail = buildOffer({
+    const noUsername = buildOffer({
       user: { ...buildOffer().user, firstName: null, lastName: null, username: null },
     });
-    render(<OfferCard offer={onlyEmail} />);
-    expect(screen.getByText("josuemarin2009")).toBeInTheDocument();
+    render(<OfferCard offer={noUsername} />);
+    expect(screen.getAllByText("Client")[0]).toBeInTheDocument();
   });
 
   it("shows the profile photo when there is one, initials when there is not", () => {

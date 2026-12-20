@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import type { MarketplaceService } from "@/lib/api/marketplace";
 import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 export interface HireServiceModalProps {
   isOpen: boolean;
@@ -26,8 +27,7 @@ export function HireServiceModal({
 
   const price = parseFloat(service.price);
   const freelancerFullName = [service.user?.firstName, service.user?.lastName].filter(Boolean).join(" ");
-  const freelancerDisplayName =
-    freelancerFullName || service.user?.username || service.user?.email?.split("@")[0] || "Specialist";
+  const freelancerDisplayName = getMarketplaceUserDisplayName(service.user, "Specialist");
   const freelancerHandle = service.user?.username ? `@${service.user.username}` : null;
   const professionalTitle = service.user?.professionalTitle || null;
 
@@ -128,8 +128,7 @@ export function HireServiceModal({
                 {freelancerDisplayName}
               </p>
               <p className="text-[11px] text-text-secondary truncate">
-                {professionalTitle ? `${professionalTitle} • ` : ""}
-                {freelancerHandle || service.user?.email}
+                {[professionalTitle, freelancerHandle].filter(Boolean).join(" • ")}
               </p>
             </div>
           </div>

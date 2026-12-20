@@ -6,6 +6,7 @@ import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import type { MarketplaceService } from "@/lib/api/marketplace";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { useFavoritesStore } from "@/stores/favorites-store";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 interface ServiceCardProps {
   service: MarketplaceService;
@@ -30,10 +31,7 @@ export function ServiceCard({ service, className }: ServiceCardProps): React.JSX
   const categoryLabel = CATEGORY_MAP[service.category] || service.category;
   const rating = service.averageRating ? parseFloat(service.averageRating) : 5.0;
 
-  const displayName =
-    service.user?.firstName && service.user?.lastName
-      ? `${service.user.firstName} ${service.user.lastName}`
-      : service.user?.username || service.user?.email?.split("@")[0] || "Freelancer";
+  const displayName = getMarketplaceUserDisplayName(service.user);
 
   const handle = service.user?.username ? `@${service.user.username}` : null;
 

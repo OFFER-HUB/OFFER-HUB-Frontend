@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import type { FreelancerSearchHit } from "@/lib/api/search";
 import { HighlightedText } from "@/components/search/HighlightedText";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 const CATEGORY_MAP: Record<string, string> = {
   WEB_DEVELOPMENT: "Web Development",
@@ -33,8 +34,7 @@ export function FreelancerSearchCard({
   className,
 }: FreelancerSearchCardProps): React.JSX.Element {
   const u = hit.user;
-  const displayName =
-    u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.username || u.email?.split("@")[0] || "Freelancer";
+  const displayName = getMarketplaceUserDisplayName(u);
   const initials =
     u.firstName && u.lastName
       ? `${u.firstName.charAt(0)}${u.lastName.charAt(0)}`

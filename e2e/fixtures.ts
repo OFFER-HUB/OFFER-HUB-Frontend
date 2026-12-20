@@ -55,8 +55,8 @@ export function buildOrder(overrides: Partial<Order> = {}): Order {
     status: "IN_PROGRESS",
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-05T00:00:00.000Z",
-    buyer: { id: BUYER_ID, email: BUYER_USER.email, username: BUYER_USER.username },
-    seller: { id: SELLER_ID, email: "seller@e2e.test", username: "e2e_seller" },
+    buyer: { id: BUYER_ID, username: BUYER_USER.username },
+    seller: { id: SELLER_ID, username: "e2e_seller" },
     metadata: { completedBySeller: true },
     ...overrides,
   };

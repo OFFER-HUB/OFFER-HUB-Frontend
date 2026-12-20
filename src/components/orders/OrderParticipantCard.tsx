@@ -5,26 +5,9 @@ import { cn } from "@/lib/cn";
 import { NEUMORPHIC_CARD } from "@/lib/styles";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import type { OrderParticipant } from "@/types/order.types";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 const UNKNOWN_PARTICIPANT_LABEL = "Specialist";
-const UNKNOWN_INITIAL = "?";
-
-function resolveDisplayName(participant: OrderParticipant | undefined): string {
-  return (
-    participant?.name ||
-    participant?.username ||
-    participant?.email?.split("@")[0] ||
-    UNKNOWN_PARTICIPANT_LABEL
-  );
-}
-
-function resolveInitial(participant: OrderParticipant | undefined): string {
-  return (
-    (participant?.name || participant?.username)?.charAt(0) ||
-    participant?.email?.charAt(0) ||
-    UNKNOWN_INITIAL
-  ).toUpperCase();
-}
 
 interface OrderParticipantCardProps {
   title: string;
@@ -35,9 +18,9 @@ export function OrderParticipantCard({
   title,
   participant,
 }: OrderParticipantCardProps): React.JSX.Element {
-  const displayName = resolveDisplayName(participant);
+  const displayName = getMarketplaceUserDisplayName(participant, UNKNOWN_PARTICIPANT_LABEL);
   const handle = participant?.username ? `@${participant.username}` : null;
-  const initial = resolveInitial(participant);
+  const initial = participant ? displayName.charAt(0).toUpperCase() : "?";
 
   return (
     <div className={cn(NEUMORPHIC_CARD, "p-6 sm:p-7 flex flex-col justify-between")}>
@@ -52,9 +35,9 @@ export function OrderParticipantCard({
         </div>
 
         <div className="flex items-center gap-3.5 mb-5">
-          {participant?.avatar ? (
+          {participant?.avatarUrl ? (
             <img
-              src={participant.avatar}
+              src={participant.avatarUrl}
               alt={displayName}
               className="w-14 h-14 rounded-2xl object-cover shadow-[2px_2px_6px_#cbd5e1]"
             />
@@ -66,7 +49,6 @@ export function OrderParticipantCard({
           <div className="min-w-0 flex-1">
             <h3 className="font-bold text-base text-[#111827] truncate">{displayName}</h3>
             {handle && <p className="text-xs text-text-secondary">{handle}</p>}
-            <p className="text-xs text-text-secondary truncate mt-0.5">{participant?.email}</p>
           </div>
         </div>
       </div>

@@ -1,21 +1,21 @@
 /** The parts of a marketplace user that decide how their name is shown. */
 interface DisplayableUser {
-  email: string;
   username?: string | null;
   firstName?: string | null;
   lastName?: string | null;
 }
 
-type MarketplaceServiceUser = DisplayableUser;
-
 /**
- * Full name when both parts are present, otherwise the username, otherwise the
- * local part of the email address.
+ * Full name when both parts are present, otherwise the username, otherwise
+ * whichever name part there is, otherwise the fallback. Public users carry no email.
  */
-export function getMarketplaceUserDisplayName(user: MarketplaceServiceUser): string {
-  return user.firstName && user.lastName
-    ? `${user.firstName} ${user.lastName}`
-    : (user.username ?? user.email.split("@")[0]);
+export function getMarketplaceUserDisplayName(
+  user: DisplayableUser | null | undefined,
+  fallback = "Freelancer"
+): string {
+  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+  if (user?.firstName && user.lastName) return fullName;
+  return user?.username || fullName || fallback;
 }
 
 /** Upper-cased first letters of the first two space-separated words. */

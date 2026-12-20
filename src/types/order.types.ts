@@ -49,10 +49,10 @@ export interface OrderParticipantWallet {
 
 export interface OrderParticipant {
   id: string;
-  email: string;
-  name?: string;
-  username?: string;
-  avatar?: string;
+  username?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  avatarUrl?: string | null;
   /** Present when the API includes the participant's primary wallet. */
   wallet?: OrderParticipantWallet;
 }

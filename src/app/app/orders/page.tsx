@@ -11,6 +11,7 @@ import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, NEUMORPHIC_INPUT } from "@/lib/styles";
 import { formatDate } from "@/lib/date-formatters";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 type OrderTabFilter = "all" | "active" | "purchases" | "sales";
 
@@ -30,7 +31,7 @@ const ACTIVE_STATUSES: Set<OrderStatus> = new Set([
 function getCounterpartyName(order: Order, isBuyer: boolean): string {
   const otherUser = isBuyer ? order.seller : order.buyer;
   if (!otherUser) return "Unknown";
-  return otherUser.name || otherUser.username || otherUser.email?.split("@")[0] || "Unknown";
+  return getMarketplaceUserDisplayName(otherUser, "Unknown");
 }
 
 function OrderCard({
