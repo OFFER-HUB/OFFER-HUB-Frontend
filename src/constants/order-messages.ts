@@ -14,7 +14,7 @@ export interface OrderActionMessages {
 
 export const ORDER_ACTION_MESSAGES = {
   reserveFunds: {
-    success: "Order confirmed! Funds reserved successfully.",
+    success: "Order confirmed! Next, lock the payment in escrow.",
     failure: "Failed to confirm order",
   },
   createEscrow: {
@@ -42,7 +42,7 @@ export const ORDER_ACTION_MESSAGES = {
     failure: "Failed to open dispute",
   },
   requestRefund: {
-    success: "Refund requested. Funds will be returned to your wallet.",
+    success: "Refund requested. The funds go back to your wallet once it is confirmed on-chain.",
     failure: "Failed to request refund",
   },
   submitReview: {

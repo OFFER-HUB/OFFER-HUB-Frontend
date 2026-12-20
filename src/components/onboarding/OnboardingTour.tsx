@@ -41,10 +41,10 @@ const dashboardSteps: Step[] = [
     target: '[data-tour="balance-card"]',
     content: (
       <div className="py-1">
-        <h4 className="font-semibold text-text-primary mb-1">Your Balance</h4>
+        <h4 className="font-semibold text-text-primary mb-1">Your wallet</h4>
         <p className="text-sm text-text-secondary">
-          View your available funds and reserved amounts.
-          You can add funds or withdraw anytime.
+          See what is in your wallet and what is locked in escrow.
+          You can withdraw to your bank anytime.
         </p>
       </div>
     ),

@@ -13,7 +13,7 @@ describe("describeDeleteAccountError", () => {
 
   it("describes INSUFFICIENT_BALANCE", () => {
     const msg = describeDeleteAccountError(makeError("INSUFFICIENT_BALANCE"));
-    expect(msg).toMatch(/remaining balance/i);
+    expect(msg).toMatch(/money to withdraw/i);
   });
 
   it("describes INVALID_PASSWORD", () => {

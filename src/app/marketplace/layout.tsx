@@ -4,7 +4,7 @@ import { generatePageMetadata } from "@/lib/seo";
 export const metadata: Metadata = generatePageMetadata({
   title: "Marketplace",
   description:
-    "Browse thousands of skilled freelancers and services on OFFER HUB Marketplace. Find the perfect match for your project needs.",
+    "Hire freelancers and buy services on OfferHub. Payments are locked in a Stellar escrow and released to the freelancer's wallet.",
   path: "/marketplace",
 });
 

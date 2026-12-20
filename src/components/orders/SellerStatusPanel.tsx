@@ -66,7 +66,7 @@ export function SellerStatusPanel({
           )}
         >
           <OrderNoticeRow tone="warning" iconPath={ICON_PATHS.clock}>
-            Waiting for client to confirm the order and reserve funds.
+            Waiting for the client to confirm the order and lock the payment.
           </OrderNoticeRow>
         </div>
       )}

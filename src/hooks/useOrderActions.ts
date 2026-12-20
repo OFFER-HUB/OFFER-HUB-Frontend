@@ -59,7 +59,7 @@ export interface UseOrderActionsResult {
   showSuccess: (message: string) => void;
   dismissError: () => void;
   dismissSuccess: () => void;
-  /** Buyer confirms the order, reserving funds from their balance (custodial path). */
+  /** Client confirms the order, before locking the payment (legacy custodial wallets only). */
   handleReserveFunds: () => Promise<void>;
   /**
    * Buyer starts the escrow contract. For an EXTERNAL wallet, walks through

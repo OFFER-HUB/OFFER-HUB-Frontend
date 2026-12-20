@@ -705,7 +705,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                         <h4 className="font-bold text-sm text-[#111827]">Approval & Payout</h4>
                       </div>
                       <p className="text-xs text-text-secondary leading-relaxed pl-10">
-                        Upon client sign-off, escrowed funds are released directly to your wallet.
+                        When the client approves, the payment is released from the escrow straight to your wallet.
                       </p>
                     </div>
                   </div>

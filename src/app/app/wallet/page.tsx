@@ -41,7 +41,7 @@ export default function WalletPage(): React.JSX.Element {
         </div>
         <h1 className="mb-2 text-2xl font-bold text-text-primary">Wallet Access</h1>
         <p className="mb-6 text-text-secondary">
-          Sign in to your account to view your balance, ledger, and transactions.
+          Sign in to see your wallet, earnings and transactions.
         </p>
         <Link
           href="/login?redirect=/app/wallet"
