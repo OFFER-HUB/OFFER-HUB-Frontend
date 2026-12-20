@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { toDisplayStatus } from "@/constants/status-map";
 import type { Order } from "@/types/order.types";
 import { formatDate } from "@/lib/date-formatters";
+import { splitUsdc } from "@/lib/money";
 
 const SOURCE_LABEL: Record<Order["source"], string> = {
   SERVICE: "From a service",
@@ -31,7 +32,7 @@ export function OrderSummaryHeader({
   isRefreshing = false,
 }: OrderSummaryHeaderProps): React.JSX.Element {
   const [copiedId, setCopiedId] = useState(false);
-  const amount = parseFloat(order.amount);
+  const amount = splitUsdc(order.amount);
 
   const createdDate = formatDate(order.createdAt);
 
@@ -102,8 +103,8 @@ export function OrderSummaryHeader({
         <div className="flex items-center justify-between md:justify-end gap-6 pt-4 md:pt-0 border-t md:border-t-0 border-black/5">
           <div className="text-left md:text-right">
             <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">Order Amount</p>
-            <p className="text-2xl sm:text-3xl font-extrabold text-primary font-mono tracking-tight">
-              ${amount.toFixed(2)} <span className="text-xs text-text-secondary uppercase">USD</span>
+            <p className="text-2xl sm:text-3xl font-extrabold text-primary font-mono tracking-tight whitespace-nowrap">
+              {amount.value} <span className="text-[13px] text-text-secondary">{amount.unit}</span>
             </p>
           </div>
 

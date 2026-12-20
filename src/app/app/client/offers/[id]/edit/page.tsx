@@ -42,6 +42,7 @@ import {
 } from "@/data/client-offer.data";
 import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
 import { MIN_ORDER_AMOUNT_LABEL } from "@/lib/fees";
+import { formatUsdc } from "@/lib/money";
 
 const API_CATEGORIES: { value: OfferCategory | ""; label: string }[] = [
   { value: "", label: "Select a category" },
@@ -658,7 +659,7 @@ export default function EditOfferPage(): React.JSX.Element {
               {/* Budget */}
               <div className="space-y-2">
                 <label htmlFor="offer-budget" className="block text-xs font-semibold text-text-primary uppercase tracking-wider">
-                  Total Budget (USD) <span className="text-error">*</span>
+                  Total Budget (USDC) <span className="text-error">*</span>
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary font-bold">
@@ -767,7 +768,7 @@ export default function EditOfferPage(): React.JSX.Element {
                       Target Budget
                     </span>
                     <span className="text-base font-black text-primary">
-                      ${formData.budget ? Number(formData.budget).toFixed(2) : "0.00"}
+                      {formatUsdc(formData.budget || 0)}
                     </span>
                   </div>
                   <div className="text-right">

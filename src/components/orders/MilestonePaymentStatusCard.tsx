@@ -4,6 +4,7 @@ import { cn } from "@/lib/cn";
 import { NEUMORPHIC_CARD, NEUMORPHIC_INSET } from "@/lib/styles";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import type { Milestone } from "@/types/order.types";
+import { formatUsdc } from "@/lib/money";
 
 interface MilestonePaymentStatusCardProps {
   milestones: Milestone[];
@@ -74,7 +75,7 @@ export function MilestonePaymentStatusCard({
                 <p className="text-xs text-text-secondary">{STATUS_COPY[m.status]}</p>
               </div>
               <span className="text-sm font-semibold text-text-primary whitespace-nowrap">
-                ${Number(m.amount).toFixed(2)} USD
+                {formatUsdc(m.amount, { compact: true })}
               </span>
             </li>
           );

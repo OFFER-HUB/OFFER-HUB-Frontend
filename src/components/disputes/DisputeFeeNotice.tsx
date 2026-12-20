@@ -1,6 +1,6 @@
 "use client";
 
-import { formatUsdc } from "@/lib/fees";
+import { formatUsdc } from "@/lib/money";
 import { useFeeQuote } from "@/hooks/use-fee-quote";
 
 interface DisputeFeeNoticeProps {
@@ -19,7 +19,7 @@ export function DisputeFeeNotice({ orderAmount }: DisputeFeeNoticeProps): React.
   return (
     <p className="text-sm text-text-secondary mb-4 leading-relaxed" data-testid="dispute-fee-notice">
       Whatever the outcome, the escrow contract keeps its fees ({breakdown.platformFeePercent + breakdown.trustlessWorkFeePercent}
-      %): a full refund returns <strong className="text-text-primary">${formatUsdc(breakdown.payoutAmount)}</strong> to the
+      %): a full refund returns <strong className="text-text-primary">{formatUsdc(breakdown.payoutAmount)}</strong> to the
       client, and a full release pays the same to the freelancer.
     </p>
   );

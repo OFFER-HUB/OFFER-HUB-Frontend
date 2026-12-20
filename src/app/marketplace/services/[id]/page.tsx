@@ -14,6 +14,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
+import { formatUsdc, splitUsdc } from "@/lib/money";
 
 const CATEGORY_MAP: Record<string, string> = {
   WEB_DEVELOPMENT: "Web Development",
@@ -320,7 +321,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                   <Icon path={ICON_PATHS.currency} size="sm" className="text-primary" />
                   <div>
                     <p className="text-[10px] uppercase font-bold text-text-secondary tracking-wider">Fixed Price</p>
-                    <p className="text-xs font-bold text-text-primary font-mono">${price.toLocaleString()} USD</p>
+                    <p className="text-xs font-bold text-text-primary font-mono">{formatUsdc(price)}</p>
                   </div>
                 </div>
 
@@ -722,9 +723,9 @@ export default function ServiceDetailPage(): React.JSX.Element {
 
                 <div className="flex items-baseline gap-2 mb-6">
                   <span className="text-4xl font-extrabold text-[#111827] tracking-tight font-mono">
-                    ${price.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+                    {splitUsdc(price).value}
                   </span>
-                  <span className="text-xs font-semibold text-text-secondary uppercase">USD</span>
+                  <span className="text-xs font-semibold text-text-secondary">{splitUsdc(price).unit}</span>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-white/60 shadow-[inset_2px_2px_4px_#e2e8f0,inset_-2px_-2px_4px_#ffffff] mb-6 space-y-3 border border-white/80">

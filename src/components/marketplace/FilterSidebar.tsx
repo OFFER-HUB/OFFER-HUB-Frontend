@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { experienceOptions, availabilityOptions } from "@/data/marketplace.data";
+import { formatUsdc } from "@/lib/money";
 
 export function FilterSidebar() {
   const [salaryRange, setSalaryRange] = useState({ min: 300, max: 4600 });
@@ -40,7 +41,7 @@ export function FilterSidebar() {
         <div className="flex items-center justify-between mb-3">
           <label className="text-sm font-medium text-text-primary">Salary</label>
           <span className="px-3 py-1.5 text-xs font-medium bg-secondary text-white rounded-xl shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]">
-            ${salaryRange.max.toLocaleString()}
+            {formatUsdc(salaryRange.max, { compact: true })}
           </span>
         </div>
         <div className="relative py-2">
@@ -53,8 +54,8 @@ export function FilterSidebar() {
             className="range-neumorphic"
           />
           <div className="flex justify-between mt-3 text-xs text-text-secondary">
-            <span>${salaryRange.min}</span>
-            <span>$5k</span>
+            <span>{formatUsdc(salaryRange.min, { compact: true })}</span>
+            <span>{formatUsdc(5000, { compact: true })}</span>
           </div>
         </div>
       </div>

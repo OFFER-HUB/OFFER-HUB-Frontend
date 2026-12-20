@@ -316,8 +316,8 @@ describe("PayoutStatusCard", () => {
     });
 
     const value = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
-    expect(value("You send")).toBe("11.36 USDC");
-    expect(value("BlindPay fee")).toBe("$0.25");
+    expect(value("You send")).toBe("$11.36 USDC");
+    expect(value("BlindPay fee")).toBe("$0.25 USDC");
     expect(value("Exchange rate")).toBe("1 USDC = 18.00 MXN");
     expect(value("Arrives at your bank (est.)")).toBe("MX$204.48");
   });

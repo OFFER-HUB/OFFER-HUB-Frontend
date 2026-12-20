@@ -1,4 +1,4 @@
-import { formatUsdc } from "@/lib/fees";
+import { formatUsdc } from "@/lib/money";
 import type { FeeBreakdown } from "@/types/fees.types";
 
 export type FeeAudience = "client" | "freelancer";
@@ -16,10 +16,10 @@ interface FeeBreakdownLinesProps {
 export function FeeBreakdownLines({ breakdown, audience }: FeeBreakdownLinesProps): React.JSX.Element {
   const rows: { label: string; value: string; strong?: boolean }[] = [
     { label: audience === "client" ? "You pay" : "Order price", value: formatUsdc(breakdown.gross) },
-    { label: `Platform fee (${breakdown.platformFeePercent}%)`, value: `− ${formatUsdc(breakdown.platformFee)}` },
+    { label: `Platform fee (${breakdown.platformFeePercent}%)`, value: formatUsdc(-Number(breakdown.platformFee)) },
     {
       label: `Escrow network fee (${breakdown.trustlessWorkFeePercent}%)`,
-      value: `− ${formatUsdc(breakdown.trustlessWorkFee)}`,
+      value: formatUsdc(-Number(breakdown.trustlessWorkFee)),
     },
     {
       label: audience === "client" ? "Freelancer receives" : "You receive",
@@ -31,10 +31,10 @@ export function FeeBreakdownLines({ breakdown, audience }: FeeBreakdownLinesProp
   return (
     <dl className="space-y-2.5 text-xs" data-testid="fee-breakdown">
       {rows.map((row) => (
-        <div key={row.label} className="flex items-center justify-between text-text-secondary">
+        <div key={row.label} className="flex items-center justify-between gap-3 text-text-secondary">
           <dt>{row.label}</dt>
-          <dd className={row.strong ? "font-bold text-text-primary font-mono" : "font-semibold text-text-primary font-mono"}>
-            ${row.value}
+          <dd className={row.strong ? "font-bold text-text-primary font-mono whitespace-nowrap" : "font-semibold text-text-primary font-mono whitespace-nowrap"}>
+            {row.value}
           </dd>
         </div>
       ))}

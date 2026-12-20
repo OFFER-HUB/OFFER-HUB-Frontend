@@ -6,7 +6,6 @@ import { TransactionItem, getTransactionGroupLabel } from "./TransactionItem";
 
 interface TransactionListProps {
   transactions: WalletTransactionRow[];
-  currency: string;
   showRunningBalance: boolean;
   isLoading?: boolean;
   currentPage: number;
@@ -110,7 +109,6 @@ function Pagination({
 
 export function TransactionList({
   transactions,
-  currency,
   showRunningBalance,
   isLoading = false,
   currentPage,
@@ -185,7 +183,6 @@ export function TransactionList({
                   <TransactionItem
                     key={transaction.id}
                     transaction={transaction}
-                    currency={currency}
                     showRunningBalance={showRunningBalance}
                     variant="table"
                   />
@@ -199,7 +196,6 @@ export function TransactionList({
               <TransactionItem
                 key={transaction.id}
                 transaction={transaction}
-                currency={currency}
                 showRunningBalance={showRunningBalance}
                 variant="card"
               />

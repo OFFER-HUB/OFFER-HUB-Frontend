@@ -7,6 +7,7 @@ import type { MarketplaceService } from "@/lib/api/marketplace";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { useFavoritesStore } from "@/stores/favorites-store";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
+import { splitUsdc } from "@/lib/money";
 
 interface ServiceCardProps {
   service: MarketplaceService;
@@ -154,13 +155,14 @@ export function ServiceCard({ service, className }: ServiceCardProps): React.JSX
         </p>
 
         {/* Footer: Rate / Price & View Service Button */}
-        <div className="mt-auto pt-4 border-t border-border-light flex items-center justify-between gap-3">
+        <div className="mt-auto pt-4 border-t border-border-light flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col min-w-0">
             <span className="text-[11px] font-semibold text-text-secondary uppercase tracking-wider leading-none mb-1">
               Starting at
             </span>
-            <span className="text-2xl font-black text-text-primary tracking-tight leading-none">
-              ${price.toLocaleString()}
+            <span className="text-2xl font-black text-text-primary tracking-tight leading-none whitespace-nowrap">
+              {splitUsdc(price).value}{" "}
+              <span className="text-[13px] font-semibold text-text-secondary">{splitUsdc(price).unit}</span>
             </span>
           </div>
 

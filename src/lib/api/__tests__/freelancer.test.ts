@@ -69,7 +69,7 @@ describe("getDashboardStats", () => {
 
     const result = await getDashboardStats(TOKEN);
 
-    expect(result.totalEarnings).toBe("$780.00");
+    expect(result.totalEarnings).toBe("$780.00 USDC");
     // (780 - 600) / 600 * 100 = 30
     expect(result.earningsTrend).toBeCloseTo(30, 5);
     expect(result.activeApplications).toBe(3);
@@ -87,7 +87,7 @@ describe("getDashboardStats", () => {
 
     const result = await getDashboardStats(TOKEN);
 
-    expect(result.totalEarnings).toBe("$500.00");
+    expect(result.totalEarnings).toBe("$500.00 USDC");
     expect(result.earningsTrend).toBeNull();
   });
 

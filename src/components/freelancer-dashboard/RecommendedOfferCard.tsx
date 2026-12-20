@@ -4,6 +4,7 @@ import { formatOfferDeadline } from "@/lib/marketplace-display";
 import { NEUMORPHIC_INSET } from "@/lib/styles";
 import type { MarketplaceOffer } from "@/lib/api/marketplace";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
+import { formatUsdc } from "@/lib/money";
 
 interface RecommendedOfferCardProps {
   offer: MarketplaceOffer;
@@ -25,7 +26,7 @@ export function RecommendedOfferCard({ offer }: RecommendedOfferCardProps): Reac
 
       <div className="flex items-center gap-2 mb-3">
         <span className="text-xs font-semibold text-primary">
-          Budget: ${parseFloat(offer.budget).toFixed(0)}
+          Budget: {formatUsdc(offer.budget, { compact: true })}
         </span>
         {offer.applicantsCount > 0 && (
           <span className="ml-auto min-w-[24px] h-5 px-1.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center">

@@ -20,6 +20,7 @@ import { ClientDashboardSkeleton } from "@/components/client-dashboard/ClientDas
 import { ClientStatCard } from "@/components/client-dashboard/ClientStatCard";
 import { RecommendedFreelancers } from "@/components/client-dashboard/RecommendedFreelancers";
 import { ProfileCompleteness } from "@/components/profile/ProfileCompleteness";
+import { formatUsdc } from "@/lib/money";
 import { pageTitle } from "@/lib/page-title";
 
 const ACTIVITY_ICON_PATHS: Record<ClientActivity["type"], string> = {
@@ -186,7 +187,7 @@ export default function ClientDashboardPage(): React.JSX.Element {
         />
         <ClientStatCard
           label="Budget Spent"
-          value={stats?.budgetSpent ?? "$0.00"}
+          value={formatUsdc((stats?.budgetSpent ?? "0").replace(/[$,]/g, ""))}
           iconPath={ICON_PATHS.currency}
           color="bg-success"
           isPositive={false}

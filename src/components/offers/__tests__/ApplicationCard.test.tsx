@@ -41,7 +41,7 @@ describe("ApplicationCard", () => {
     expect(screen.getByText("John Doe")).toBeInTheDocument();
     expect(screen.getByText("React Developer")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "John Doe" })).toHaveAttribute("src", "https://img.test/john.png");
-    expect(screen.getByText("Proposed Rate: $500")).toBeInTheDocument();
+    expect(screen.getByText("Proposed Rate: 500.00 USDC")).toBeInTheDocument();
   });
 
   it("falls back to the username, then to a generic label", () => {
@@ -65,8 +65,8 @@ describe("ApplicationCard", () => {
     );
 
     expect(screen.getByText("Build Marketplace Frontend")).toBeInTheDocument();
-    expect(screen.getByText("Budget: $600")).toBeInTheDocument();
-    expect(screen.getByText("Your rate: $500")).toBeInTheDocument();
+    expect(screen.getByText("Budget: 600.00 USDC")).toBeInTheDocument();
+    expect(screen.getByText("Your rate: 500.00 USDC")).toBeInTheDocument();
     expect(screen.getByText("View job")).toBeInTheDocument();
 
     const withdrawBtn = screen.getByText("Withdraw");

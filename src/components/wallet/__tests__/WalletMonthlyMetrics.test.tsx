@@ -11,17 +11,17 @@ const MONTHLY = {
 
 describe("WalletMonthlyMetrics", () => {
   it("shows what was earned and withdrawn this month, with the change against last month", () => {
-    render(<WalletMonthlyMetrics monthly={MONTHLY} currency="USD" />);
+    render(<WalletMonthlyMetrics monthly={MONTHLY} />);
 
     expect(screen.getByText("Earned this month")).toBeInTheDocument();
-    expect(screen.getByText("$900.00")).toBeInTheDocument();
+    expect(screen.getByText("$900.00 USDC")).toBeInTheDocument();
     expect(screen.getByText(/\+28\.6%.*vs last month/)).toBeInTheDocument();
     expect(screen.getByText("Withdrawn this month")).toBeInTheDocument();
-    expect(screen.getByText("$150.00")).toBeInTheDocument();
+    expect(screen.getByText("$150.00 USDC")).toBeInTheDocument();
   });
 
   it("has no 'Pending withdrawals' card: nothing can be pending now that the server never pays out for a user", () => {
-    render(<WalletMonthlyMetrics monthly={MONTHLY} currency="USD" />);
+    render(<WalletMonthlyMetrics monthly={MONTHLY} />);
 
     expect(screen.queryByText(/Pending withdrawals/)).not.toBeInTheDocument();
     expect(screen.queryByText(/processing queue/)).not.toBeInTheDocument();
@@ -29,7 +29,7 @@ describe("WalletMonthlyMetrics", () => {
 
   it("says so when there is no previous month to compare with", () => {
     render(
-      <WalletMonthlyMetrics monthly={{ ...MONTHLY, previousMonthEarnings: "0.00", previousMonthSpending: "0.00" }} currency="USD" />
+      <WalletMonthlyMetrics monthly={{ ...MONTHLY, previousMonthEarnings: "0.00", previousMonthSpending: "0.00" }} />
     );
 
     expect(screen.getAllByText("No comparison last month")).toHaveLength(2);

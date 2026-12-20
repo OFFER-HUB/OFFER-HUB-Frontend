@@ -14,6 +14,7 @@ import { getMyOffers, deleteOffer, type Offer } from "@/lib/api/offers";
 import { getStatusEntry, JOB_STATUS } from "@/constants/status-map";
 import type { ClientOffer } from "@/types/client-offer.types";
 import { pageTitle } from "@/lib/page-title";
+import { formatUsdc } from "@/lib/money";
 
 function mapApiOfferToClientOffer(offer: Offer): ClientOffer {
   const categoryMap: Record<string, string> = {
@@ -74,7 +75,7 @@ function OfferRow({ offer, onDelete }: OfferRowProps): React.JSX.Element {
         <div className="flex flex-wrap items-center gap-2 mt-1">
           <span className="text-sm text-text-secondary">{offer.category}</span>
           <span className="text-text-secondary">•</span>
-          <span className="text-sm text-text-secondary">${offer.budget.toLocaleString()}</span>
+          <span className="text-sm text-text-secondary">{formatUsdc(offer.budget, { compact: true })}</span>
           <span className="text-text-secondary">•</span>
           <span className="text-sm text-text-secondary">{offer.applicants} applicants</span>
         </div>

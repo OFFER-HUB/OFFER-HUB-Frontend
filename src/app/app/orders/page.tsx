@@ -15,6 +15,7 @@ import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { pageTitle } from "@/lib/page-title";
 import { useModeStore } from "@/stores/mode-store";
+import { formatUsdc } from "@/lib/money";
 
 type OrderTabFilter = "all" | "active" | "purchases" | "sales";
 
@@ -53,8 +54,6 @@ function OrderCard({
 }): React.JSX.Element {
   const isBuyer = order.buyerId === currentUserId;
   const counterpartyName = getCounterpartyName(order, isBuyer);
-  const amount = parseFloat(order.amount);
-
   const formattedDate = formatDate(order.createdAt);
 
   return (
@@ -107,7 +106,7 @@ function OrderCard({
         <div className="text-left sm:text-right">
           <span className="text-xs text-text-secondary block">Amount</span>
           <span className="text-base sm:text-lg font-bold font-mono text-text-primary">
-            ${amount.toFixed(2)}
+            {formatUsdc(order.amount, { compact: true })}
           </span>
         </div>
 

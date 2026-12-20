@@ -63,7 +63,7 @@ describe("OfferCard", () => {
   it("leads with the title as a heading and shows the budget and applicants", () => {
     render(<OfferCard offer={buildOffer({ applicantsCount: 4, budget: "1000" })} />);
     expect(screen.getByRole("heading", { name: "Python Calculator Development" })).toBeInTheDocument();
-    expect(screen.getByText("$1,000")).toBeInTheDocument();
+    expect(screen.getByText(/\$1,000\.00/)).toBeInTheDocument();
     expect(screen.getByText("4 applicants")).toBeInTheDocument();
   });
 

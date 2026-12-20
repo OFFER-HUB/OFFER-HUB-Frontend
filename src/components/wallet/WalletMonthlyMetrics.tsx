@@ -1,19 +1,14 @@
-import { formatPct, parseMoney, pctVsPrevious } from "@/lib/earnings-utils";
+import { formatPct, pctVsPrevious } from "@/lib/earnings-utils";
 import { cn } from "@/lib/cn";
 import type { WalletMonthlyStats } from "@/types/wallet.types";
+import { formatUsdc } from "@/lib/money";
 
 interface WalletMonthlyMetricsProps {
   monthly: WalletMonthlyStats;
-  currency: string;
-}
-
-function formatCurrency(value: string, currency: string): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(parseMoney(value));
 }
 
 export function WalletMonthlyMetrics({
   monthly,
-  currency,
 }: WalletMonthlyMetricsProps): React.JSX.Element {
   const earningsPercentage = pctVsPrevious(
     monthly.currentMonthEarnings,
@@ -30,7 +25,7 @@ export function WalletMonthlyMetrics({
         <p className="text-sm font-medium text-text-secondary">Earned this month</p>
         <p className="mb-2 text-xs text-text-secondary">From completed orders</p>
         <p className="text-2xl font-bold text-text-primary sm:text-3xl">
-          {formatCurrency(monthly.currentMonthEarnings, currency)}
+          {formatUsdc(monthly.currentMonthEarnings)}
         </p>
         <p
           className={cn(
@@ -50,7 +45,7 @@ export function WalletMonthlyMetrics({
         <p className="text-sm font-medium text-text-secondary">Withdrawn this month</p>
         <p className="mb-2 text-xs text-text-secondary">Completed withdrawals</p>
         <p className="text-2xl font-bold text-text-primary sm:text-3xl">
-          {formatCurrency(monthly.currentMonthSpending, currency)}
+          {formatUsdc(monthly.currentMonthSpending)}
         </p>
         <p
           className={cn(

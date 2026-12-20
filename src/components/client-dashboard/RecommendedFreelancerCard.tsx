@@ -8,6 +8,7 @@ import {
 import { NEUMORPHIC_INSET } from "@/lib/styles";
 import type { MarketplaceService } from "@/lib/api/marketplace";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
+import { formatUsdc } from "@/lib/money";
 
 interface RecommendedFreelancerCardProps {
   service: MarketplaceService;
@@ -67,7 +68,7 @@ export function RecommendedFreelancerCard({
           )}
         </div>
         <span className="text-xs font-semibold text-primary">
-          From ${parseFloat(service.price).toFixed(0)}
+          From {formatUsdc(service.price, { compact: true })}
         </span>
       </div>
     </Link>

@@ -6,6 +6,7 @@ import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { NEUMORPHIC_CARD } from "@/lib/styles";
 import { SERVICE_CATEGORIES } from "@/data/service.data";
 import type { Service, ServiceStatus } from "@/types/service.types";
+import { formatUsdc } from "@/lib/money";
 
 const STATUS_STYLES: Record<ServiceStatus, string> = {
   ACTIVE: "bg-success/15 text-success border border-success/30",
@@ -29,7 +30,6 @@ export interface ServiceCardProps {
 }
 
 export function ServiceCard({ service, onDelete }: ServiceCardProps): React.JSX.Element {
-  const priceFormatted = parseFloat(service.price || "0").toFixed(2);
   const rating = service.averageRating ? parseFloat(service.averageRating).toFixed(1) : null;
 
   return (
@@ -91,7 +91,7 @@ export function ServiceCard({ service, onDelete }: ServiceCardProps): React.JSX.
             <span className="text-[10px] uppercase font-semibold text-text-secondary block">
               Price
             </span>
-            <span className="text-sm font-bold text-primary">${priceFormatted}</span>
+            <span className="text-sm font-bold text-primary">{formatUsdc(service.price, { compact: true })}</span>
           </div>
           <div className="border-x border-border-light/60 dark:border-border-light/10">
             <span className="text-[10px] uppercase font-semibold text-text-secondary block">

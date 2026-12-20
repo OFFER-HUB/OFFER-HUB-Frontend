@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { pageTitle } from "@/lib/page-title";
+import { formatUsdc } from "@/lib/money";
 
 const FILTER_STATUSES: OrderStatus[] = [
   "ORDER_CREATED",
@@ -160,7 +161,7 @@ export default function ClientPurchasesPage() {
                     <div className="text-right">
                       <p className="text-xs text-text-secondary">Amount</p>
                       <p className="text-xl font-bold text-primary">
-                        ${parseFloat(order.amount).toLocaleString()}
+                        {formatUsdc(order.amount, { compact: true })}
                       </p>
                     </div>
                     <Icon path={ICON_PATHS.chevronRight} size="md" className="text-text-secondary" />

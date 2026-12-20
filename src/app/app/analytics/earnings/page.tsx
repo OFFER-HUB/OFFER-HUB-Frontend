@@ -167,7 +167,7 @@ export default function EarningsAnalyticsPage(): React.JSX.Element {
       {/* Monthly Interactive Revenue Chart (Rendered when chart data exists) */}
       {hasChartData ? (
         <div className={cn("mb-6 transition-opacity duration-200", isRefreshing && "opacity-60 pointer-events-none")}>
-          <EarningsChart data={data.monthly} currency={data.currency} monthlyGoal={data.monthlyGoal} />
+          <EarningsChart data={data.monthly} monthlyGoal={data.monthlyGoal} />
         </div>
       ) : null}
 
@@ -176,14 +176,14 @@ export default function EarningsAnalyticsPage(): React.JSX.Element {
         <EarningsBreakdown
           byClient={data.byClient}
           byCategory={data.byCategory}
-          currency={data.currency}
+         
           className="mb-6"
         />
       ) : null}
 
       {/* Footer Disclaimer */}
       <p className="text-xs text-text-secondary text-center pt-2">
-        All amounts in {data.currency}. Data updated in real-time from your backend database ledger.
+        All amounts are in USDC.
       </p>
     </div>
   );

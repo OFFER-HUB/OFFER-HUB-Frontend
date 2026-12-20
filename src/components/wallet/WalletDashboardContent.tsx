@@ -75,7 +75,6 @@ export function WalletDashboardContent({
         <BalanceCard
           available={data.balance.available}
           reserved={data.balance.reserved}
-          currency={data.balance.currency}
           externalWallet={
             walletBalance.address === null
               ? undefined
@@ -104,7 +103,6 @@ export function WalletDashboardContent({
 
       <WalletMonthlyMetrics
         monthly={data.monthly}
-        currency={data.balance.currency}
       />
 
       <div className="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -117,7 +115,7 @@ export function WalletDashboardContent({
       </div>
 
       <p className="text-center text-xs text-text-secondary">
-        Balances shown in {data.balance.currency}. Currency conversion may apply at payout.
+        Amounts are in USDC. A withdrawal to your bank arrives in your local currency.
       </p>
     </div>
   );

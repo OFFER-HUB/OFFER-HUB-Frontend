@@ -11,25 +11,16 @@ import {
   YAxis,
 } from "recharts";
 import type { EarningsMonthlyPoint } from "@/types/earnings.types";
+import { formatUsdc } from "@/lib/money";
 
 type EarningsChartInnerProps = {
   data: EarningsMonthlyPoint[];
   goalValue?: number;
-  currency?: string;
 };
-
-function formatMoney(value: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(value);
-}
 
 export function EarningsChartInner({
   data,
   goalValue,
-  currency = "USD",
 }: EarningsChartInnerProps): React.JSX.Element {
   const chartData = data.map((d) => ({
     label: d.label,
@@ -69,7 +60,7 @@ export function EarningsChartInner({
             }}
             labelStyle={{ fontWeight: "bold", color: "var(--color-text-primary)" }}
             formatter={(value: number, name: string) => {
-              if (name === "earnings") return [formatMoney(value, currency), "Earnings"];
+              if (name === "earnings") return [formatUsdc(value), "Earnings"];
               return [value, "Orders"];
             }}
           />

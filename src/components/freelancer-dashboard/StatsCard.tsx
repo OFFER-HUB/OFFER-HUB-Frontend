@@ -56,7 +56,7 @@ export function StatsCard({
           <Icon path={iconPath} className="text-white" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-2xl font-bold text-text-primary truncate">{value}</p>
+          <p className="text-xl font-bold leading-tight text-text-primary">{value}</p>
           <div className="flex items-center gap-1.5 mt-0.5">
             <p className="text-sm text-text-secondary">{label}</p>
             {trend !== null && trend !== undefined && (
