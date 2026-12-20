@@ -179,7 +179,7 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
         progress={<div className="hidden workspace:block">{progress}</div>}
         asideSummary={<OrderAsideSummary order={order} step={step} />}
         main={
-          <div className="space-y-6">
+          <div className="space-y-3 workspace:space-y-6">
             {viewer && (
               <OrderActionPanel
                 order={order}
@@ -225,7 +225,7 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
           </div>
         }
         aside={
-          <div className="space-y-6">
+          <div className="space-y-3 workspace:space-y-6">
             <OrderMoneyCard order={order} viewer={viewer} />
             {/* Below 820px the summary under the banner shows it */}
             {step.deadlineAt && (

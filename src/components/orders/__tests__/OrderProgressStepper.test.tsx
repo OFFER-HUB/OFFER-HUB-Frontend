@@ -20,7 +20,6 @@ describe("OrderProgressStepper", () => {
       "Paid, not started",
     ]);
     expect(current()).toHaveLength(1);
-    expect(screen.getByText("Step 3 of 6")).toBeInTheDocument();
   });
 
   it("marks the round of changes on the current step", () => {

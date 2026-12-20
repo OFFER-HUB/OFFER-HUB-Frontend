@@ -38,7 +38,7 @@ export function WorkspaceLayout({
   return (
     <div
       className={cn(
-        "mx-auto flex w-full max-w-[1340px] flex-col gap-6",
+        "mx-auto flex w-full max-w-[1340px] flex-col gap-3 workspace:gap-6",
         fullHeight ? "page-full-height" : "pb-6"
       )}
     >
@@ -48,7 +48,7 @@ export function WorkspaceLayout({
       {progress}
       <div
         className={cn(
-          "grid grid-cols-1 gap-6 workspace:grid-cols-12",
+          "grid grid-cols-1 gap-3 workspace:grid-cols-12 workspace:gap-6",
           fullHeight && "min-h-0 flex-1 overflow-y-auto workspace:overflow-hidden"
         )}
       >

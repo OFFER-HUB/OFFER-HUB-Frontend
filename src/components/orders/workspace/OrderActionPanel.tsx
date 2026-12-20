@@ -100,7 +100,7 @@ export function OrderActionPanel({
 
   if (!state) {
     return (
-      <Card as="section" aria-labelledby={titleId} className="p-5 workspace:p-6">
+      <Card as="section" aria-labelledby={titleId} className="p-4 workspace:p-6">
         <h2 id={titleId} className="text-title font-semibold text-text-primary">Updating…</h2>
         <p className="mt-1 text-body text-text-primary">This order changed. Refresh to see where it is.</p>
         <Button type="button" variant="secondary" fullWidth className="mt-4" onClick={onRefresh}>
@@ -146,7 +146,7 @@ export function OrderActionPanel({
   };
 
   return (
-    <Card as="section" aria-labelledby={titleId} className="p-5 workspace:p-6">
+    <Card as="section" aria-labelledby={titleId} className="p-4 workspace:p-6">
       <h2 id={titleId} className="text-title font-semibold text-text-primary">{capitalize(spec.title(ctx))}</h2>
       <p className="mt-1 text-body text-text-primary">{capitalize(body)}</p>
 
