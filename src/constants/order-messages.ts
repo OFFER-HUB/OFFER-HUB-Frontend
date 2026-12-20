@@ -60,6 +60,7 @@ export const ORDER_CONFIRM_PROMPTS = {
 export const ORDER_LOAD_ERRORS = {
   order: "Failed to load order",
   review: "Failed to load review",
+  refresh: "Could not refresh the order. Try again.",
 } as const;
 
 /**

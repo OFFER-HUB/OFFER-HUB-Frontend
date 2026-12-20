@@ -64,6 +64,11 @@ export async function listOrders(
   return paginatedResult?.data || [];
 }
 
+/** The order's event stream. The token goes in the URL because an EventSource can't send headers. */
+export function buildOrderStreamUrl(token: string, orderId: string): string {
+  return `${API_URL}/orders/${orderId}/stream?token=${encodeURIComponent(token)}`;
+}
+
 export async function getOrderById(token: string, orderId: string): Promise<Order> {
   const response = await fetch(`${API_URL}/orders/${orderId}`, {
     headers: { Authorization: `Bearer ${token}` },

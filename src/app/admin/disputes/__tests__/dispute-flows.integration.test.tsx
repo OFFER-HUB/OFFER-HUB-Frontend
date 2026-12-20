@@ -226,7 +226,7 @@ describe("Dispute & Refund Lifecycle Integration Flow (#448)", () => {
 
     // 1. The header shows the resolved status
     const { unmount: unmountHeader } = render(
-      <OrderWorkspaceHeader order={settledOrder} viewer="buyer" counterpartName="design_agency" />
+      <OrderWorkspaceHeader order={settledOrder} viewer="buyer" counterpartName="design_agency" liveMode="paused" lastUpdatedAt={null} onRefresh={noop} isRefreshing={false} />
     );
     expect(screen.getByText("Refunded")).toBeInTheDocument();
     expect(screen.getByText("Brand Identity Design")).toBeInTheDocument();

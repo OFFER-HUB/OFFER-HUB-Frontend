@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthStore } from "@/stores/auth-store";
 import { getOrderById } from "@/lib/api/orders";
 import { getOrderReview } from "@/lib/api/reviews";
 import { ORDER_LOAD_ERRORS } from "@/constants/order-messages";
-import { TERMINAL_ORDER_STATUSES, type Order } from "@/types/order.types";
+import type { Order } from "@/types/order.types";
 import type { OrderReview } from "@/types/review.types";
 
 export interface UseOrderDataResult {
@@ -29,15 +29,14 @@ export interface UseOrderDataResult {
    * never falls back to its loading state once it has rendered.
    *
    * Rejects on failure instead of swallowing: the caller that triggered the
-   * refresh owns how the failure is surfaced.
+   * refresh owns how the failure is surfaced. Never two at once: a call during
+   * another one reads the order again after it.
    */
   refetch: () => Promise<void>;
-  /** True only while a manually-triggered refetch is in flight — drives the refresh button's spinner. */
   isRefetching: boolean;
+  /** When the order on screen came from the API. */
+  lastFetchedAt: Date | null;
 }
-
-/** How often the order is re-read in the background while the tab is visible. */
-const POLL_INTERVAL_MS = 15_000;
 
 function toMessage(cause: unknown, fallback: string): string {
   return cause instanceof Error && cause.message.length > 0 ? cause.message : fallback;
@@ -54,7 +53,20 @@ function toMessage(cause: unknown, fallback: string): string {
 export function useOrderData(orderId: string): UseOrderDataResult {
   const token = useAuthStore((state) => state.token);
 
-  const [order, setOrder] = useState<Order | null>(null);
+  const [order, setOrderState] = useState<Order | null>(null);
+  const [lastFetchedAt, setLastFetchedAt] = useState<Date | null>(null);
+  const changes = useRef(0);
+  const showOrder = useCallback((data: Order): void => {
+    setOrderState(data);
+    setLastFetchedAt(new Date());
+  }, []);
+  const setOrder = useCallback(
+    (data: Order): void => {
+      changes.current += 1;
+      showOrder(data);
+    },
+    [showOrder]
+  );
   const [review, setReview] = useState<OrderReview | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isReviewLoading, setIsReviewLoading] = useState(true);
@@ -73,7 +85,7 @@ export function useOrderData(orderId: string): UseOrderDataResult {
       try {
         const data = await getOrderById(authToken, orderId);
         if (!isActive) return;
-        setOrder(data);
+        showOrder(data);
       } catch (cause) {
         if (!isActive) return;
         const status = (cause as { status?: number }).status;
@@ -89,7 +101,7 @@ export function useOrderData(orderId: string): UseOrderDataResult {
     return () => {
       isActive = false;
     };
-  }, [token, orderId]);
+  }, [token, orderId, showOrder]);
 
   useEffect(() => {
     if (!token || !orderId) {
@@ -123,68 +135,32 @@ export function useOrderData(orderId: string): UseOrderDataResult {
   }, [token, orderId]);
 
   const [isRefetching, setIsRefetching] = useState(false);
+  const inFlight = useRef<Promise<void> | null>(null);
+  const queued = useRef<Promise<void> | null>(null);
 
-  const refetch = useCallback(async (): Promise<void> => {
-    if (!token || !orderId) return;
-    setIsRefetching(true);
-    try {
-      const data = await getOrderById(token, orderId);
-      setOrder(data);
-    } finally {
-      setIsRefetching(false);
-    }
-  }, [token, orderId]);
+  const refetch = useCallback((): Promise<void> => {
+    if (!token || !orderId) return Promise.resolve();
 
-  // Background polling: the other party's uploads, notes, and status changes
-  // only ever landed once this page was reloaded — nothing refreshed the
-  // order on its own. Paused while the tab is hidden (no point polling a
-  // page nobody is looking at) and stopped once the order is finished, since
-  // nothing on it changes again after that.
-  const isFinished = order ? TERMINAL_ORDER_STATUSES.has(order.status) : false;
-
-  useEffect(() => {
-    if (!token || !orderId || isFinished) return;
-
-    let intervalId: ReturnType<typeof setInterval> | null = null;
-
-    function silentRefetch(): void {
-      if (document.visibilityState !== "visible") return;
-      getOrderById(token as string, orderId)
-        .then((data) => setOrder(data))
-        .catch(() => {
-          // A background poll failing is not worth surfacing — the next
-          // tick, or the manual refresh button, will try again.
-        });
-    }
-
-    function start(): void {
-      if (intervalId !== null) return;
-      intervalId = setInterval(silentRefetch, POLL_INTERVAL_MS);
-    }
-
-    function stop(): void {
-      if (intervalId === null) return;
-      clearInterval(intervalId);
-      intervalId = null;
-    }
-
-    function handleVisibilityChange(): void {
-      if (document.visibilityState === "visible") {
-        silentRefetch();
-        start();
-      } else {
-        stop();
+    async function read(authToken: string): Promise<void> {
+      queued.current = null;
+      const startedAt = changes.current;
+      setIsRefetching(true);
+      try {
+        const data = await getOrderById(authToken, orderId);
+        // An action answered meanwhile with a newer order
+        if (startedAt === changes.current) showOrder(data);
+      } finally {
+        inFlight.current = null;
+        setIsRefetching(false);
       }
     }
+    const start = (): Promise<void> => (inFlight.current = read(token));
 
-    start();
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      stop();
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [token, orderId, isFinished]);
+    if (!inFlight.current) return start();
+    // What is being read may be older than the change that asks now, so read once more after it
+    queued.current ??= inFlight.current.then(start, start);
+    return queued.current;
+  }, [token, orderId, showOrder]);
 
   const dismissLoadError = useCallback(() => setLoadError(null), []);
 
@@ -200,5 +176,6 @@ export function useOrderData(orderId: string): UseOrderDataResult {
     setReview,
     refetch,
     isRefetching,
+    lastFetchedAt,
   };
 }

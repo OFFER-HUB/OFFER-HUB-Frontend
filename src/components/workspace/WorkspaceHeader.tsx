@@ -10,6 +10,8 @@ export interface WorkspaceHeaderProps {
   backHref?: string;
   backLabel?: string;
   actions?: ReactNode;
+  /** An icon button: at the end of the title row, or in the top right corner below 820px. */
+  menu?: ReactNode;
 }
 
 /** Back link, title and status. The badge sits on the right, or under the title below 820px. */
@@ -21,9 +23,10 @@ export function WorkspaceHeader({
   backHref,
   backLabel = "Back",
   actions,
+  menu,
 }: WorkspaceHeaderProps): React.JSX.Element {
   return (
-    <div>
+    <div className="relative">
       {backHref && (
         <ButtonLink
           href={backHref}
@@ -46,10 +49,11 @@ export function WorkspaceHeader({
           {subtitle && <div className="text-body text-text-secondary">{subtitle}</div>}
           {meta && <div className="text-helper text-text-secondary">{meta}</div>}
         </div>
-        {(badge || actions) && (
+        {(badge || actions || menu) && (
           <div className="flex shrink-0 flex-wrap items-center gap-3">
             {badge}
             {actions}
+            {menu && <div className="absolute right-0 top-0 workspace:static">{menu}</div>}
           </div>
         )}
       </div>

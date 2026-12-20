@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ORDER_CONFIRM_PROMPTS } from "@/constants/order-messages";
+import { ORDER_CONFIRM_PROMPTS, ORDER_LOAD_ERRORS } from "@/constants/order-messages";
 import type { ActionCode } from "@/constants/order-panels";
 import { resolveOrderStep } from "@/constants/order-steps";
 import { ROLE_LABEL } from "@/constants/glossary";
@@ -22,11 +22,13 @@ import { WorkspaceLayout } from "@/components/workspace";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useOrderActions } from "@/hooks/useOrderActions";
 import { useOrderData } from "@/hooks/useOrderData";
+import { useOrderLiveUpdates } from "@/hooks/useOrderLiveUpdates";
 import { useOrderModals } from "@/hooks/useOrderModals";
 import { useOrderRoles } from "@/hooks/useOrderRoles";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { resolveNextStep, type ViewerRole } from "@/lib/orders/next-step";
 import { useAuthStore } from "@/stores/auth-store";
+import { TERMINAL_ORDER_STATUSES } from "@/types/order.types";
 import { OrderActionBanner, type OrderActionHandlers } from "./OrderActionBanner";
 import { OrderActionPanel } from "./OrderActionPanel";
 import { OrderAsideSummary } from "./OrderAsideSummary";
@@ -43,6 +45,15 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
   const router = useRouter();
   const data = useOrderData(orderId);
   const { order, review, isLoading, isReviewLoading, loadError, dismissLoadError, refetch } = data;
+  const liveMode = useOrderLiveUpdates(orderId, {
+    onEvent: refetch,
+    isEnabled: order !== null && !TERMINAL_ORDER_STATUSES.has(order.status),
+  });
+  const [hasRefreshFailed, setHasRefreshFailed] = useState(false);
+  const refresh = (): void => {
+    setHasRefreshFailed(false);
+    refetch().catch(() => setHasRefreshFailed(true));
+  };
 
   const roles = useOrderRoles({ order, review, isReviewLoading });
   const modals = useOrderModals({ shouldPromptForReview: roles.canLeaveReview });
@@ -72,7 +83,7 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
   useEffect(() => {
     if (!passedDeadline || askedFor.current === passedDeadline) return;
     askedFor.current = passedDeadline;
-    // The 15 s poll of useOrderData tries again
+    // If it fails, the live updates try again
     refetch().catch(() => {});
   }, [passedDeadline, refetch]);
 
@@ -137,10 +148,25 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
   return (
     <>
       <WorkspaceLayout
-        header={<OrderWorkspaceHeader order={order} viewer={viewer} counterpartName={counterpartName} />}
+        header={
+          <OrderWorkspaceHeader
+            order={order}
+            viewer={viewer}
+            counterpartName={counterpartName}
+            liveMode={liveMode}
+            lastUpdatedAt={data.lastFetchedAt}
+            onRefresh={refresh}
+            isRefreshing={data.isRefetching}
+          />
+        }
         actionBanner={
           <>
             <OrderStatusBanner tone="error" message={loadError} onDismiss={dismissLoadError} />
+            <OrderStatusBanner
+              tone="error"
+              message={hasRefreshFailed ? ORDER_LOAD_ERRORS.refresh : null}
+              onDismiss={() => setHasRefreshFailed(false)}
+            />
             <OrderStatusBanner tone="error" message={actions.error} onDismiss={actions.dismissError} />
             <OrderStatusBanner tone="success" message={actions.success} onDismiss={actions.dismissSuccess} />
             <OrderActionBanner
@@ -170,7 +196,7 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
                 processingAction={lastAction}
                 needsWallet={needsWallet}
                 hasError={actions.error !== null}
-                onRefresh={() => void refetch().catch(() => {})}
+                onRefresh={refresh}
               />
             )}
             <OrderProgressStepper currentStep={resolveOrderStep(order.status).step} />
