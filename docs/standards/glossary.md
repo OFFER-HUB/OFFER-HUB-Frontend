@@ -21,7 +21,7 @@ A **mode** is what you are doing now. A **role** is your side of one order. The 
 | The side that pays | Buyer, Client, "Purchase (Client)" | **Client** | Cliente | Role in an order. Never "Buyer" |
 | The side that does the work | Seller, Freelancer, Specialist, Talent, "Sale (Freelancer)" | **Freelancer** | Freelancer | Role in an order. Never "Seller" or "Specialist". "Talent" only in "Find talent" |
 
-Example files: [`mode-store.ts`](../../src/stores/mode-store.ts), [`order-panels.ts`](../../src/constants/order-panels.ts), [`OrderDeliverablesCard.tsx`](../../src/components/orders/OrderDeliverablesCard.tsx), [`dispute.ts`](../../src/constants/dispute.ts).
+Example files: [`mode-store.ts`](../../src/stores/mode-store.ts), [`order-panels.ts`](../../src/constants/order-panels.ts), [`OrderTabs.tsx`](../../src/components/orders/tabs/OrderTabs.tsx), [`dispute.ts`](../../src/constants/dispute.ts).
 
 ## 3. Objects
 

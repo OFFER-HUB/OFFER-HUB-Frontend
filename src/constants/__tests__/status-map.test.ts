@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  DELIVERY_STATUS,
   getStatusEntry,
   getStatusHelper,
   JOB_STATUS,
@@ -29,6 +30,9 @@ const CASES: [StatusKind, string, Record<string, StatusEntry>, string[]][] = [
   ]],
   ["request", "## 6. Service requests", REQUEST_STATUS, [
     "REQUESTED", "ACCEPTED", "DECLINED", "CANCELLED", "EXPIRED",
+  ]],
+  ["delivery", "## 7. Deliveries", DELIVERY_STATUS, [
+    "SUBMITTED", "APPROVED", "CHANGES_REQUESTED", "DISPUTED", "AUTO_APPROVED",
   ]],
 ];
 

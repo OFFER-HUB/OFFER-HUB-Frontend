@@ -7,13 +7,12 @@ import { ORDER_CONFIRM_PROMPTS, ORDER_LOAD_ERRORS } from "@/constants/order-mess
 import type { ActionCode } from "@/constants/order-panels";
 import { ROLE_LABEL } from "@/constants/glossary";
 import { MilestonePaymentStatusCard } from "@/components/orders/MilestonePaymentStatusCard";
-import { OrderDeliverablesCard } from "@/components/orders/OrderDeliverablesCard";
-import { OrderDescriptionCard } from "@/components/orders/OrderDescriptionCard";
 import { OrderDialogs } from "@/components/orders/OrderDialogs";
 import { OrderNotFoundCard } from "@/components/orders/OrderNotFoundCard";
 import { OrderProgressStepper } from "@/components/orders/OrderProgressStepper";
 import { OrderReviewSection } from "@/components/orders/OrderReviewSection";
 import { OrderStatusBanner } from "@/components/orders/OrderStatusBanner";
+import { OrderTabs } from "@/components/orders/tabs/OrderTabs";
 import { PayoutStatusCard } from "@/components/payout/PayoutStatusCard";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
@@ -204,15 +203,15 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
             )}
             {/* On a phone, what to do comes first */}
             <div className="workspace:hidden">{progress}</div>
-            <OrderDescriptionCard description={order.description} />
-            <OrderDeliverablesCard
-              orderId={order.id}
-              orderStatus={order.status}
-              metadata={order.metadata}
-              isBuyer={roles.isBuyer}
+            <OrderTabs
+              order={order}
               isSeller={roles.isSeller}
-              isReleased={order.escrow?.status === "RELEASED" || Boolean(order.escrow?.releasedAt)}
+              names={{
+                buyer: getMarketplaceUserDisplayName(order.buyer, ROLE_LABEL.buyer),
+                seller: getMarketplaceUserDisplayName(order.seller, ROLE_LABEL.seller),
+              }}
               onOrderUpdated={data.setOrder}
+              onSubmitDelivery={order.status === "IN_PROGRESS" ? panelHandlers.SUBMIT_DELIVERY : undefined}
             />
             {order.milestones && <MilestonePaymentStatusCard milestones={order.milestones} />}
             {roles.isReviewSectionVisible && (

@@ -1,6 +1,6 @@
 # UI states
 
-What every status is called, what colour it has and what it tells each side to do (sections 1 to 8), and which components to use while data loads, is empty or fails (section 9).
+What every status is called, what colour it has and what it tells each side to do (sections 1 to 9), and which components to use while data loads, is empty or fails (section 10).
 
 The words come from the [glossary](standards/glossary.md). The code is [`status-map.ts`](../src/constants/status-map.ts), shown by [`StatusBadge`](../src/components/ui/StatusBadge.tsx). A change to one changes the other in the same pull request; a unit test compares sections 3 to 6 with the code.
 
@@ -93,7 +93,19 @@ The API model is `ServiceRequest`.
 | `CANCELLED` | Cancelled | neutral | You cancelled this request. | The client cancelled this request. |
 | `EXPIRED` | Expired | neutral | The freelancer did not answer in time. Send a new request or look for another service. | The time to answer ran out. |
 
-## 7. Payouts
+## 7. Deliveries
+
+The API model is `Delivery`. An order can have several: each round of changes brings the next number.
+
+| API value | Label | Tone | Helper (client) | Helper (freelancer) |
+|---|---|---|---|---|
+| `SUBMITTED` | Awaiting review | warning | Review this delivery before the review time ends. | Waiting for the client to review this delivery. |
+| `CHANGES_REQUESTED` | Changes requested | info | You asked for changes. They come in the next delivery. | Read the changes the client asked for and deliver again. |
+| `APPROVED` | Approved | success | You approved this delivery. | The client approved this delivery. |
+| `AUTO_APPROVED` | Claimed after review window | success | The review time ended without an answer, so the freelancer claimed the payment. | The review time ended without an answer and you claimed the payment. |
+| `DISPUTED` | In dispute | danger | This delivery is part of an open dispute. | This delivery is part of an open dispute. |
+
+## 8. Payouts
 
 In the UI a payout is a **withdrawal to bank**. Only the freelancer sees it, so there is no client helper.
 
@@ -107,7 +119,7 @@ In the UI a payout is a **withdrawal to bank**. Only the freelancer sees it, so 
 | `REFUNDED` | Returned to wallet | neutral | Not shown | The bank did not take the money, so it went back to your wallet. Try again when you are ready. |
 | `CANCELLED` | Kept in your wallet | neutral | Not shown | The money stayed in your wallet. Withdraw it whenever you want. |
 
-## 8. Identity verification
+## 9. Identity verification
 
 Say "identity verification" in the UI, not "KYC". Only the freelancer needs it, to withdraw to a bank account. The API turns BlindPay's raw status into these six values; the raw one never reaches the screen.
 
@@ -122,7 +134,7 @@ Say "identity verification" in the UI, not "KYC". Only the freelancer needs it, 
 
 A person can be `VERIFIED` and still have an open request from BlindPay (raw status `approved_rfi`). Keep the "Verified" badge and show the request and its deadline next to it.
 
-## 9. Loading, empty and error components
+## 10. Loading, empty and error components
 
 All pages that fetch data or display lists MUST use these components to handle different states consistently.
 
@@ -368,7 +380,7 @@ All state components include proper ARIA attributes:
 - Proper `aria-label` on spinners
 - Screen reader announcements for state changes
 
-## 10. References
+## 11. References
 
 - [Glossary](standards/glossary.md) (`DOC-01`): the labels.
 - Status map and badge: [#635](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/635) (`C-02`).
