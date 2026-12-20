@@ -34,8 +34,11 @@ export interface Offer {
   deadline: string;
   status: OfferStatus;
   applicantsCount: number;
-  /** Days to deliver, when the job has a scope. */
+  /** Days to deliver, when the job has a scope. Jobs from before scopes existed have none of these four. */
   deliveryDays?: number | null;
+  deliverables?: string[] | null;
+  acceptanceCriteria?: { text: string }[] | null;
+  revisionsIncluded?: number | null;
   attachments: OfferAttachment[];
   createdAt: string;
   updatedAt: string;
@@ -47,14 +50,23 @@ export interface CreateOfferPayload {
   category: OfferCategory;
   budget: string;
   deadline: string;
+  deliverables: string[];
+  acceptanceCriteria: { text: string }[];
+  revisionsIncluded: number;
+  deliveryDays: number;
 }
 
-export interface UpdateOfferPayload {
-  title?: string;
-  description?: string;
-  category?: OfferCategory;
-  budget?: string;
-  deadline?: string;
+export type UpdateOfferPayload = Partial<CreateOfferPayload>;
+
+/** `fields` has the API's message for each field it refused, by path ("acceptanceCriteria.0.text"). */
+export type OfferApiError = Error & { status?: number; fields?: Record<string, string> };
+
+async function toOfferError(response: Response, fallback: string): Promise<OfferApiError> {
+  const answer = await response.json().catch(() => null);
+  const error: OfferApiError = new Error(answer?.error?.message || fallback);
+  error.status = response.status;
+  error.fields = answer?.error?.details?.fields;
+  return error;
 }
 
 export interface UpdateOfferStatusPayload {
@@ -75,8 +87,7 @@ export async function createOffer(
   });
 
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to create job');
+    throw await toOfferError(response, 'Failed to create job');
   }
 
   const data = await response.json();
@@ -112,8 +123,7 @@ export async function getOfferById(
   });
 
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to fetch job');
+    throw await toOfferError(response, 'Failed to fetch job');
   }
 
   const data = await response.json();
@@ -135,8 +145,7 @@ export async function updateOffer(
   });
 
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to update job');
+    throw await toOfferError(response, 'Failed to update job');
   }
 
   const data = await response.json();

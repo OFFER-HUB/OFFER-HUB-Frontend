@@ -18,8 +18,19 @@ export function dayFromNow(days: number, now: Date = new Date()): string {
   return toDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
 }
 
+/** Whole days from today to that day. */
+export function daysUntil(day: string, now: Date = new Date()): number {
+  return Math.round((parseDay(day).getTime() - parseDay(toDay(now)).getTime()) / DAY_MS);
+}
+
 /** The moment of that day at the current time, so "5 days from now" is 5 days for the API, not 4 or 6. */
 export function dayToIso(day: string, now: Date = new Date()): string {
-  const days = Math.round((parseDay(day).getTime() - parseDay(toDay(now)).getTime()) / DAY_MS);
-  return new Date(now.getTime() + days * DAY_MS).toISOString();
+  return new Date(now.getTime() + daysUntil(day, now) * DAY_MS).toISOString();
+}
+
+/** The last second of that day for the viewer, so a deadline covers the whole day. */
+export function endOfDayIso(day: string): string {
+  const date = parseDay(day);
+  date.setHours(23, 59, 59, 0);
+  return date.toISOString();
 }

@@ -305,7 +305,7 @@ Use a component or a token. Three ESLint rules check it, set up in [`eslint.conf
 
 | Rule | Rejects | Use instead | Where |
 |------|---------|-------------|-------|
-| [`local/no-raw-style`](../eslint-rules/no-raw-style.mjs) | `shadow-[3px_3px_6px_#ccc]`, `text-[#111827]`, `fill="#fff"` | `shadow-small`, `text-text-primary`, `currentColor` | `src/components/` `orders`, `escrow`, `payout`, `kyc`, `bank-accounts`, `settings`, `workspace`, `service-requests`; the orders pages; the workspace demo |
+| [`local/no-raw-style`](../eslint-rules/no-raw-style.mjs) | `shadow-[3px_3px_6px_#ccc]`, `text-[#111827]`, `fill="#fff"` | `shadow-small`, `text-text-primary`, `currentColor` | `src/components/` `orders`, `escrow`, `payout`, `kyc`, `bank-accounts`, `settings`, `workspace`, `service-requests`, `jobs`; the orders pages; the workspace demo |
 | [`local/min-text-size`](../eslint-rules/min-text-size.mjs) | `text-[10px]` and anything below 12px | `text-caption`, or `text-helper` for a sentence | The same, without `settings` |
 | `no-restricted-imports` | Mock data from `@/data/*` | The API, or `src/content/` for static copy | All of `src/`, except tests |
 

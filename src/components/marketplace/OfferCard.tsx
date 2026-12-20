@@ -13,6 +13,8 @@ interface OfferCardProps {
   offer: MarketplaceOffer;
   className?: string;
   highlightQuery?: string;
+  /** A picture of the card for the job form: nothing in it can be clicked. */
+  isPreview?: boolean;
 }
 
 const CATEGORY_MAP: Record<string, string> = {
@@ -38,7 +40,7 @@ function formatDeadline(deadline: string): string {
   });
 }
 
-export function OfferCard({ offer, className }: OfferCardProps): React.JSX.Element {
+export function OfferCard({ offer, className, isPreview = false }: OfferCardProps): React.JSX.Element {
   const budget = parseFloat(offer.budget);
   const categoryLabel = CATEGORY_MAP[offer.category] || offer.category;
   const clientName = offer.user ? getMarketplaceUserDisplayName(offer.user) : "Client";
@@ -49,16 +51,19 @@ export function OfferCard({ offer, className }: OfferCardProps): React.JSX.Eleme
   const toggleOffer = useFavoritesStore((s) => s.toggleOffer);
 
   return (
-    <div className="relative h-full">
-      <FavoriteButton
-        type="offer"
-        id={offer.id}
-        isFavorited={isFavorited}
-        onToggle={() => toggleOffer(offer)}
-        className="absolute top-5 right-5 z-10"
-      />
+    <div className="relative h-full" inert={isPreview}>
+      {!isPreview && (
+        <FavoriteButton
+          type="offer"
+          id={offer.id}
+          isFavorited={isFavorited}
+          onToggle={() => toggleOffer(offer)}
+          className="absolute top-5 right-5 z-10"
+        />
+      )}
       <Link
         href={`/marketplace/offers/${offer.id}`}
+        prefetch={isPreview ? false : undefined}
         className={cn(
           "group flex flex-col h-full p-6 rounded-[28px] transition-all duration-300",
           "bg-white",
@@ -120,10 +125,12 @@ export function OfferCard({ offer, className }: OfferCardProps): React.JSX.Eleme
 
         {/* Deadline and status */}
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <span className="inline-flex items-center gap-1 text-text-secondary font-medium whitespace-nowrap">
-            <Icon path={ICON_PATHS.clock} size="sm" className="w-3.5 h-3.5 text-text-secondary/60 flex-shrink-0" />
-            Due {formatDeadline(offer.deadline)}
-          </span>
+          {offer.deadline && (
+            <span className="inline-flex items-center gap-1 text-text-secondary font-medium whitespace-nowrap">
+              <Icon path={ICON_PATHS.clock} size="sm" className="w-3.5 h-3.5 text-text-secondary/60 flex-shrink-0" />
+              Due {formatDeadline(offer.deadline)}
+            </span>
+          )}
           <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             Open
