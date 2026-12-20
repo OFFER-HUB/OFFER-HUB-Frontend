@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { FieldError, FormSection } from "@/components/scope";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { BACKEND_URL } from "@/config/api";
 import { JOB_FORM_COPY, JOB_LIMITS } from "@/constants/job-form-copy";
@@ -8,7 +9,6 @@ import type { JobAttachments } from "@/hooks/useJobAttachments";
 import { formatFileSize, truncateMiddle } from "@/lib/attachment-files";
 import { cn } from "@/lib/cn";
 import { ALLOWED_DOC_TYPES, ALLOWED_IMAGE_TYPES } from "@/lib/offer-form";
-import { FieldError, JobSection } from "./JobField";
 
 const ACCEPT = [...ALLOWED_IMAGE_TYPES, ...ALLOWED_DOC_TYPES].join(",");
 
@@ -51,7 +51,7 @@ export function JobAttachmentsSection({
   }
 
   return (
-    <JobSection number={4} title={JOB_FORM_COPY.sections.attachments} disabled={disabled}>
+    <FormSection number={4} title={JOB_FORM_COPY.sections.attachments} disabled={disabled}>
       <button
         type="button"
         disabled={isClosed}
@@ -110,6 +110,6 @@ export function JobAttachmentsSection({
           ))}
         </ul>
       )}
-    </JobSection>
+    </FormSection>
   );
 }

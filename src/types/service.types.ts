@@ -14,22 +14,6 @@ export type ServiceCategory =
   | "DATA"
   | "OTHER";
 
-export interface ServiceFormData {
-  title: string;
-  description: string;
-  category: ServiceCategory | "";
-  price: number; // Form uses number, convert to string when sending to API
-  deliveryDays: number;
-}
-
-export interface ServiceFormErrors {
-  title?: string;
-  description?: string;
-  category?: string;
-  price?: string;
-  deliveryDays?: string;
-}
-
 export interface Service {
   id: string;
   userId: string;
@@ -38,12 +22,30 @@ export interface Service {
   category: ServiceCategory;
   price: string; // Decimal string from backend
   deliveryDays: number;
+  /** The scope copied to each order. Services from before scopes existed have none of these three. */
+  deliverables?: string[] | null;
+  acceptanceCriteria?: { text: string }[] | null;
+  revisionsIncluded?: number | null;
   status: ServiceStatus;
   totalOrders: number;
   averageRating: string | null;
   createdAt: string;
   updatedAt: string;
 }
+
+export interface CreateServicePayload {
+  title: string;
+  description: string;
+  category: ServiceCategory;
+  /** Decimal string with 2 decimals. */
+  price: string;
+  deliveryDays: number;
+  deliverables: string[];
+  acceptanceCriteria: { text: string }[];
+  revisionsIncluded: number;
+}
+
+export type UpdateServicePayload = Partial<CreateServicePayload>;
 
 /** An order of one of the freelancer's services, from `GET /services/:id/orders`. */
 export interface ServiceOrder extends Pick<Order, "id" | "status" | "late" | "claimable"> {

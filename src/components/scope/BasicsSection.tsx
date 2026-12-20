@@ -2,36 +2,51 @@
 
 import { useFormContext } from "react-hook-form";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
-import { JOB_FORM_COPY, JOB_LIMITS } from "@/constants/job-form-copy";
+import { SCOPE_COPY, SCOPE_LIMITS } from "@/constants/scope-form-copy";
 import { SERVICE_CATEGORIES } from "@/constants/service-categories";
 import { cn } from "@/lib/cn";
-import type { JobFormValues } from "@/lib/jobs/job-form.schema";
-import { inputClass, JobField, JobSection } from "./JobField";
+import { Field, FormSection, inputClass } from "./FormParts";
 
-export function JobBasicsSection({ disabled }: { disabled: boolean }): React.JSX.Element {
-  const { register, watch, formState } = useFormContext<JobFormValues>();
+interface BasicsValues {
+  title: string;
+  category: string;
+  description: string;
+}
+
+interface BasicsSectionProps {
+  heading: string;
+  copy: {
+    title: { label: string; placeholder: string; hint: string };
+    description: { label: string; hint: string };
+  };
+  disabled: boolean;
+}
+
+/** Title, category and description. Needs a FormProvider with those fields. */
+export function BasicsSection({ heading, copy, disabled }: BasicsSectionProps): React.JSX.Element {
+  const { register, watch, formState } = useFormContext<BasicsValues>();
   const { errors } = formState;
   const [title, category, description] = watch(["title", "category", "description"]);
 
   return (
-    <JobSection number={1} title={JOB_FORM_COPY.sections.basics} disabled={disabled}>
-      <JobField
-        label={JOB_FORM_COPY.title.label}
-        hint={JOB_FORM_COPY.title.hint}
+    <FormSection number={1} title={heading} disabled={disabled}>
+      <Field
+        label={copy.title.label}
+        hint={copy.title.hint}
         error={errors.title?.message}
-        counter={`${title.length}/${JOB_LIMITS.title.max}`}
+        counter={`${title.length}/${SCOPE_LIMITS.title.max}`}
       >
         {(aria) => (
           <input
             {...aria}
             {...register("title")}
             type="text"
-            placeholder={JOB_FORM_COPY.title.placeholder}
+            placeholder={copy.title.placeholder}
             className={inputClass(Boolean(errors.title))}
           />
         )}
-      </JobField>
-      <JobField label={JOB_FORM_COPY.category.label} error={errors.category?.message}>
+      </Field>
+      <Field label={SCOPE_COPY.category.label} error={errors.category?.message}>
         {(aria) => (
           <div className="relative">
             <select
@@ -43,7 +58,7 @@ export function JobBasicsSection({ disabled }: { disabled: boolean }): React.JSX
                 !category && "text-text-secondary"
               )}
             >
-              <option value="">{JOB_FORM_COPY.category.placeholder}</option>
+              <option value="">{SCOPE_COPY.category.placeholder}</option>
               {SERVICE_CATEGORIES.map(({ value, label }) => (
                 <option key={value} value={value}>{label}</option>
               ))}
@@ -55,12 +70,12 @@ export function JobBasicsSection({ disabled }: { disabled: boolean }): React.JSX
             />
           </div>
         )}
-      </JobField>
-      <JobField
-        label={JOB_FORM_COPY.description.label}
-        hint={JOB_FORM_COPY.description.hint}
+      </Field>
+      <Field
+        label={copy.description.label}
+        hint={copy.description.hint}
         error={errors.description?.message}
-        counter={`${description.length}/${JOB_LIMITS.description.max}`}
+        counter={`${description.length}/${SCOPE_LIMITS.description.max}`}
       >
         {(aria) => (
           <textarea
@@ -70,7 +85,7 @@ export function JobBasicsSection({ disabled }: { disabled: boolean }): React.JSX
             className={cn(inputClass(Boolean(errors.description)), "resize-y")}
           />
         )}
-      </JobField>
-    </JobSection>
+      </Field>
+    </FormSection>
   );
 }

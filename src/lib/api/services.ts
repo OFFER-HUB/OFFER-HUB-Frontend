@@ -1,55 +1,20 @@
 import { API_URL } from "@/config/api";
 import { ROLE_LABEL } from "@/constants/glossary";
+import { toFormApiError } from "@/lib/api/form-error";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import type { Order } from "@/types/order.types";
-import type { ServiceOrder } from "@/types/service.types";
+import type {
+  CreateServicePayload,
+  Service,
+  ServiceCategory,
+  ServiceOrder,
+  ServiceStatus,
+  UpdateServicePayload,
+} from "@/types/service.types";
 
 const API_BASE_URL = API_URL;
 
-// Backend types (match API response structure)
-export type ServiceStatus = 'ACTIVE' | 'PAUSED' | 'ARCHIVED';
-
-export type ServiceCategory =
-  | 'WEB_DEVELOPMENT'
-  | 'MOBILE_DEVELOPMENT'
-  | 'DESIGN'
-  | 'WRITING'
-  | 'MARKETING'
-  | 'VIDEO'
-  | 'MUSIC'
-  | 'DATA'
-  | 'OTHER';
-
-export interface Service {
-  id: string;
-  userId: string;
-  title: string;
-  description: string;
-  category: ServiceCategory;
-  price: string; // Decimal string from backend
-  deliveryDays: number;
-  status: ServiceStatus;
-  totalOrders: number;
-  averageRating: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CreateServicePayload {
-  title: string;
-  description: string;
-  category: ServiceCategory;
-  price: string; // Must be decimal string with 2 decimals
-  deliveryDays: number;
-}
-
-export interface UpdateServicePayload {
-  title?: string;
-  description?: string;
-  category?: ServiceCategory;
-  price?: string;
-  deliveryDays?: number;
-}
+export type { CreateServicePayload, Service, ServiceCategory, ServiceStatus, UpdateServicePayload };
 
 export interface UpdateServiceStatusPayload {
   status: ServiceStatus;
@@ -72,8 +37,7 @@ export async function createService(
   });
 
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to create service');
+    throw await toFormApiError(response, 'Failed to create service');
   }
 
   const data = await response.json();
@@ -117,8 +81,7 @@ export async function getServiceById(
   });
 
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to fetch service');
+    throw await toFormApiError(response, 'Failed to fetch service');
   }
 
   const data = await response.json();
@@ -143,8 +106,7 @@ export async function updateService(
   });
 
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to update service');
+    throw await toFormApiError(response, 'Failed to update service');
   }
 
   const data = await response.json();

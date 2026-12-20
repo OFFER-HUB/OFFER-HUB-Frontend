@@ -3,7 +3,8 @@ import { JOB_FORM_ERROR as ERROR } from "@/constants/job-form-copy";
 import type { Offer } from "@/lib/api/offers";
 import { dayFromNow } from "@/lib/calendar-day";
 import { toCreatePayload, toFormValues, toUpdatePayload } from "@/lib/jobs/job-form-mapping";
-import { createJobFormSchema, reviewDaysFor, type JobFormOutput } from "@/lib/jobs/job-form.schema";
+import { createJobFormSchema, type JobFormOutput } from "@/lib/jobs/job-form.schema";
+import { reviewDaysFor } from "@/lib/scope/scope.schema";
 
 const line = (length: number): { text: string } => ({ text: "x".repeat(length) });
 const many = (count: number): { text: string }[] => Array.from({ length: count }, (_, i) => ({ text: `Item ${i}` }));

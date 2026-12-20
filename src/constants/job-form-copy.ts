@@ -1,33 +1,14 @@
+import { SCOPE_COPY, SCOPE_ERROR, SCOPE_LIMITS } from "@/constants/scope-form-copy";
 import { MIN_ORDER_AMOUNT } from "@/lib/fees";
 import { formatUsdc } from "@/lib/money";
 
-export const JOB_LIMITS = {
-  title: { min: 10, max: 120 },
-  description: { min: 50, max: 5000 },
-  /** Characters of one deliverable or criterion. */
-  line: { min: 3, max: 200 },
-  listItems: 10,
-  revisions: { default: 2, max: 5 },
-  attachments: 5,
-  attachmentBytes: 10 * 1024 * 1024,
-} as const;
+export const JOB_LIMITS = { ...SCOPE_LIMITS, attachments: 5, attachmentBytes: 10 * 1024 * 1024 } as const;
 
 const MIN_BUDGET_LABEL = formatUsdc(MIN_ORDER_AMOUNT);
-const LINE_RANGE = `${JOB_LIMITS.line.min} to ${JOB_LIMITS.line.max} characters.`;
 
 export const JOB_FORM_ERROR = {
-  title: `Title must be at least ${JOB_LIMITS.title.min} characters.`,
-  titleLong: `Title can be up to ${JOB_LIMITS.title.max} characters.`,
-  category: "Choose a category.",
-  description: `Description must be at least ${JOB_LIMITS.description.min} characters.`,
-  descriptionLong: `Description can be up to ${JOB_LIMITS.description.max} characters.`,
-  noDeliverables: "Add at least one deliverable.",
-  deliverable: `Each deliverable needs ${LINE_RANGE}`,
-  noCriteria: "Add at least one acceptance criterion.",
-  criterion: `Each criterion needs ${LINE_RANGE}`,
-  repeated: "This criterion is repeated.",
+  ...SCOPE_ERROR,
   budget: `Budget must be at least ${MIN_BUDGET_LABEL}.`,
-  decimals: "Use up to 2 decimals.",
   deadline: "Choose a date in the future.",
   tooManyFiles: `You can attach up to ${JOB_LIMITS.attachments} files.`,
   fileTooBig: (name: string) => `"${name}" is larger than 10 MB.`,
@@ -35,6 +16,7 @@ export const JOB_FORM_ERROR = {
 } as const;
 
 export const JOB_FORM_COPY = {
+  ...SCOPE_COPY,
   create: {
     title: "Post a job",
     subtitle: "Describe the work, what you'll check before paying, and your budget.",
@@ -51,9 +33,6 @@ export const JOB_FORM_COPY = {
     incomplete: "Complete the highlighted fields to save.",
     failed: "We couldn't save your job.",
   },
-  checkFields: "Check the highlighted fields.",
-  signedOut: "Sign in again and retry.",
-  cancel: "Cancel",
   dismiss: "Dismiss",
   sections: { basics: "Basics", scope: "Scope", terms: "Terms", attachments: "Attachments" },
   title: {
@@ -61,7 +40,6 @@ export const JOB_FORM_COPY = {
     placeholder: "e.g. Logo and brand kit for a coffee shop",
     hint: `At least ${JOB_LIMITS.title.min} characters.`,
   },
-  category: { label: "Category", placeholder: "Select a category" },
   description: {
     label: "Description",
     hint: `At least ${JOB_LIMITS.description.min} characters. Explain the context and goals.`,
@@ -75,28 +53,16 @@ export const JOB_FORM_COPY = {
     hint: `List each thing the freelancer will hand over. Up to ${JOB_LIMITS.listItems}.`,
     full: `Maximum ${JOB_LIMITS.listItems} deliverables.`,
   },
-  criteria: {
-    label: "Acceptance criteria",
-    item: "Acceptance criterion",
-    placeholder: "e.g. Logo in SVG, PNG and PDF",
-    add: "Add criterion",
-    hint: "Write what the client will check before paying, e.g. 'Logo in SVG, PNG and PDF', 'Works on mobile 390px'.",
-    full: `Maximum ${JOB_LIMITS.listItems} criteria.`,
-  },
-  examples: "Use an example",
   budget: { label: "Budget (USDC)", hint: `Minimum ${MIN_BUDGET_LABEL}.` },
   deadline: { label: "Deadline", hint: "Must be in the future." },
   revisions: {
-    label: "Revision rounds",
+    ...SCOPE_COPY.revisions,
     hint: `How many times you can ask for changes. Default ${JOB_LIMITS.revisions.default}.`,
-    less: "One round less",
-    more: "One round more",
   },
   review: {
-    label: "Review window",
-    value: (days: number) => `${days} days`,
+    ...SCOPE_COPY.review,
     hint: (days: number) =>
-      `You'll have ${days} days to review each delivery (7 days for jobs over ${formatUsdc(500)}). If you don't respond, the freelancer can claim the payment.`,
+      `You'll have ${days} days to review each delivery (7 days for jobs over ${SCOPE_COPY.review.longFrom}). If you don't respond, the freelancer can claim the payment.`,
   },
   attachments: {
     add: "Add briefs or references",

@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { JobForm, JobFormSkeleton } from "@/components/jobs/job-form";
+import { JobForm } from "@/components/jobs/job-form";
 import { OrderStatusBanner } from "@/components/orders/OrderStatusBanner";
+import { ScopeFormSkeleton } from "@/components/scope";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ICON_PATHS } from "@/components/ui/Icon";
@@ -47,7 +48,7 @@ export default function EditJobPage(): React.JSX.Element {
       />
       <OrderStatusBanner tone="error" message={fileNotice} onDismiss={() => setFileNotice(null)} />
       {isLoading ? (
-        <JobFormSkeleton />
+        <ScopeFormSkeleton label="Loading job…" />
       ) : offer ? (
         <JobForm
           mode="edit"
