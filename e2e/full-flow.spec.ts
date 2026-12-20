@@ -31,7 +31,7 @@ function json(route: Route, body: unknown, status = 200): Promise<void> {
 async function mockQuietApi(page: Page): Promise<void> {
   await page.route("**/api/v1/**", (route) => json(route, {}));
   await page.route("**/api/v1/reviews/order/**", (route) =>
-    route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: { message: "Not found" } }) })
+    json(route, { mine: null, theirs: null, revealsAt: null })
   );
   // The app shell lists offers on every page; an object instead of a list crashes it.
   await page.route(/\/api\/v1\/offers(\?.*)?$/, (route) => json(route, []));

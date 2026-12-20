@@ -1,5 +1,13 @@
 import { API_URL } from "@/config/api";
-import type { OrderReview, ReviewResponse, SubmitReviewPayload } from "@/types/review.types";
+import { ROLE_LABEL } from "@/constants/glossary";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
+import type {
+  ApiOrderReviews,
+  ApiReview,
+  OrderReview,
+  ReviewResponse,
+  SubmitReviewPayload,
+} from "@/types/review.types";
 
 type ReviewApiError = Error & { status?: number };
 
@@ -9,16 +17,31 @@ function createReviewError(message: string, status?: number): ReviewApiError {
   return error;
 }
 
-function unwrapReview(json: unknown): OrderReview | null {
+function unwrap<T>(json: unknown): T | null {
   if (!json || typeof json !== "object") return null;
-
-  if ("data" in json && json.data) {
-    return json.data as OrderReview;
-  }
-
-  return json as OrderReview;
+  return ("data" in json ? json.data : json) as T | null;
 }
 
+function toOrderReview(review: ApiReview): OrderReview {
+  const clientWrote = review.direction === "CLIENT_TO_FREELANCER";
+  return {
+    id: review.id,
+    orderId: review.orderId,
+    rating: review.rating,
+    comment: review.comment,
+    createdAt: review.createdAt,
+    reviewerId: review.reviewerId,
+    reviewerName: getMarketplaceUserDisplayName(review.reviewer, clientWrote ? ROLE_LABEL.buyer : ROLE_LABEL.seller),
+    revieweeId: review.revieweeId,
+    revieweeName: getMarketplaceUserDisplayName(review.reviewee, clientWrote ? ROLE_LABEL.seller : ROLE_LABEL.buyer),
+    response: review.response ? { content: review.response, createdAt: review.respondedAt ?? review.createdAt } : null,
+  };
+}
+
+/**
+ * The client's review of the order, or null when there is none the caller may see. To the freelancer
+ * it stays hidden until it is published.
+ */
 export async function getOrderReview(token: string, orderId: string): Promise<OrderReview | null> {
   const response = await fetch(`${API_URL}/reviews/order/${orderId}`, {
     headers: {
@@ -43,13 +66,14 @@ export async function getOrderReview(token: string, orderId: string): Promise<Or
     throw createReviewError(message, response.status);
   }
 
-  const json = await response.json();
-  return unwrapReview(json);
+  const reviews = unwrap<ApiOrderReviews>(await response.json());
+  const fromClient = [reviews?.mine, reviews?.theirs].find((r) => r?.direction === "CLIENT_TO_FREELANCER");
+  return fromClient ? toOrderReview(fromClient) : null;
 }
 
 export async function submitOrderReview(
   token: string,
-  payload: SubmitReviewPayload & { reviewerId: string; reviewerName: string }
+  payload: SubmitReviewPayload
 ): Promise<OrderReview> {
   const response = await fetch(`${API_URL}/reviews`, {
     method: "POST",
@@ -73,20 +97,18 @@ export async function submitOrderReview(
     throw createReviewError(message, response.status);
   }
 
-  const json = await response.json();
-  const review = unwrapReview(json);
+  const review = unwrap<ApiReview>(await response.json());
 
   if (!review) {
     throw createReviewError("Review response was empty");
   }
 
-  return review;
+  return toOrderReview(review);
 }
 
 export async function submitReviewResponse(
   token: string,
   reviewId: string,
-  orderId: string,
   content: string
 ): Promise<ReviewResponse> {
   const response = await fetch(`${API_URL}/reviews/${reviewId}/response`, {
@@ -95,7 +117,7 @@ export async function submitReviewResponse(
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ content }),
+    body: JSON.stringify({ response: content }),
   });
 
   if (!response.ok) {
@@ -111,6 +133,6 @@ export async function submitReviewResponse(
     throw createReviewError(message, response.status);
   }
 
-  const json = await response.json();
-  return ("data" in json ? json.data : json) as ReviewResponse;
+  const review = unwrap<ApiReview>(await response.json());
+  return { content: review?.response ?? content, createdAt: review?.respondedAt ?? new Date().toISOString() };
 }

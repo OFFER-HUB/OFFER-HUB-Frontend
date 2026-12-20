@@ -71,6 +71,3 @@ export const ORDER_REVIEW_GUARDS = {
 
 /** Name shown in the review modal when the seller has no name or username. */
 export const DEFAULT_FREELANCER_LABEL = "the freelancer";
-
-/** Name stored on the review payload when the seller has none of the above. */
-export const REVIEWEE_NAME_FALLBACK = "Freelancer";

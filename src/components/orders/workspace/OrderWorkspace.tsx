@@ -213,6 +213,8 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
             {roles.isReviewSectionVisible && (
               <OrderReviewSection
                 review={review}
+                orderTitle={order.title}
+                serviceTitle={order.service?.title}
                 isLoading={isReviewLoading}
                 canLeaveReview={roles.canLeaveReview}
                 canRespondToReview={roles.canRespondToReview}

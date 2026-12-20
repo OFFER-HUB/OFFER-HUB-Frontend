@@ -31,7 +31,7 @@ export function FreelancerReviewsActions({
       throw new Error("You must be signed in to respond.");
     }
 
-    await submitReviewResponse(token, review.id, review.id, content);
+    await submitReviewResponse(token, review.id, content);
     router.refresh();
   }
 

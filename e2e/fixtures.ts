@@ -174,7 +174,7 @@ export async function mockOrderApi(page: Page, options: MockOrderApiOptions): Pr
   await page.route("**/api/v1/**", (route) => json(route, {}));
 
   await page.route("**/api/v1/reviews/order/**", (route) =>
-    route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: { message: "Not found" } }) })
+    json(route, { mine: null, theirs: null, revealsAt: null })
   );
 
   await page.route(`**/api/v1/orders/${options.order.id}`, (route) =>

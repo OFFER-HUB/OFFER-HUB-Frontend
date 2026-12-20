@@ -8,7 +8,6 @@ import { useSigningFlow } from "@/components/signing/SigningFlowProvider";
 import {
   ORDER_ACTION_MESSAGES,
   ORDER_REVIEW_GUARDS,
-  REVIEWEE_NAME_FALLBACK,
   type OrderActionMessages,
 } from "@/constants/order-messages";
 import { toSigningError } from "@/lib/signing/errors";
@@ -24,7 +23,6 @@ import {
 import type { SigningFlow } from "@/lib/signing/types";
 import type { Order } from "@/types/order.types";
 import type { OrderReview } from "@/types/review.types";
-import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 export interface UseOrderActionsParams {
   orderId: string;
@@ -197,11 +195,6 @@ export function useOrderActions({
         rating,
         comment,
         revieweeId: reviewee.id,
-        revieweeName: getMarketplaceUserDisplayName(reviewee, REVIEWEE_NAME_FALLBACK),
-        reviewerId: user.id,
-        reviewerName: user.username || user.email,
-        orderTitle: order.title,
-        serviceTitle: order.service?.title,
       });
 
       onReviewChange(createdReview);
@@ -217,7 +210,7 @@ export function useOrderActions({
         throw new Error(ORDER_REVIEW_GUARDS.responseUnavailable);
       }
 
-      const response = await submitReviewResponse(token, review.id, order.id, content);
+      const response = await submitReviewResponse(token, review.id, content);
 
       onReviewChange({ ...review, response });
       setSuccess(ORDER_ACTION_MESSAGES.submitReviewResponse.success);
