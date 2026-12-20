@@ -51,8 +51,9 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: [
-      "src/components/{orders,escrow,payout,kyc,bank-accounts,settings}/**/*.{ts,tsx}",
+      "src/components/{orders,escrow,payout,kyc,bank-accounts,settings,workspace}/**/*.{ts,tsx}",
       "src/app/app/orders/**/*.{ts,tsx}",
+      "src/app/labs/workspace/**/*.{ts,tsx}",
     ],
     ignores: ["**/__tests__/**"],
     plugins: { local: localRules },
@@ -60,9 +61,10 @@ export default tseslint.config(
   },
   {
     files: [
-      "src/components/{orders,escrow,payout,kyc,bank-accounts}/**/*.{ts,tsx}",
+      "src/components/{orders,escrow,payout,kyc,bank-accounts,workspace}/**/*.{ts,tsx}",
       "src/components/marketplace/HireServiceModal.tsx",
       "src/app/app/orders/**/*.{ts,tsx}",
+      "src/app/labs/workspace/**/*.{ts,tsx}",
     ],
     ignores: ["**/__tests__/**"],
     plugins: { local: localRules },

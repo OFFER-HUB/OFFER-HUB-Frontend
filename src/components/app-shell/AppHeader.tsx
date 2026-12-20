@@ -108,7 +108,7 @@ export function AppHeader({ onMenuClick }: AppHeaderProps): React.JSX.Element {
   return (
     <header
       className={cn(
-        "h-16 lg:h-20 flex items-center justify-between px-4 lg:px-6",
+        "h-(--app-header-height) flex items-center justify-between px-4 lg:px-6",
         "bg-white",
         "shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)]"
       )}
