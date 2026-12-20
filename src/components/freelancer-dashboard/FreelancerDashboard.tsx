@@ -11,6 +11,7 @@ import { NEUMORPHIC_CARD } from "@/lib/styles";
 import type { FreelancerActivity } from "@/lib/api/freelancer";
 import { ProfileViewsCard } from "@/components/analytics/ProfileViewsCard";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
+import { PendingRequests } from "@/components/service-requests";
 import { ActivityFeedItem, ActivityFeedItemSkeleton } from "@/components/ui/ActivityFeedItem";
 import { DashboardWalletHeader } from "@/components/ui/DashboardWalletHeader";
 import { QuickActionButton } from "@/components/ui/QuickActionButton";
@@ -116,6 +117,8 @@ export function FreelancerDashboard(): React.JSX.Element {
           />
         </button>
       </div>
+
+      <PendingRequests />
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 stagger-2 animate-fade-in-up">
