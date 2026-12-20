@@ -76,6 +76,10 @@ export interface Order {
   description: string;
   amount: string;
   status: OrderStatus;
+  /** The delivery date passed with nothing delivered. Missing on older API versions. */
+  late?: boolean;
+  /** The review time ended and the freelancer can claim. Missing on older API versions. */
+  claimable?: boolean;
   createdAt: string;
   updatedAt: string;
   buyer?: OrderParticipant;
@@ -197,23 +201,3 @@ export interface CreateOrderPayload {
   description?: string;
   metadata?: Record<string, unknown>;
 }
-
-export const ORDER_STATUS_CONFIG: Record<OrderStatus, { label: string; color: string; bg: string }> = {
-  ORDER_CREATED: { label: 'Created', color: 'text-text-secondary', bg: 'bg-text-secondary/10' },
-  FUNDS_RESERVED: { label: 'Funds Reserved', color: 'text-primary', bg: 'bg-primary/10' },
-  ESCROW_CREATING: { label: 'Creating Escrow', color: 'text-primary', bg: 'bg-primary/10' },
-  ESCROW_FUNDING: { label: 'Funding Escrow', color: 'text-warning', bg: 'bg-warning/10' },
-  ESCROW_FUNDED: { label: 'Escrow Funded', color: 'text-success', bg: 'bg-success/10' },
-  IN_PROGRESS: { label: 'In Progress', color: 'text-primary', bg: 'bg-primary/10' },
-  DELIVERED: { label: 'Delivered', color: 'text-warning', bg: 'bg-warning/10' },
-  REVISION_REQUESTED: { label: 'Changes Requested', color: 'text-warning', bg: 'bg-warning/10' },
-  RELEASE_REQUESTED: { label: 'Release Requested', color: 'text-warning', bg: 'bg-warning/10' },
-  RELEASED: { label: 'Released', color: 'text-success', bg: 'bg-success/10' },
-  REFUND_REQUESTED: { label: 'Refund Requested', color: 'text-warning', bg: 'bg-warning/10' },
-  REFUNDED: { label: 'Refunded', color: 'text-warning', bg: 'bg-warning/10' },
-  DISPUTED: { label: 'Disputed', color: 'text-error', bg: 'bg-error/10' },
-  COMPLETED: { label: 'Completed', color: 'text-success', bg: 'bg-success/10' },
-  CANCELLED: { label: 'Cancelled', color: 'text-text-secondary', bg: 'bg-text-secondary/10' },
-  EXPIRED: { label: 'Expired', color: 'text-text-secondary', bg: 'bg-text-secondary/10' },
-  CLOSED: { label: 'Closed', color: 'text-text-secondary', bg: 'bg-text-secondary/10' },
-};

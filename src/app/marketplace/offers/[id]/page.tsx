@@ -5,7 +5,9 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { getPublicOfferById, type MarketplaceOffer } from "@/lib/api/marketplace";
 import { applyToOffer, getMyApplications } from "@/lib/api/applications";
-import { APPLIED_COPY, type ApplicationStatus } from "@/types/application.types";
+import { getStatusHelper } from "@/constants/status-map";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import type { ApplicationStatus } from "@/types/application.types";
 import { useAuthStore } from "@/stores/auth-store";
 import { ApplyModal } from "@/components/marketplace/ApplyModal";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
@@ -15,6 +17,13 @@ import { Navbar } from "@/components/landing/Navbar";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
+
+/** Proposals that already have an order behind them. */
+const ORDER_PROPOSAL_STATUSES: ReadonlySet<ApplicationStatus> = new Set<ApplicationStatus>([
+  "CHOSEN",
+  "HIRED",
+  "ACCEPTED",
+]);
 
 const CATEGORY_MAP: Record<string, string> = {
   WEB_DEVELOPMENT: "Web Development",
@@ -835,12 +844,13 @@ export default function OfferDetailPage(): React.JSX.Element {
                   <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 text-center">
                     <div className="flex items-center justify-center gap-2 text-primary font-bold text-sm mb-1">
                       <Icon path={ICON_PATHS.checkCircle} size="sm" />
-                      <span>{APPLIED_COPY[applicationStatus].title}</span>
+                      <span>Your proposal</span>
+                      <StatusBadge kind="proposal" status={applicationStatus} size="sm" />
                     </div>
                     <p className="text-xs text-text-secondary">
-                      {APPLIED_COPY[applicationStatus].detail}
+                      {getStatusHelper("proposal", applicationStatus, "freelancer")}
                     </p>
-                    {applicationStatus === "ACCEPTED" && (
+                    {ORDER_PROPOSAL_STATUSES.has(applicationStatus) && (
                       <Link
                         href="/app/orders"
                         className="mt-3 inline-block text-xs font-bold text-primary hover:underline"

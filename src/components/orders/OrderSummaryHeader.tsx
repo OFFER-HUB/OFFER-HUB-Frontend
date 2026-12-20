@@ -4,7 +4,9 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { NEUMORPHIC_CARD } from "@/lib/styles";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
-import { ORDER_STATUS_CONFIG, type Order, type OrderStatus } from "@/types/order.types";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { toDisplayStatus } from "@/constants/status-map";
+import type { Order } from "@/types/order.types";
 import { formatDate } from "@/lib/date-formatters";
 
 const SOURCE_LABEL: Record<Order["source"], string> = {
@@ -13,18 +15,8 @@ const SOURCE_LABEL: Record<Order["source"], string> = {
   DIRECT: "Direct order",
 };
 
-const FALLBACK_STATUS_STYLE = {
-  color: "text-text-secondary",
-  bg: "bg-text-secondary/10",
-};
-
-function resolveStatusStyle(status: OrderStatus): { color: string; bg: string } {
-  return ORDER_STATUS_CONFIG[status] ?? FALLBACK_STATUS_STYLE;
-}
-
 interface OrderSummaryHeaderProps {
   order: Order;
-  statusLabel: string;
   /** The other party's uploads/notes/status changes only show up after a
    * refresh — this lets the buyer/seller pull the latest without reloading
    * the whole page. Optional so this component still works wherever the
@@ -35,12 +27,10 @@ interface OrderSummaryHeaderProps {
 
 export function OrderSummaryHeader({
   order,
-  statusLabel,
   onRefresh,
   isRefreshing = false,
 }: OrderSummaryHeaderProps): React.JSX.Element {
   const [copiedId, setCopiedId] = useState(false);
-  const statusStyle = resolveStatusStyle(order.status);
   const amount = parseFloat(order.amount);
 
   const createdDate = formatDate(order.createdAt);
@@ -118,16 +108,7 @@ export function OrderSummaryHeader({
           </div>
 
           <div className="flex items-center">
-            <span
-              className={cn(
-                "inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold shadow-[2px_2px_5px_#cbd5e1]",
-                statusStyle.bg,
-                statusStyle.color
-              )}
-            >
-              <span className="w-2 h-2 rounded-full bg-current" />
-              <span>{statusLabel}</span>
-            </span>
+            <StatusBadge kind="order" status={toDisplayStatus(order)} />
           </div>
         </div>
       </div>

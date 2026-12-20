@@ -1,8 +1,7 @@
 import { API_URL } from "@/config/api";
+import type { OfferStatus } from "@/types/client-offer.types";
 
 const API_BASE_URL = API_URL;
-
-export type OfferStatus = 'ACTIVE' | 'PENDING' | 'CLOSED' | 'COMPLETED';
 
 export type OfferCategory =
   | 'WEB_DEVELOPMENT'

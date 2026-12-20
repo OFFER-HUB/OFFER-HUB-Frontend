@@ -73,4 +73,14 @@ describe("ApplicationCard", () => {
     fireEvent.click(withdrawBtn);
     expect(onWithdraw).toHaveBeenCalledWith("app-1");
   });
+
+  it.each([
+    ["SHORTLISTED", "Shortlisted"],
+    ["CHOSEN", "Chosen"],
+    ["ON_HOLD", "On hold"],
+    ["HIRED", "Hired"],
+  ] as const)("renders a proposal in %s", (status, label) => {
+    render(<ApplicationCard application={{ ...mockApp, status }} />);
+    expect(screen.getByText(label)).toBeInTheDocument();
+  });
 });

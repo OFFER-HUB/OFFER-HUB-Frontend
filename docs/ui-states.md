@@ -2,7 +2,7 @@
 
 What every status is called, what colour it has and what it tells each side to do (sections 1 to 8), and which components to use while data loads, is empty or fails (section 9).
 
-The words come from the [glossary](standards/glossary.md). The code is `src/constants/status-map.ts`, built in [#635](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/635) (`C-02`). A change to one changes the other in the same pull request.
+The words come from the [glossary](standards/glossary.md). The code is [`status-map.ts`](../src/constants/status-map.ts), shown by [`StatusBadge`](../src/components/ui/StatusBadge.tsx). A change to one changes the other in the same pull request; a unit test compares sections 3 to 6 with the code.
 
 ## 1. Status map rules
 

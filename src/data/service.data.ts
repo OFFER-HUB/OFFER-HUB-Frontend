@@ -69,22 +69,6 @@ export const MOCK_SERVICES: Service[] = [
   },
 ];
 
-export const ORDER_STATUS_LABELS: Record<string, string> = {
-  pending: "Pending",
-  in_progress: "In Progress",
-  delivered: "Delivered",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
-
-export const ORDER_STATUS_COLORS: Record<string, string> = {
-  pending: "bg-warning/20 text-warning",
-  in_progress: "bg-primary/20 text-primary",
-  delivered: "bg-accent/20 text-accent",
-  completed: "bg-success/20 text-success",
-  cancelled: "bg-error/20 text-error",
-};
-
 export const MOCK_SERVICE_ORDERS: ServiceOrder[] = [
   {
     id: "ord-1",

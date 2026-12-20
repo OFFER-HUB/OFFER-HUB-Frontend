@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
-import {
-  ORDER_STATUS_LABELS,
-  ORDER_STATUS_COLORS,
-} from "@/data/service.data";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getChatIdByOrderId } from "@/data/chat.data";
 import { hasClientRating } from "@/data/rating.data";
 import type { ServiceOrder } from "@/types/service.types";
@@ -23,11 +20,11 @@ export function OrderCard({ order, onRateClient }: OrderCardProps): React.JSX.El
   const alreadyRated = hasClientRating(order.id);
 
   return (
-    <div className="flex items-center justify-between p-4 rounded-xl bg-background">
+    <div className="flex flex-col items-start gap-3 p-4 rounded-xl bg-background sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
         <div
           className={cn(
-            "w-10 h-10 rounded-full flex items-center justify-center",
+            "w-10 h-10 shrink-0 rounded-full flex items-center justify-center",
             "bg-primary text-white font-semibold text-sm"
           )}
         >
@@ -45,14 +42,7 @@ export function OrderCard({ order, onRateClient }: OrderCardProps): React.JSX.El
           <p className="text-xs text-text-secondary">Due {formatDate(order.deliveryDate)}</p>
         </div>
 
-        <span
-          className={cn(
-            "px-3 py-1 rounded-full text-xs font-medium",
-            ORDER_STATUS_COLORS[order.status]
-          )}
-        >
-          {ORDER_STATUS_LABELS[order.status]}
-        </span>
+        <StatusBadge kind="order" status={order.status} />
 
         <div className="flex items-center gap-1">
           {isCompleted &&

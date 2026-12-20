@@ -136,7 +136,6 @@ export default function OrderDetailPage(): React.JSX.Element {
         <div className="lg:col-span-8 space-y-7">
           <OrderSummaryHeader
             order={order}
-            statusLabel={step.label}
             onRefresh={refetch}
             isRefreshing={isRefetching}
           />

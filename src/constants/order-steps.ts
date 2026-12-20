@@ -1,3 +1,4 @@
+import { UNKNOWN_STATUS } from "@/constants/status-map";
 import type { OrderStatus } from "@/types/order.types";
 
 /**
@@ -10,7 +11,7 @@ import type { OrderStatus } from "@/types/order.types";
 export interface OrderStepInfo {
   /** Position on the internal 1..{@link TOTAL_ORDER_STEPS} scale. */
   step: number;
-  /** Label shown in the order header pill. */
+  /** Short name of the step. The status itself is shown by `StatusBadge`. */
   label: string;
   /** Short name of the action the user can take from here, or null when none. */
   action: string | null;
@@ -73,9 +74,9 @@ export const ORDER_PROGRESS_MILESTONES: readonly OrderProgressMilestone[] = [
 ];
 
 /**
- * Step wording for a status, falling back to the raw status for anything the
- * map does not cover — an unknown status must never blank out the header.
+ * Step wording for a status. Anything the map does not cover gets the neutral
+ * unknown label, never the raw status.
  */
 export function resolveOrderStep(status: OrderStatus): OrderStepInfo {
-  return ORDER_STEP_LABELS[status] ?? { step: 1, label: status, action: null, nextLabel: null };
+  return ORDER_STEP_LABELS[status] ?? { step: 1, label: UNKNOWN_STATUS.label, action: null, nextLabel: null };
 }

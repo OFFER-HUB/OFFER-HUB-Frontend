@@ -7,7 +7,7 @@ import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
 import type { Application } from "@/types/application.types";
-import { APPLICATION_STATUS_CONFIG } from "@/types/application.types";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
@@ -33,7 +33,6 @@ export function ApplicationCard({
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const statusConfig = APPLICATION_STATUS_CONFIG[application.status];
   const freelancerName = getMarketplaceUserDisplayName(application.freelancer);
   const proposalDate = formatDate(application.createdAt);
 
@@ -72,13 +71,11 @@ export function ApplicationCard({
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
-            <div className="flex items-start gap-3 mb-2">
-              <h3 className="text-lg font-semibold text-text-primary flex-1">
+            <div className="flex flex-col items-start gap-2 mb-2 sm:flex-row sm:gap-3">
+              <h3 className="text-lg font-semibold text-text-primary sm:flex-1">
                 {application.offer?.title || "Proposal"}
               </h3>
-              <span className={cn("px-3 py-1 rounded-lg text-xs font-medium", statusConfig.bg, statusConfig.color)}>
-                {statusConfig.label}
-              </span>
+              <StatusBadge kind="proposal" status={application.status} />
             </div>
 
             <div className="flex items-center gap-4 text-sm text-text-secondary mb-3">
@@ -167,11 +164,9 @@ export function ApplicationCard({
           )}
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2 mb-1">
+            <div className="flex flex-col items-start gap-2 mb-1 sm:flex-row sm:justify-between">
               <h3 className="font-medium text-text-primary">{freelancerName}</h3>
-              <span className={cn("px-2 py-1 rounded-lg text-xs font-medium", statusConfig.bg, statusConfig.color)}>
-                {statusConfig.label}
-              </span>
+              <StatusBadge kind="proposal" status={application.status} />
             </div>
 
             {application.freelancer?.professionalTitle && (

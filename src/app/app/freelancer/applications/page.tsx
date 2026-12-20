@@ -10,8 +10,18 @@ import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { ApplicationCard } from "@/components/offers/ApplicationCard";
 import { cn } from "@/lib/cn";
 import type { Application, ApplicationStatus } from "@/types/application.types";
-import { APPLICATION_STATUS_CONFIG } from "@/types/application.types";
+import { PROPOSAL_STATUS } from "@/constants/status-map";
 import { pageTitle } from "@/lib/page-title";
+
+const FILTER_STATUSES: ApplicationStatus[] = [
+  "PENDING",
+  "SHORTLISTED",
+  "CHOSEN",
+  "ON_HOLD",
+  "HIRED",
+  "REJECTED",
+  "WITHDRAWN",
+];
 
 export default function MyApplicationsPage(): React.JSX.Element {
   const { token } = useAuthStore();
@@ -91,19 +101,19 @@ export default function MyApplicationsPage(): React.JSX.Element {
             >
               All
             </button>
-            {Object.entries(APPLICATION_STATUS_CONFIG).map(([status, config]) => (
+            {FILTER_STATUSES.map((status) => (
               <button
                 type="button"
                 key={status}
-                onClick={() => setFilterStatus(status as ApplicationStatus)}
+                onClick={() => setFilterStatus(status)}
                 className={cn(
                   "px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer",
                   filterStatus === status
-                    ? cn(config.bg, config.color)
+                    ? "bg-primary text-white"
                     : "bg-background text-text-secondary hover:text-text-primary"
                 )}
               >
-                {config.label}
+                {PROPOSAL_STATUS[status].label}
               </button>
             ))}
           </div>

@@ -28,6 +28,20 @@
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-error: #ff0000;
+
+  /* Status tones (docs/ui-states.md). Mixed so the text keeps 4.5:1 on its background */
+  --color-tone-neutral-fg: color-mix(in srgb, var(--color-text-secondary) 70%, black);
+  --color-tone-neutral-bg: color-mix(in srgb, var(--color-text-secondary) 12%, white);
+  --color-tone-warning-fg: color-mix(in srgb, var(--color-warning) 70%, black);
+  --color-tone-warning-bg: color-mix(in srgb, var(--color-warning) 12%, white);
+  --color-tone-info-fg: color-mix(in srgb, var(--color-accent) 70%, black);
+  --color-tone-info-bg: color-mix(in srgb, var(--color-accent) 12%, white);
+  --color-tone-primary-fg: color-mix(in srgb, var(--color-primary) 70%, black);
+  --color-tone-primary-bg: color-mix(in srgb, var(--color-primary) 12%, white);
+  --color-tone-danger-fg: color-mix(in srgb, var(--color-error) 70%, black);
+  --color-tone-danger-bg: color-mix(in srgb, var(--color-error) 12%, white);
+  --color-tone-success-fg: color-mix(in srgb, var(--color-success) 70%, black);
+  --color-tone-success-bg: color-mix(in srgb, var(--color-success) 12%, white);
 }
 
 /* Neumorphism shadows and custom properties */
@@ -170,6 +184,18 @@ html:has(.app-no-scroll) body {
   --color-input: #162033;
   --shadow-neumorphic-light: 6px 6px 12px #0b1220, -6px -6px 12px #182235;
   --shadow-neumorphic-inset-light: inset 4px 4px 8px #0b1220, inset -4px -4px 8px #182235;
+  --color-tone-neutral-fg: color-mix(in srgb, var(--color-text-secondary) 65%, white);
+  --color-tone-neutral-bg: color-mix(in srgb, var(--color-text-secondary) 20%, var(--color-background));
+  --color-tone-warning-fg: color-mix(in srgb, var(--color-warning) 65%, white);
+  --color-tone-warning-bg: color-mix(in srgb, var(--color-warning) 20%, var(--color-background));
+  --color-tone-info-fg: color-mix(in srgb, var(--color-accent) 65%, white);
+  --color-tone-info-bg: color-mix(in srgb, var(--color-accent) 20%, var(--color-background));
+  --color-tone-primary-fg: color-mix(in srgb, var(--color-primary) 65%, white);
+  --color-tone-primary-bg: color-mix(in srgb, var(--color-primary) 20%, var(--color-background));
+  --color-tone-danger-fg: color-mix(in srgb, var(--color-error) 65%, white);
+  --color-tone-danger-bg: color-mix(in srgb, var(--color-error) 20%, var(--color-background));
+  --color-tone-success-fg: color-mix(in srgb, var(--color-success) 65%, white);
+  --color-tone-success-bg: color-mix(in srgb, var(--color-success) 20%, var(--color-background));
 }
 
 .dark body {
