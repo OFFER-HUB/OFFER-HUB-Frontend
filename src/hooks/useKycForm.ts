@@ -7,6 +7,7 @@ import {
   submitKyc,
   requiresEnhancedKyc,
   type KycApiError,
+  type KycDocumentsOnFile,
   type KycProfile,
   type SubmitKycData,
   type KycIdDocType,
@@ -110,13 +111,13 @@ export interface KycFormFields {
   postalCode: string;
   idDocCountry: string;
   idDocType: KycIdDocType;
-  selfieFileUrl: string;
-  idDocFrontFileUrl: string;
-  idDocBackFileUrl: string;
+  selfieFileId: string;
+  idDocFrontFileId: string;
+  idDocBackFileId: string;
   proofOfAddressDocType: ProofOfAddressDocType | "";
-  proofOfAddressDocFileUrl: string;
+  proofOfAddressDocFileId: string;
   sourceOfFundsDocType: SourceOfFundsDocType | "";
-  sourceOfFundsDocFileUrl: string;
+  sourceOfFundsDocFileId: string;
   purposeOfTransactions: PurposeOfTransactions | "";
   purposeOfTransactionsExplanation: string;
 }
@@ -145,13 +146,13 @@ function initialFields(
     postalCode: existing?.postalCode ?? "",
     idDocCountry: existing?.idDocCountry ?? "BR",
     idDocType: existing?.idDocType ?? "PASSPORT",
-    selfieFileUrl: existing?.selfieFileUrl ?? "",
-    idDocFrontFileUrl: existing?.idDocFrontFileUrl ?? "",
-    idDocBackFileUrl: existing?.idDocBackFileUrl ?? "",
+    selfieFileId: "",
+    idDocFrontFileId: "",
+    idDocBackFileId: "",
     proofOfAddressDocType: existing?.proofOfAddressDocType ?? "",
-    proofOfAddressDocFileUrl: existing?.proofOfAddressDocFileUrl ?? "",
+    proofOfAddressDocFileId: "",
     sourceOfFundsDocType: existing?.sourceOfFundsDocType ?? "",
-    sourceOfFundsDocFileUrl: existing?.sourceOfFundsDocFileUrl ?? "",
+    sourceOfFundsDocFileId: "",
     purposeOfTransactions: existing?.purposeOfTransactions ?? "",
     purposeOfTransactionsExplanation: existing?.purposeOfTransactionsExplanation ?? "",
   };
@@ -177,6 +178,8 @@ export interface UseKycFormReturn {
   taxIdPlaceholder: string;
   /** The masked tax id already on file, when leaving the field empty keeps it; null otherwise. */
   storedTaxId: string | null;
+  /** Documents already on file: not asked for again, and kept when no new file is uploaded. */
+  documentsOnFile: KycDocumentsOnFile;
   postalPlaceholder: string;
   // Field setter
   setField: <K extends keyof KycFormFields>(key: K, value: KycFormFields[K]) => void;
@@ -187,6 +190,14 @@ export interface UseKycFormReturn {
   // Submit
   handleSubmit: (event: React.FormEvent) => Promise<void>;
 }
+
+const NO_DOCUMENTS: KycDocumentsOnFile = {
+  selfie: false,
+  idFront: false,
+  idBack: false,
+  proofOfAddress: false,
+  sourceOfFunds: false,
+};
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
 
@@ -230,6 +241,7 @@ export function useKycForm({
   }, [token]);
 
   const isEnhanced = requiresEnhancedKyc(fields.country);
+  const documentsOnFile = existingProfile?.documents ?? NO_DOCUMENTS;
   // A tax id belongs to a country's format, so changing the country asks for it again
   const storedTaxId =
     existingProfile?.taxIdMasked && existingProfile.country === fields.country
@@ -297,12 +309,16 @@ export function useKycForm({
     if (step === 3) {
       if (!fields.idDocType) nextErrors.idDocType = "Select an identity document type";
       if (!fields.idDocCountry) nextErrors.idDocCountry = "Select the issuing country";
-      if (!fields.selfieFileUrl)
-        nextErrors.selfieFileUrl = "A clear selfie photo is required";
-      if (!fields.idDocFrontFileUrl)
-        nextErrors.idDocFrontFileUrl = "Front side of your ID document is required";
-      if (fields.idDocType !== "PASSPORT" && !fields.idDocBackFileUrl) {
-        nextErrors.idDocBackFileUrl =
+      if (!fields.selfieFileId && !documentsOnFile.selfie)
+        nextErrors.selfieFileId = "A clear selfie photo is required";
+      if (!fields.idDocFrontFileId && !documentsOnFile.idFront)
+        nextErrors.idDocFrontFileId = "Front side of your ID document is required";
+      if (
+        fields.idDocType !== "PASSPORT" &&
+        !fields.idDocBackFileId &&
+        !documentsOnFile.idBack
+      ) {
+        nextErrors.idDocBackFileId =
           "Back side of your ID document is required";
       }
     }
@@ -310,13 +326,13 @@ export function useKycForm({
     if (isEnhanced && step === 4) {
       if (!fields.proofOfAddressDocType)
         nextErrors.proofOfAddressDocType = "Select proof of address type";
-      if (!fields.proofOfAddressDocFileUrl)
-        nextErrors.proofOfAddressDocFileUrl =
+      if (!fields.proofOfAddressDocFileId && !documentsOnFile.proofOfAddress)
+        nextErrors.proofOfAddressDocFileId =
           "Upload a proof of address document";
       if (!fields.sourceOfFundsDocType)
         nextErrors.sourceOfFundsDocType = "Select primary source of funds";
-      if (!fields.sourceOfFundsDocFileUrl)
-        nextErrors.sourceOfFundsDocFileUrl =
+      if (!fields.sourceOfFundsDocFileId && !documentsOnFile.sourceOfFunds)
+        nextErrors.sourceOfFundsDocFileId =
           "Upload supporting source of funds document";
       if (!fields.purposeOfTransactions)
         nextErrors.purposeOfTransactions =
@@ -385,17 +401,17 @@ export function useKycForm({
         postalCode: fields.postalCode.trim(),
         idDocCountry: fields.idDocCountry,
         idDocType: fields.idDocType,
-        selfieFileUrl: fields.selfieFileUrl,
-        idDocFrontFileUrl: fields.idDocFrontFileUrl,
-        idDocBackFileUrl: fields.idDocBackFileUrl || undefined,
+        selfieFileId: fields.selfieFileId || undefined,
+        idDocFrontFileId: fields.idDocFrontFileId || undefined,
+        idDocBackFileId: fields.idDocBackFileId || undefined,
         ...(isEnhanced
           ? {
               proofOfAddressDocType:
                 (fields.proofOfAddressDocType as ProofOfAddressDocType) || undefined,
-              proofOfAddressDocFileUrl: fields.proofOfAddressDocFileUrl || undefined,
+              proofOfAddressDocFileId: fields.proofOfAddressDocFileId || undefined,
               sourceOfFundsDocType:
                 (fields.sourceOfFundsDocType as SourceOfFundsDocType) || undefined,
-              sourceOfFundsDocFileUrl: fields.sourceOfFundsDocFileUrl || undefined,
+              sourceOfFundsDocFileId: fields.sourceOfFundsDocFileId || undefined,
               purposeOfTransactions:
                 (fields.purposeOfTransactions as PurposeOfTransactions) || undefined,
               purposeOfTransactionsExplanation:
@@ -479,6 +495,7 @@ export function useKycForm({
     isEnhanced,
     taxIdPlaceholder,
     storedTaxId,
+    documentsOnFile,
     postalPlaceholder,
     setField: setFieldWithMask,
     handleNext,

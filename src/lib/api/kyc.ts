@@ -47,6 +47,24 @@ export function requiresEnhancedKyc(country: string): boolean {
   return ENHANCED_KYC_COUNTRIES.has(country.toUpperCase());
 }
 
+export interface KycDocumentsOnFile {
+  selfie: boolean;
+  idFront: boolean;
+  idBack: boolean;
+  proofOfAddress: boolean;
+  sourceOfFunds: boolean;
+}
+
+export type KycDocumentKind =
+  | "selfie"
+  | "id_front"
+  | "id_back"
+  | "proof_of_address"
+  | "source_of_funds";
+
+export const KYC_DOCUMENT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+export const KYC_DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
+
 /** Mirrors the `KycProfile` Prisma model in OFFER-HUB-API. */
 export interface KycProfile {
   id: string;
@@ -64,14 +82,11 @@ export interface KycProfile {
   postalCode: string;
   idDocCountry: string;
   idDocType: KycIdDocType;
-  selfieFileUrl: string;
-  idDocFrontFileUrl: string;
-  idDocBackFileUrl: string | null;
+  /** Which documents are on file. The files themselves are never sent back. */
+  documents: KycDocumentsOnFile;
   kycTier: KycTier;
   proofOfAddressDocType: ProofOfAddressDocType | null;
-  proofOfAddressDocFileUrl: string | null;
   sourceOfFundsDocType: SourceOfFundsDocType | null;
-  sourceOfFundsDocFileUrl: string | null;
   purposeOfTransactions: PurposeOfTransactions | null;
   purposeOfTransactionsExplanation: string | null;
   /** Set once the user accepts BlindPay's terms of service — see acceptTos. */
@@ -101,13 +116,14 @@ export interface SubmitKycData {
   postalCode: string;
   idDocCountry: string;
   idDocType: KycIdDocType;
-  selfieFileUrl: string;
-  idDocFrontFileUrl: string;
-  idDocBackFileUrl?: string;
+  /** File ids from {@link uploadKycDocument}. Left out, the API keeps the document on file. */
+  selfieFileId?: string;
+  idDocFrontFileId?: string;
+  idDocBackFileId?: string;
   proofOfAddressDocType?: ProofOfAddressDocType;
-  proofOfAddressDocFileUrl?: string;
+  proofOfAddressDocFileId?: string;
   sourceOfFundsDocType?: SourceOfFundsDocType;
-  sourceOfFundsDocFileUrl?: string;
+  sourceOfFundsDocFileId?: string;
   purposeOfTransactions?: PurposeOfTransactions;
   purposeOfTransactionsExplanation?: string;
 }
@@ -163,6 +179,33 @@ export async function getMyKyc(token: string): Promise<KycProfile | null> {
 
   const json = await response.json();
   return profileOf(json.data);
+}
+
+/**
+ * Uploads one document to private storage and returns the file id to submit.
+ * POST /users/me/kyc/documents
+ */
+export async function uploadKycDocument(
+  token: string,
+  file: File,
+  kind: KycDocumentKind
+): Promise<string> {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("kind", kind);
+
+  // No Content-Type: the browser sets the multipart boundary
+  const response = await fetch(`${API_URL}/users/me/kyc/documents`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body,
+  });
+  if (!response.ok) {
+    throw await parseKycError(response, "Failed to upload the document");
+  }
+
+  const json = (await response.json()) as { data: { fileId: string } };
+  return json.data.fileId;
 }
 
 /**

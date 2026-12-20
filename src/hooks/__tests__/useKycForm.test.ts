@@ -403,8 +403,8 @@ describe("useKycForm — submit", () => {
     });
     // Step 3
     act(() => {
-      result.current.setField("selfieFileUrl", "https://cdn.example.com/selfie.jpg");
-      result.current.setField("idDocFrontFileUrl", "https://cdn.example.com/front.jpg");
+      result.current.setField("selfieFileId", "kyc/usr_1/selfie");
+      result.current.setField("idDocFrontFileId", "kyc/usr_1/front");
     });
     act(() => {
       result.current.handleNext();
@@ -424,8 +424,11 @@ describe("useKycForm — submit", () => {
         country: "BR",
         taxId: "111.444.777-35",
         addressLine1: "Av. Paulista 1000",
+        selfieFileId: "kyc/usr_1/selfie",
+        idDocFrontFileId: "kyc/usr_1/front",
       })
     );
+    expect(Object.keys(mockSubmitKyc.mock.calls[0][1]).filter((key) => key.endsWith("FileUrl"))).toEqual([]);
     expect(onSuccess).toHaveBeenCalled();
     expect(result.current.isSubmitting).toBe(false);
   });
@@ -448,8 +451,8 @@ describe("useKycForm — submit", () => {
       result.current.handleNext(); // step 2 → 3
     });
     act(() => {
-      result.current.setField("selfieFileUrl", "https://cdn.example.com/selfie.jpg");
-      result.current.setField("idDocFrontFileUrl", "https://cdn.example.com/front.jpg");
+      result.current.setField("selfieFileId", "kyc/usr_1/selfie");
+      result.current.setField("idDocFrontFileId", "kyc/usr_1/front");
       result.current.handleNext(); // step 3 → review
     });
 
@@ -480,13 +483,9 @@ describe("useKycForm — existingProfile prefill", () => {
       idDocCountry: "MX",
       idDocType: "PASSPORT" as const,
       kycTier: "STANDARD" as const,
-      selfieFileUrl: "",
-      idDocFrontFileUrl: "",
-      idDocBackFileUrl: null,
+      documents: { selfie: true, idFront: true, idBack: false, proofOfAddress: false, sourceOfFunds: false },
       proofOfAddressDocType: null,
-      proofOfAddressDocFileUrl: null,
       sourceOfFundsDocType: null,
-      sourceOfFundsDocFileUrl: null,
       purposeOfTransactions: null,
       purposeOfTransactionsExplanation: null,
       blindpayTosId: null,
@@ -514,8 +513,7 @@ describe("useKycForm — tax id on file", () => {
     postalCode: "06600",
     idDocCountry: "MX",
     idDocType: "PASSPORT",
-    selfieFileUrl: "https://cdn.example.com/selfie.jpg",
-    idDocFrontFileUrl: "https://cdn.example.com/front.jpg",
+    documents: { selfie: true, idFront: true, idBack: false, proofOfAddress: false, sourceOfFunds: false },
   } as unknown as KycProfile;
   const submitEvent = () => ({ preventDefault: vi.fn() }) as unknown as React.FormEvent;
 
@@ -559,5 +557,33 @@ describe("useKycForm — tax id on file", () => {
     expect(result.current.currentStep).toBe(2);
     expect(result.current.errors.taxId).toBeTruthy();
     expect(result.current.submitError).toBeNull();
+  });
+});
+
+// ─── Documents on file ────────────────────────────────────────────────────────
+
+describe("useKycForm — documents on file", () => {
+  const profile = (documents: Partial<KycProfile["documents"]>) =>
+    ({
+      country: "BR",
+      idDocType: "ID_CARD",
+      idDocCountry: "BR",
+      documents: { selfie: false, idFront: false, idBack: false, proofOfAddress: false, sourceOfFunds: false, ...documents },
+    }) as unknown as KycProfile;
+
+  async function errorsOnDocumentsStep(existingProfile: KycProfile) {
+    const { result } = renderHook(() => useKycForm({ existingProfile }));
+    await flush();
+    act(() => result.current.goToStep(3));
+    act(() => result.current.handleNext());
+    return Object.keys(result.current.errors).sort();
+  }
+
+  it("does not ask again for documents on file", async () => {
+    expect(await errorsOnDocumentsStep(profile({ selfie: true, idFront: true, idBack: true }))).toEqual([]);
+  });
+
+  it("asks only for the missing ones", async () => {
+    expect(await errorsOnDocumentsStep(profile({ selfie: true }))).toEqual(["idDocBackFileId", "idDocFrontFileId"]);
   });
 });
