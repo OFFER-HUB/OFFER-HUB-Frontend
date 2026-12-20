@@ -14,6 +14,7 @@ import { Toast } from "@/components/ui/Toast";
 import { Navbar } from "@/components/landing/Navbar";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 const CATEGORY_MAP: Record<string, string> = {
   WEB_DEVELOPMENT: "Web Development",
@@ -213,7 +214,7 @@ export default function OfferDetailPage(): React.JSX.Element {
     : null;
 
   const clientFullName = [offer.user?.firstName, offer.user?.lastName].filter(Boolean).join(" ");
-  const clientDisplayName = clientFullName || offer.user?.username || offer.user?.email?.split("@")[0] || "Client";
+  const clientDisplayName = getMarketplaceUserDisplayName(offer.user, "Client");
   const clientHandle = offer.user?.username ? `@${offer.user.username}` : null;
   const clientLocation = offer.user?.location || offer.user?.country || null;
   const clientTitle = offer.user?.professionalTitle || null;

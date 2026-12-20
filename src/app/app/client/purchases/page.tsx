@@ -10,6 +10,7 @@ import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
   ORDER_CREATED: { label: "Created", color: "text-blue-600", bgColor: "bg-blue-100" },
@@ -133,7 +134,7 @@ export default function ClientPurchasesPage() {
             const statusConfig = getStatusConfig(order.status);
             const metadata = order.metadata as Record<string, any> | null;
             const serviceTitle = metadata?.serviceTitle || order.title || "Service Order";
-            const sellerName = order.seller?.email?.split("@")[0] || "Freelancer";
+            const sellerName = getMarketplaceUserDisplayName(order.seller);
 
             return (
               <Link

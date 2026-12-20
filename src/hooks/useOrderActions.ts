@@ -24,6 +24,7 @@ import {
 } from "@/constants/order-messages";
 import type { Order } from "@/types/order.types";
 import type { OrderReview } from "@/types/review.types";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 export type DisputeReason = OpenDisputePayload["reason"];
 
@@ -404,8 +405,7 @@ export function useOrderActions({
         rating,
         comment,
         revieweeId: reviewee.id,
-        revieweeName:
-          reviewee.name || reviewee.username || reviewee.email || REVIEWEE_NAME_FALLBACK,
+        revieweeName: getMarketplaceUserDisplayName(reviewee, REVIEWEE_NAME_FALLBACK),
         reviewerId: user.id,
         reviewerName: user.username || user.email,
         orderTitle: order.title,

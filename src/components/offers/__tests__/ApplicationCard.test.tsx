@@ -26,7 +26,11 @@ const mockApp: Application = {
   },
   freelancer: {
     id: "freelancer-1",
-    email: "john.doe@example.com",
+    username: "johnd",
+    firstName: "John",
+    lastName: "Doe",
+    avatarUrl: "https://img.test/john.png",
+    professionalTitle: "React Developer",
   },
 };
 
@@ -34,9 +38,20 @@ describe("ApplicationCard", () => {
   it("renders client variant by default", () => {
     render(<ApplicationCard application={mockApp} />);
 
-    expect(screen.getByText("john.doe")).toBeInTheDocument();
-    expect(screen.getByText("john.doe@example.com")).toBeInTheDocument();
+    expect(screen.getByText("John Doe")).toBeInTheDocument();
+    expect(screen.getByText("React Developer")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "John Doe" })).toHaveAttribute("src", "https://img.test/john.png");
     expect(screen.getByText("Proposed Rate: $500")).toBeInTheDocument();
+  });
+
+  it("falls back to the username, then to a generic label", () => {
+    const { rerender } = render(
+      <ApplicationCard application={{ ...mockApp, freelancer: { id: "freelancer-1", username: "johnd" } }} />
+    );
+    expect(screen.getByText("johnd")).toBeInTheDocument();
+
+    rerender(<ApplicationCard application={{ ...mockApp, freelancer: { id: "freelancer-1" } }} />);
+    expect(screen.getByText("Freelancer")).toBeInTheDocument();
   });
 
   it("renders freelancer variant with offer details and withdraw button", () => {

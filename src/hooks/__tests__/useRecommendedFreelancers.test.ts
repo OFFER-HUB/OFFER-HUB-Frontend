@@ -27,7 +27,6 @@ function service(id: string): MarketplaceService {
     updatedAt: "2026-01-01T00:00:00.000Z",
     user: {
       id: "usr_1",
-      email: "ana@example.com",
       username: "ana",
       firstName: "Ana",
       lastName: "López",

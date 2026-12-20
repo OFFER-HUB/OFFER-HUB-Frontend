@@ -23,7 +23,7 @@ function offer(id: string): MarketplaceOffer {
     createdAt: "2026-01-01T00:00:00.000Z",
     userId: "usr_1",
     applicantsCount: 2,
-    user: { id: "usr_1", email: "client@example.com" },
+    user: { id: "usr_1" },
     attachments: [],
   };
 }

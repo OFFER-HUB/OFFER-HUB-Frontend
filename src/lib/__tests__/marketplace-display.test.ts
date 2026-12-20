@@ -10,7 +10,6 @@ import {
 function user(overrides: Partial<MarketplaceService["user"]> = {}): MarketplaceService["user"] {
   return {
     id: "usr_1",
-    email: "ana.lopez@example.com",
     username: null,
     firstName: null,
     lastName: null,
@@ -36,8 +35,13 @@ describe("getMarketplaceUserDisplayName", () => {
     );
   });
 
-  it("falls back to the local part of the email when there is no username", () => {
-    expect(getMarketplaceUserDisplayName(user())).toBe("ana.lopez");
+  it("uses the one name part there is when there is no username", () => {
+    expect(getMarketplaceUserDisplayName(user({ firstName: "Ana" }))).toBe("Ana");
+  });
+
+  it("uses the fallback when there is no name at all, or no user", () => {
+    expect(getMarketplaceUserDisplayName(user())).toBe("Freelancer");
+    expect(getMarketplaceUserDisplayName(undefined, "Client")).toBe("Client");
   });
 });
 

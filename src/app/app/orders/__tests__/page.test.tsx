@@ -23,8 +23,8 @@ const MOCK_BUYER_ORDER: Order = {
   updatedAt: "2026-09-10T12:00:00.000Z",
   seller: {
     id: "user_freelancer",
-    email: "dev@example.com",
-    name: "John Developer",
+    firstName: "John",
+    lastName: "Developer",
   },
   escrow: {
     id: "escrow_1",
@@ -46,8 +46,8 @@ const MOCK_SELLER_ORDER: Order = {
   updatedAt: "2026-09-09T12:00:00.000Z",
   buyer: {
     id: "user_client",
-    email: "client@example.com",
-    name: "Sarah Client",
+    firstName: "Sarah",
+    lastName: "Client",
   },
 };
 

@@ -9,6 +9,7 @@ import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
 import type { Application } from "@/types/application.types";
 import { APPLICATION_STATUS_CONFIG } from "@/types/application.types";
 import { formatDate } from "@/lib/date-formatters";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 export interface ApplicationCardProps {
   application: Application;
@@ -33,7 +34,7 @@ export function ApplicationCard({
   const [isProcessing, setIsProcessing] = useState(false);
 
   const statusConfig = APPLICATION_STATUS_CONFIG[application.status];
-  const freelancerName = application.freelancer?.email?.split("@")[0] || "Anonymous";
+  const freelancerName = getMarketplaceUserDisplayName(application.freelancer);
   const proposalDate = formatDate(application.createdAt);
 
   async function handleAccept() {
@@ -148,14 +149,22 @@ export function ApplicationCard({
         )}
       >
         <div className="flex items-start gap-4">
-          <div
-            className={cn(
-              "w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0",
-              "bg-primary text-white font-semibold text-lg"
-            )}
-          >
-            {freelancerName.charAt(0).toUpperCase()}
-          </div>
+          {application.freelancer?.avatarUrl ? (
+            <img
+              src={application.freelancer.avatarUrl}
+              alt={freelancerName}
+              className="w-12 h-12 rounded-full object-cover flex-shrink-0 shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]"
+            />
+          ) : (
+            <div
+              className={cn(
+                "w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0",
+                "bg-primary text-white font-semibold text-lg"
+              )}
+            >
+              {freelancerName.charAt(0).toUpperCase()}
+            </div>
+          )}
 
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2 mb-1">
@@ -165,7 +174,9 @@ export function ApplicationCard({
               </span>
             </div>
 
-            <p className="text-sm text-text-secondary">{application.freelancer?.email}</p>
+            {application.freelancer?.professionalTitle && (
+              <p className="text-sm text-text-secondary">{application.freelancer.professionalTitle}</p>
+            )}
 
             {application.proposedRate && (
               <p className="text-sm text-primary font-medium mt-1">

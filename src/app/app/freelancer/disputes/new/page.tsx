@@ -19,6 +19,7 @@ import { toApiDisputeReason } from "@/lib/disputes/map-dispute";
 import type { Order } from "@/types/order.types";
 import type { DisputeReason } from "@/types/dispute.types";
 import type { EvidenceUploadItem } from "@/components/disputes/EvidenceItem";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 function NewDisputeForm(): React.JSX.Element {
   const router = useRouter();
@@ -173,9 +174,9 @@ function NewDisputeForm(): React.JSX.Element {
                     />
                     <div>
                       <span className="text-text-primary font-medium">{order.title}</span>
-                      {order.buyer?.email && (
+                      {order.buyer && (
                         <p className="text-text-secondary text-sm">
-                          Client: {order.buyer.email.split("@")[0]}
+                          Client: {getMarketplaceUserDisplayName(order.buyer, "Client")}
                         </p>
                       )}
                     </div>

@@ -3,12 +3,11 @@
 import { LeaveReviewModal } from "@/components/rating";
 import { DEFAULT_FREELANCER_LABEL } from "@/constants/order-messages";
 import type { Order } from "@/types/order.types";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 
 /** Who the buyer is rating, falling back through the seller's identifiers. */
 function resolveRevieweeLabel(order: Order): string {
-  return (
-    order.seller?.name || order.seller?.username || order.seller?.email || DEFAULT_FREELANCER_LABEL
-  );
+  return getMarketplaceUserDisplayName(order.seller, DEFAULT_FREELANCER_LABEL);
 }
 
 interface OrderReviewPromptModalProps {

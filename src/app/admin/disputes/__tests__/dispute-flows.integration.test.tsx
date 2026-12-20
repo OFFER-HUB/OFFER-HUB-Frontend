@@ -39,8 +39,8 @@ const BASE_ORDER: Order = {
   status: "IN_PROGRESS",
   createdAt: "2026-09-10T10:00:00.000Z",
   updatedAt: "2026-09-10T10:00:00.000Z",
-  buyer: { id: "usr_buyer_1", email: "client@brand.io", username: "brand_client" },
-  seller: { id: "usr_seller_1", email: "agency@studio.design", username: "design_agency" },
+  buyer: { id: "usr_buyer_1", username: "brand_client" },
+  seller: { id: "usr_seller_1", username: "design_agency" },
   milestones: [
     { id: "m1", orderId: "ord_integration_448", title: "Concept Sketches", amount: "100.00", status: "COMPLETED", description: "" },
     { id: "m2", orderId: "ord_integration_448", title: "Final Vectors & Guidelines", amount: "200.00", status: "OPEN", description: "" },

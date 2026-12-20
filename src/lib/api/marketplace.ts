@@ -17,7 +17,6 @@ export interface MarketplaceOffer {
   applicantsCount: number;
   user: {
     id: string;
-    email: string;
     username?: string | null;
     firstName?: string | null;
     lastName?: string | null;
@@ -52,7 +51,6 @@ export interface MarketplaceService {
   updatedAt: string;
   user: {
     id: string;
-    email: string;
     username: string | null;
     firstName: string | null;
     lastName: string | null;
