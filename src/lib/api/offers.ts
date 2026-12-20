@@ -1,4 +1,5 @@
 import { API_URL } from "@/config/api";
+import { toFormApiError } from "@/lib/api/form-error";
 import type { OfferStatus } from "@/types/client-offer.types";
 
 const API_BASE_URL = API_URL;
@@ -58,17 +59,6 @@ export interface CreateOfferPayload {
 
 export type UpdateOfferPayload = Partial<CreateOfferPayload>;
 
-/** `fields` has the API's message for each field it refused, by path ("acceptanceCriteria.0.text"). */
-export type OfferApiError = Error & { status?: number; fields?: Record<string, string> };
-
-async function toOfferError(response: Response, fallback: string): Promise<OfferApiError> {
-  const answer = await response.json().catch(() => null);
-  const error: OfferApiError = new Error(answer?.error?.message || fallback);
-  error.status = response.status;
-  error.fields = answer?.error?.details?.fields;
-  return error;
-}
-
 export interface UpdateOfferStatusPayload {
   status: OfferStatus;
 }
@@ -87,7 +77,7 @@ export async function createOffer(
   });
 
   if (!response.ok) {
-    throw await toOfferError(response, 'Failed to create job');
+    throw await toFormApiError(response, 'Failed to create job');
   }
 
   const data = await response.json();
@@ -123,7 +113,7 @@ export async function getOfferById(
   });
 
   if (!response.ok) {
-    throw await toOfferError(response, 'Failed to fetch job');
+    throw await toFormApiError(response, 'Failed to fetch job');
   }
 
   const data = await response.json();
@@ -145,7 +135,7 @@ export async function updateOffer(
   });
 
   if (!response.ok) {
-    throw await toOfferError(response, 'Failed to update job');
+    throw await toFormApiError(response, 'Failed to update job');
   }
 
   const data = await response.json();

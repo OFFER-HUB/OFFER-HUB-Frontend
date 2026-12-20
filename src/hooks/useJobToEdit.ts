@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { isJobLocked } from "@/hooks/useJobForm";
 import { getOfferApplications } from "@/lib/api/applications";
-import { getOfferById, type Offer, type OfferApiError } from "@/lib/api/offers";
+import type { FormApiError } from "@/lib/api/form-error";
+import { getOfferById, type Offer } from "@/lib/api/offers";
 import { useAuthStore } from "@/stores/auth-store";
 
 export interface JobToEdit {
@@ -53,7 +54,7 @@ export function useJobToEdit(offerId: string): JobToEdit {
         const isNotFound = userId !== undefined && offer.userId !== userId;
         if (isActive) setState({ offer, orderId, isLoading: false, isNotFound });
       } catch (cause) {
-        const { status } = cause as OfferApiError;
+        const { status } = cause as FormApiError;
         const isNotFound = status === 403 || status === 404;
         if (isActive) setState({ offer: null, orderId: null, isLoading: false, isNotFound });
       }

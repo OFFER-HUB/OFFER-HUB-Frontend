@@ -13,6 +13,8 @@ interface ServiceCardProps {
   service: MarketplaceService;
   className?: string;
   highlightQuery?: string;
+  /** A picture of the card for the service form: nothing in it can be clicked. */
+  isPreview?: boolean;
 }
 
 const CATEGORY_MAP: Record<string, string> = {
@@ -27,7 +29,7 @@ const CATEGORY_MAP: Record<string, string> = {
   OTHER: "Other",
 };
 
-export function ServiceCard({ service, className }: ServiceCardProps): React.JSX.Element {
+export function ServiceCard({ service, className, isPreview = false }: ServiceCardProps): React.JSX.Element {
   const price = parseFloat(service.price);
   const categoryLabel = CATEGORY_MAP[service.category] || service.category;
   const rating = service.averageRating ? parseFloat(service.averageRating) : 5.0;
@@ -47,16 +49,19 @@ export function ServiceCard({ service, className }: ServiceCardProps): React.JSX
   const toggleService = useFavoritesStore((s) => s.toggleService);
 
   return (
-    <div className="relative h-full">
-      <FavoriteButton
-        type="service"
-        id={service.id}
-        isFavorited={isFavorited}
-        onToggle={() => toggleService(service)}
-        className="absolute top-5 right-5 z-10"
-      />
+    <div className="relative h-full" inert={isPreview}>
+      {!isPreview && (
+        <FavoriteButton
+          type="service"
+          id={service.id}
+          isFavorited={isFavorited}
+          onToggle={() => toggleService(service)}
+          className="absolute top-5 right-5 z-10"
+        />
+      )}
       <Link
         href={`/marketplace/services/${service.id}`}
+        prefetch={isPreview ? false : undefined}
         className={cn(
           "group flex flex-col h-full p-6 rounded-[28px] transition-all duration-300",
           "bg-white",
@@ -143,10 +148,12 @@ export function ServiceCard({ service, className }: ServiceCardProps): React.JSX
           >
             {categoryLabel}
           </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-text-secondary bg-background/60 rounded-xl">
-            <Icon path={ICON_PATHS.clock} size="sm" className="w-3.5 h-3.5 text-text-secondary/60" />
-            {service.deliveryDays} days delivery
-          </span>
+          {service.deliveryDays > 0 && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-text-secondary bg-background/60 rounded-xl">
+              <Icon path={ICON_PATHS.clock} size="sm" className="w-3.5 h-3.5 text-text-secondary/60" />
+              {service.deliveryDays} days delivery
+            </span>
+          )}
         </div>
 
         {/* Service Scope Description */}

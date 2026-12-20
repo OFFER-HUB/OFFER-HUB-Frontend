@@ -4,9 +4,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
-import { JOB_LIMITS } from "@/constants/job-form-copy";
+import { SCOPE_LIMITS } from "@/constants/scope-form-copy";
 import { cn } from "@/lib/cn";
-import { FieldError, inputClass } from "./JobField";
+import { FieldError, inputClass } from "./FormParts";
 
 /** The lists of a scope. Any form that holds them, for a job or a service, can use the field. */
 export interface ScopeListValues {
@@ -22,7 +22,7 @@ interface EditableListFieldProps {
   examplesLabel?: string;
 }
 
-const MAX = JOB_LIMITS.listItems;
+const MAX = SCOPE_LIMITS.listItems;
 
 function IconButton({
   label,

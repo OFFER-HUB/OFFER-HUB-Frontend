@@ -1,14 +1,12 @@
-import { JOB_LIMITS } from "@/constants/job-form-copy";
 import type { CreateOfferPayload, Offer, UpdateOfferPayload } from "@/lib/api/offers";
 import { dayFromNow, daysUntil, endOfDayIso, toDay } from "@/lib/calendar-day";
+import { SCOPE_LIMITS } from "@/constants/scope-form-copy";
+import { toRows } from "@/lib/scope/scope.schema";
 import type { JobFormOutput, JobFormValues } from "./job-form.schema";
 
-/** The API takes 1 to 365 days. */
-const MAX_DELIVERY_DAYS = 365;
+const DAYS = SCOPE_LIMITS.deliveryDays;
 
 export const savedDay = (offer: Offer): string => toDay(new Date(offer.deadline));
-
-const lines = (texts: string[]): { text: string }[] => (texts.length > 0 ? texts : [""]).map((text) => ({ text }));
 
 /** A job from before scopes existed has no lists: it gets one empty line in each to fill in. */
 export function toFormValues(offer?: Offer): JobFormValues {
@@ -16,11 +14,11 @@ export function toFormValues(offer?: Offer): JobFormValues {
     title: offer?.title ?? "",
     category: offer?.category ?? "",
     description: offer?.description ?? "",
-    deliverables: lines(offer?.deliverables ?? []),
-    acceptanceCriteria: lines((offer?.acceptanceCriteria ?? []).map(({ text }) => text)),
+    deliverables: toRows(offer?.deliverables ?? []),
+    acceptanceCriteria: toRows((offer?.acceptanceCriteria ?? []).map(({ text }) => text)),
     budget: offer?.budget ?? "",
     deadline: offer ? savedDay(offer) : "",
-    revisionsIncluded: offer?.revisionsIncluded ?? JOB_LIMITS.revisions.default,
+    revisionsIncluded: offer?.revisionsIncluded ?? SCOPE_LIMITS.revisions.default,
   };
 }
 
@@ -34,7 +32,7 @@ export function toCreatePayload(values: JobFormOutput): CreateOfferPayload {
     acceptanceCriteria: values.acceptanceCriteria,
     revisionsIncluded: values.revisionsIncluded,
     deadline: endOfDayIso(values.deadline),
-    deliveryDays: Math.min(Math.max(daysUntil(values.deadline), 1), MAX_DELIVERY_DAYS),
+    deliveryDays: Math.min(Math.max(daysUntil(values.deadline), DAYS.min), DAYS.max),
   };
 }
 

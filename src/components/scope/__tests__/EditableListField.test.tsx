@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { FormProvider, useForm } from "react-hook-form";
 import { describe, expect, it } from "vitest";
-import { EditableListField, type ScopeListValues } from "@/components/jobs/job-form";
-import { JOB_FORM_COPY } from "@/constants/job-form-copy";
+import { EditableListField, type ScopeListValues } from "@/components/scope";
+import { SCOPE_COPY } from "@/constants/scope-form-copy";
 
 const EXAMPLES = ["Two color variations"];
 
@@ -12,7 +12,7 @@ function Harness({ initial }: { initial: string[] }): React.JSX.Element {
   });
   return (
     <FormProvider {...form}>
-      <EditableListField name="acceptanceCriteria" copy={JOB_FORM_COPY.criteria} examples={EXAMPLES} examplesLabel="Use an example" />
+      <EditableListField name="acceptanceCriteria" copy={SCOPE_COPY.criteria} examples={EXAMPLES} examplesLabel="Use an example" />
     </FormProvider>
   );
 }

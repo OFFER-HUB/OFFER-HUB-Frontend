@@ -25,7 +25,7 @@ export function FieldError({ id, children }: { id?: string; children: ReactNode 
   );
 }
 
-interface JobFieldProps {
+interface FieldProps {
   label: string;
   hint?: ReactNode;
   error?: string;
@@ -34,7 +34,7 @@ interface JobFieldProps {
   children: (aria: FieldAria) => ReactNode;
 }
 
-export function JobField({ label, hint, error, counter, children }: JobFieldProps): React.JSX.Element {
+export function Field({ label, hint, error, counter, children }: FieldProps): React.JSX.Element {
   const id = useId();
   return (
     <div className="min-w-0">
@@ -51,7 +51,7 @@ export function JobField({ label, hint, error, counter, children }: JobFieldProp
 }
 
 /** A numbered card of the form. */
-export function JobSection({
+export function FormSection({
   number,
   title,
   disabled,
