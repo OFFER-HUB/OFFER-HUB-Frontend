@@ -1,136 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { cn } from "@/lib/cn";
 import { useModeStore } from "@/stores/mode-store";
 import { useAuthStore } from "@/stores/auth-store";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, PRIMARY_BUTTON } from "@/lib/styles";
-import { getMyOffers, deleteOffer, type Offer } from "@/lib/api/offers";
-import type { ClientOffer, FilterStatus, OfferStatus } from "@/types/client-offer.types";
-
-function mapApiOfferToClientOffer(offer: Offer): ClientOffer {
-  const categoryMap: Record<string, string> = {
-    WEB_DEVELOPMENT: "Web Development",
-    MOBILE_DEVELOPMENT: "Mobile Development",
-    DESIGN: "Design & Creative",
-    WRITING: "Writing & Translation",
-    MARKETING: "Marketing & Sales",
-    VIDEO: "Video & Animation",
-    MUSIC: "Music & Audio",
-    DATA: "Data & Analytics",
-    OTHER: "Other",
-  };
-
-  return {
-    id: offer.id,
-    title: offer.title,
-    category: categoryMap[offer.category] || offer.category,
-    budget: parseFloat(offer.budget),
-    deadline: offer.deadline.split("T")[0],
-    status: offer.status.toLowerCase() as OfferStatus,
-    applicants: offer.applicantsCount,
-    createdAt: offer.createdAt.split("T")[0],
-  };
-}
-
-const FILTER_STATUSES: FilterStatus[] = ["all", "active", "pending", "closed"];
-
-interface OfferRowProps {
-  offer: ClientOffer;
-  onDelete: (id: string) => void;
-}
-
-function OfferRow({ offer, onDelete }: OfferRowProps): React.JSX.Element {
-  return (
-    <div
-      className={cn(
-        "flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl",
-        NEUMORPHIC_INSET
-      )}
-    >
-      <div className="flex-1 min-w-0">
-        <Link
-          href={`/app/client/offers/${offer.id}`}
-          className="font-medium text-text-primary hover:text-primary transition-colors"
-        >
-          {offer.title}
-        </Link>
-        <div className="flex flex-wrap items-center gap-2 mt-1">
-          <span className="text-sm text-text-secondary">{offer.category}</span>
-          <span className="text-text-secondary">•</span>
-          <span className="text-sm text-text-secondary">${offer.budget.toLocaleString()}</span>
-          <span className="text-text-secondary">•</span>
-          <span className="text-sm text-text-secondary">{offer.applicants} applicants</span>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <StatusBadge status={offer.status} />
-
-        <div className="flex items-center gap-2">
-          <Link
-            href={`/app/client/offers/${offer.id}`}
-            className={cn(
-              "p-2 rounded-xl bg-white text-primary",
-              "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]",
-              "hover:shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-              "active:shadow-[inset_3px_3px_6px_rgba(0,0,0,0.1)]",
-              "transition-all duration-200"
-            )}
-            title="View"
-          >
-            <Icon path={ICON_PATHS.eye} size="sm" />
-          </Link>
-          <Link
-            href={`/app/client/offers/${offer.id}/edit`}
-            className={cn(
-              "p-2 rounded-xl bg-white text-primary",
-              "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]",
-              "hover:shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-              "active:shadow-[inset_3px_3px_6px_rgba(0,0,0,0.1)]",
-              "transition-all duration-200"
-            )}
-            title="Edit"
-          >
-            <Icon path={ICON_PATHS.edit} size="sm" />
-          </Link>
-          <button
-            onClick={() => onDelete(offer.id)}
-            className={cn(
-              "p-2 rounded-xl bg-white text-error",
-              "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]",
-              "hover:shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-              "active:shadow-[inset_3px_3px_6px_rgba(0,0,0,0.1)]",
-              "transition-all duration-200"
-            )}
-            title="Delete"
-          >
-            <Icon path={ICON_PATHS.trash} size="sm" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function formatFilterLabel(status: FilterStatus): string {
-  return status.charAt(0).toUpperCase() + status.slice(1);
-}
-
-function countByStatus(offers: ClientOffer[], status: FilterStatus): number {
-  if (status === "all") return offers.length;
-  return offers.filter((o) => o.status === status).length;
-}
+import { NEUMORPHIC_CARD, PRIMARY_BUTTON } from "@/lib/styles";
+import { cn } from "@/lib/cn";
+import { getMyOffers, deleteOffer } from "@/lib/api/offers";
+import type { ClientOffer, FilterStatus } from "@/types/client-offer.types";
+import {
+  mapApiOfferToClientOffer,
+  FILTER_STATUSES,
+  formatFilterLabel,
+  countByStatus,
+} from "@/lib/client-offer";
+import { OfferRow } from "@/components/offers/OfferRow";
 
 export default function ManageOffersPage(): React.JSX.Element {
   const { setMode } = useModeStore();
   const token = useAuthStore((state) => state.token);
-  const [mounted, setMounted] = useState(false);
   const [offers, setOffers] = useState<ClientOffer[]>([]);
   const [filter, setFilter] = useState<FilterStatus>("all");
   const [isLoading, setIsLoading] = useState(true);
@@ -140,31 +31,27 @@ export default function ManageOffersPage(): React.JSX.Element {
 
   useEffect(() => {
     setMode("client");
-    setMounted(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [setMode]);
 
-  useEffect(() => {
-    if (!mounted) return;
-
-    async function fetchOffers() {
-      if (!token) {
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const data = await getMyOffers(token);
-        setOffers(data.map(mapApiOfferToClientOffer));
-      } catch (error) {
-        console.error("Failed to fetch offers:", error);
-      } finally {
-        setIsLoading(false);
-      }
+  const fetchOffers = useCallback(async (): Promise<void> => {
+    if (!token) {
+      setIsLoading(false);
+      return;
     }
 
-    fetchOffers();
-  }, [mounted, token]);
+    try {
+      const data = await getMyOffers(token);
+      setOffers(data.map(mapApiOfferToClientOffer));
+    } catch (error) {
+      console.error("Failed to fetch offers:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    void fetchOffers();
+  }, [fetchOffers]);
 
   function handleDelete(id: string): void {
     setDeleteTarget(id);
@@ -205,7 +92,7 @@ export default function ManageOffersPage(): React.JSX.Element {
       <div className={NEUMORPHIC_CARD}>
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <LoadingSpinner />
+            <div className="animate-pulse" />
             <span className="ml-3 text-text-secondary">Loading offers...</span>
           </div>
         ) : (
@@ -259,5 +146,3 @@ export default function ManageOffersPage(): React.JSX.Element {
     </div>
   );
 }
-
-
