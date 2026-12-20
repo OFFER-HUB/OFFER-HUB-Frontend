@@ -53,3 +53,23 @@ export function formatResolutionTime(createdAt: string, resolvedAt: string): str
   if (days > 0) return `${days}d ${hours}h`;
   return `${hours}h`;
 }
+
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+const WEEK_MS = 7 * DAY_MS;
+const MONTH_MS = 30 * DAY_MS;
+
+/** Relative time for feeds ("just now", "5m ago", "3h ago", "2d ago", "Mar 5"). */
+export function formatTimeAgo(iso: string, now: Date = new Date()): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "Invalid Date";
+
+  const diff = now.getTime() - date.getTime();
+  if (diff < MINUTE_MS) return "just now";
+  if (diff < HOUR_MS) return `${Math.floor(diff / MINUTE_MS)}m ago`;
+  if (diff < DAY_MS) return `${Math.floor(diff / HOUR_MS)}h ago`;
+  if (diff < WEEK_MS) return `${Math.floor(diff / DAY_MS)}d ago`;
+  if (diff < MONTH_MS) return `${Math.floor(diff / WEEK_MS)}w ago`;
+  return renderDate(date);
+}
