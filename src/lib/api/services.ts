@@ -233,29 +233,3 @@ export async function getServiceOrders(
   const data = await response.json();
   return (data.data as Order[]).map(toServiceOrder);
 }
-
-/**
- * Hire a service (create order)
- */
-export async function hireService(
-  token: string,
-  serviceId: string,
-  requirements?: string
-): Promise<Order> {
-  const response = await fetch(`${API_BASE_URL}/services/${serviceId}/hire`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ requirements }),
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to request this service');
-  }
-
-  const data = await response.json();
-  return data.data;
-}

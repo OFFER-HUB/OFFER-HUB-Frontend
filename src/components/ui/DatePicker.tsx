@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
-import { NEUMORPHIC_INSET } from "@/lib/styles";
+import { parseDay, toDay } from "@/lib/calendar-day";
 
 interface DatePickerProps {
   value: string;
@@ -12,6 +12,7 @@ interface DatePickerProps {
   error?: boolean;
   className?: string;
   placeholder?: string;
+  "aria-label"?: string;
 }
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -27,11 +28,12 @@ export function DatePicker({
   error,
   className,
   placeholder = "Select a date",
+  "aria-label": ariaLabel,
 }: DatePickerProps): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(() => {
     if (value) {
-      const date = new Date(value);
+      const date = parseDay(value);
       return new Date(date.getFullYear(), date.getMonth(), 1);
     }
     return new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -49,8 +51,8 @@ export function DatePicker({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const selectedDate = value ? new Date(value) : null;
-  const minDateObj = minDate ? new Date(minDate) : null;
+  const selectedDate = value ? parseDay(value) : null;
+  const minDateObj = minDate ? parseDay(minDate) : null;
 
   function getDaysInMonth(date: Date): Date[] {
     const year = date.getFullYear();
@@ -110,8 +112,7 @@ export function DatePicker({
 
   function handleDateClick(date: Date) {
     if (isDateDisabled(date)) return;
-    const formattedDate = date.toISOString().split("T")[0];
-    onChange(formattedDate);
+    onChange(toDay(date));
     setIsOpen(false);
   }
 
@@ -124,7 +125,7 @@ export function DatePicker({
   }
 
   function formatDisplayDate(dateStr: string): string {
-    const date = new Date(dateStr);
+    const date = parseDay(dateStr);
     return date.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
@@ -139,6 +140,8 @@ export function DatePicker({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
+        aria-label={ariaLabel && `${ariaLabel}: ${value ? formatDisplayDate(value) : placeholder}`}
+        aria-expanded={isOpen}
         className={cn(
           "w-full px-4 py-3 rounded-xl text-left",
           "bg-background text-text-primary",

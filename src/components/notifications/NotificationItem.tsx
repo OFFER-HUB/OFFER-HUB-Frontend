@@ -48,6 +48,12 @@ function getNotificationIcon(type: NotificationType): string {
   }
 }
 
+/** The API says what a notification is about, not which page shows it. */
+function getHref({ href, entityType, entityId }: Notification): string | undefined {
+  if (href) return href;
+  return entityType === "ServiceRequest" && entityId ? `/app/requests/${entityId}` : undefined;
+}
+
 function getIconColor(type: NotificationType): string {
   switch (type) {
     case "order_completed":
@@ -128,8 +134,9 @@ export function NotificationItem({
     </div>
   );
 
-  if (notification.href) {
-    return <Link href={notification.href}>{content}</Link>;
+  const href = getHref(notification);
+  if (href) {
+    return <Link href={href}>{content}</Link>;
   }
 
   return content;

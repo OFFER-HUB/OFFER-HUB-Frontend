@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { getPublicServiceById, type MarketplaceService } from "@/lib/api/marketplace";
-import { hireService } from "@/lib/api/services";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Toast } from "@/components/ui/Toast";
 import { Navbar } from "@/components/landing/Navbar";
-import { HireServiceModal } from "@/components/marketplace/HireServiceModal";
+import { RequestServiceModal } from "@/components/service-requests";
+import { ButtonLink } from "@/components/ui/Button";
+import { REQUEST_COPY } from "@/constants/service-requests-copy";
 import { useAuthStore } from "@/stores/auth-store";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
@@ -37,7 +38,7 @@ const PLATFORM_FAQS: FAQItem[] = [
   {
     question: "How does payment protection work?",
     answer:
-      "When you request this service, your funds are safely reserved in an escrow smart contract. The freelancer begins work knowing the funds are secure, and payment is only released to the freelancer once you inspect and approve the completed delivery.",
+      "Requesting a service is free. If the freelancer accepts, you have 72 hours to lock the payment in an escrow contract. The work starts after that, and the freelancer is paid once you approve the delivery.",
   },
   {
     question: "How do I communicate with the freelancer?",
@@ -58,9 +59,8 @@ const PLATFORM_FAQS: FAQItem[] = [
 
 export default function ServiceDetailPage(): React.JSX.Element {
   const params = useParams();
-  const router = useRouter();
   const serviceId = params.id as string;
-  const { isAuthenticated, token } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
 
   const [service, setService] = useState<MarketplaceService | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -91,6 +91,11 @@ export default function ServiceDetailPage(): React.JSX.Element {
 
     fetchService();
   }, [serviceId]);
+
+  // Back from signing in, or from "Request again"
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("request") === "1") setIsModalOpen(true);
+  }, []);
 
   const handleShare = async () => {
     try {
@@ -158,6 +163,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
     );
   }
 
+  const isOwnService = isAuthenticated && user?.id === service.userId;
   const price = parseFloat(service.price);
   const averageRating = service.averageRating ? parseFloat(service.averageRating) : null;
   const category = CATEGORY_MAP[service.category] || service.category;
@@ -603,7 +609,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                         <h4 className="font-bold text-sm text-[#111827]">Request and escrow funding</h4>
                       </div>
                       <p className="text-xs text-text-secondary leading-relaxed pl-10">
-                        When you send the request, the total price is safely deposited into smart escrow. The freelancer is notified and assigned the order.
+                        You send the request and the freelancer has 48 hours to accept. Then you have 72 hours to lock the price in escrow, and the work starts.
                       </p>
                     </div>
 
@@ -757,7 +763,11 @@ export default function ServiceDetailPage(): React.JSX.Element {
                 </div>
 
                 {/* Primary CTA Button */}
-                {isAuthenticated ? (
+                {isOwnService ? (
+                  <ButtonLink href={`/app/freelancer/services/${serviceId}`} fullWidth>
+                    {REQUEST_COPY.manage}
+                  </ButtonLink>
+                ) : isAuthenticated ? (
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(true)}
@@ -769,13 +779,13 @@ export default function ServiceDetailPage(): React.JSX.Element {
                       "active:scale-[0.99] transition-all duration-200"
                     )}
                   >
-                    <span>Request this service</span>
+                    <span>{REQUEST_COPY.cta}</span>
                     <Icon path={ICON_PATHS.chevronRight} size="sm" />
                   </button>
                 ) : (
                   <div>
                     <Link
-                      href={`/login?redirect=/marketplace/services/${serviceId}`}
+                      href={`/login?redirect=${encodeURIComponent(`/marketplace/services/${serviceId}?request=1`)}`}
                       className={cn(
                         "w-full py-4 px-6 rounded-2xl flex items-center justify-center gap-2.5",
                         "bg-primary text-white font-bold text-base hover:bg-primary-hover",
@@ -788,7 +798,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                       <Icon path={ICON_PATHS.chevronRight} size="sm" />
                     </Link>
                     <p className="mt-2.5 text-[11px] text-center text-text-secondary font-medium">
-                      Account required to open an escrow contract
+                      You need an account to request a service
                     </p>
                   </div>
                 )}
@@ -868,38 +878,8 @@ export default function ServiceDetailPage(): React.JSX.Element {
         />
       )}
 
-      {/* Hire Service Modal */}
-      {service && (
-        <HireServiceModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          service={service}
-          onSubmit={async (requirements) => {
-            if (!token) {
-              router.push(`/login?redirect=/marketplace/services/${serviceId}`);
-              return;
-            }
-
-            try {
-              const order = await hireService(token, serviceId, requirements);
-              setIsModalOpen(false);
-              setToast({
-                message: "Order created successfully! Redirecting...",
-                type: "success",
-              });
-              setTimeout(() => {
-                router.push(`/app/orders/${order.id}`);
-              }, 1000);
-            } catch (error) {
-              console.error("Failed to hire service:", error);
-              setToast({
-                message: error instanceof Error ? error.message : "Failed to request this service",
-                type: "error",
-              });
-              throw error;
-            }
-          }}
-        />
+      {isModalOpen && isAuthenticated && !isOwnService && (
+        <RequestServiceModal service={service} onClose={() => setIsModalOpen(false)} />
       )}
     </>
   );

@@ -18,6 +18,9 @@ export interface Notification {
   title: string;
   message: string;
   href?: string;
+  /** What it is about, e.g. `ServiceRequest`. */
+  entityType?: string | null;
+  entityId?: string | null;
   isRead: boolean;
   createdAt: string;
 }
