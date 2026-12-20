@@ -26,6 +26,8 @@ export interface Service {
   deliverables?: string[] | null;
   acceptanceCriteria?: { text: string }[] | null;
   revisionsIncluded?: number | null;
+  /** File formats the buyer receives ("SVG"); empty or missing on older services */
+  formats?: string[] | null;
   status: ServiceStatus;
   totalOrders: number;
   averageRating: string | null;
@@ -43,6 +45,8 @@ export interface CreateServicePayload {
   deliverables: string[];
   acceptanceCriteria: { text: string }[];
   revisionsIncluded: number;
+  /** Sent in full: an empty list clears them. */
+  formats: string[];
 }
 
 export type UpdateServicePayload = Partial<CreateServicePayload>;

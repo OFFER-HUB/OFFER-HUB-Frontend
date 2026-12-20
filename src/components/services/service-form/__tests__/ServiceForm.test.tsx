@@ -19,7 +19,8 @@ const SERVICE: Service = {
   category: "WEB_DEVELOPMENT",
   price: "280.00",
   deliveryDays: 5,
-  deliverables: ["Responsive landing page", "File formats: SVG, PDF"],
+  deliverables: ["Responsive landing page"],
+  formats: ["SVG", "PDF"],
   acceptanceCriteria: [{ text: "Works on mobile 390px" }],
   revisionsIncluded: 1,
   status: "ACTIVE",
@@ -75,7 +76,8 @@ describe("creating a service", () => {
       expect.objectContaining({
         price: "500.01",
         deliveryDays: 5,
-        deliverables: ["Responsive landing page", "File formats: SVG"],
+        deliverables: ["Responsive landing page"],
+        formats: ["SVG"],
         acceptanceCriteria: [{ text: "Works on mobile 390px" }],
         revisionsIncluded: 2,
       })

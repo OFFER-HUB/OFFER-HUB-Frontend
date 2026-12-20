@@ -87,6 +87,17 @@ describe("which tab opens", () => {
     }
   });
 
+  it("Overview lists the agreed file formats, and says nothing about them when there are none", async () => {
+    show({ scope: { ...SCOPE, formats: ["SVG", "PDF"] } });
+    const overview = await panel();
+    expect(within(within(overview).getByRole("list", { name: "File formats" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["SVG", "PDF"]);
+  });
+
+  it("Overview without formats has no formats section", async () => {
+    show();
+    expect(within(await panel()).queryByText("File formats")).toBeNull();
+  });
+
   it("Deliveries once there is one", async () => {
     api.list.mockResolvedValue([delivery(2, true), delivery(1, true)]);
     show();

@@ -98,6 +98,8 @@ export interface OrderEscrow {
 /** What both sides agreed on when the order was created. It never changes. */
 export interface OrderScope {
   deliverables: string[];
+  /** File formats agreed, from the service; missing on older orders */
+  formats?: string[];
   acceptanceCriteria: { id: string; text: string }[];
   revisionsIncluded: number;
   reviewDays: number;
