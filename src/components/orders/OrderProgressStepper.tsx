@@ -1,83 +1,109 @@
-import { cn } from "@/lib/cn";
 import { Card } from "@/components/ui/Card";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
-import { ORDER_PROGRESS_MILESTONES } from "@/constants/order-steps";
+import { TONE_CLASS } from "@/components/ui/StatusBadge";
+import { ORDER_PROGRESS_STEPS } from "@/constants/order-steps";
+import type { Tone } from "@/constants/status-map";
+import { cn } from "@/lib/cn";
+import type { OrderProgress, ProgressMarker } from "@/lib/orders/progress";
 
-interface OrderProgressStepperProps {
-  /** Position on the internal step scale, from `resolveOrderStep(status).step`. */
-  currentStep: number;
+const MARKER: Record<ProgressMarker, { label: string; tone: Tone }> = {
+  securing: { label: "Securing…", tone: "info" },
+  dispute: { label: "Dispute", tone: "danger" },
+  refunded: { label: "Refunded", tone: "neutral" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+  expired: { label: "Expired", tone: "neutral" },
+};
+
+function Marker({ marker, revision }: Pick<OrderProgress, "marker" | "revision">): React.JSX.Element | null {
+  if (!marker && !revision) return null;
+  const { label, tone } = marker ? MARKER[marker] : { label: `Rev ${revision?.round}/${revision?.allowed}`, tone: "info" as const };
+  return (
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-semibold", TONE_CLASS[tone])}>
+      {marker === "dispute" && <span className="size-1.5 rounded-full bg-current" />}
+      {label}
+    </span>
+  );
+}
+
+/** What a screen reader says for a step: "In progress, current, changes requested round 1 of 2". */
+function describeStep(label: string, state: string, { marker, revision }: OrderProgress, isCurrent: boolean): string {
+  const parts = [label, state];
+  if (isCurrent && marker) parts.push(MARKER[marker].label.replace("…", "").toLowerCase());
+  if (isCurrent && revision) parts.push(`changes requested round ${revision.round} of ${revision.allowed}`);
+  return parts.join(", ");
 }
 
 /**
- * Four-milestone track of the order lifecycle.
- *
- * A milestone reads as done (check, raised circle, filled connector), current
- * (dot) or pending (number, sunken circle) purely from `currentStep`, so the
- * component never has to know about order statuses.
+ * The six steps of an order. Below 820px only the current step has its label,
+ * under the row.
  */
-export function OrderProgressStepper({
-  currentStep,
-}: OrderProgressStepperProps): React.JSX.Element {
-  const lastIndex = ORDER_PROGRESS_MILESTONES.length - 1;
+export function OrderProgressStepper({ progress }: { progress: OrderProgress }): React.JSX.Element {
+  const { index: current, marker, revision, isTerminal } = progress;
+  const lastIndex = ORDER_PROGRESS_STEPS.length - 1;
+  const isPaid = isTerminal && marker === null;
 
   return (
-    <Card className="sm:p-7">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-base font-bold text-text-primary">Order Lifecycle Progress</h2>
-        <span className="text-xs font-semibold text-text-secondary">
-          Step {Math.min(ORDER_PROGRESS_MILESTONES.findIndex((m) => m.step >= currentStep) + 1 || 1, 4)} of 4
-        </span>
-      </div>
-      <div className="relative px-2 sm:px-6">
-        <div className="relative grid grid-cols-4 gap-2">
-          {ORDER_PROGRESS_MILESTONES.map((milestone, index) => {
-            const isPassed = currentStep > milestone.step;
-            const isCurrent = currentStep === milestone.step;
-            const isPending = currentStep < milestone.step;
-            const stepNumber = index + 1;
-
-            return (
-              <div key={milestone.step} className="flex flex-col items-center relative group">
-                <div
-                  className={cn(
-                    "w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center font-bold text-xs sm:text-sm mb-3 transition-all relative z-10",
-                    isPassed && "bg-primary text-white shadow-small",
-                    isCurrent && "bg-background text-primary ring-2 ring-primary shadow-small",
-                    isPending && "bg-background text-text-secondary/70 shadow-inset"
-                  )}
-                >
-                  {isPassed ? (
-                    <Icon path={ICON_PATHS.check} size="sm" className="text-white" />
-                  ) : (
-                    <span>{stepNumber}</span>
-                  )}
-                </div>
-
-                {index < lastIndex && (
-                  <div className="absolute top-5 sm:top-6 left-1/2 w-full h-1 -z-0">
-                    <div
-                      className={cn(
-                        "h-full transition-all duration-500 rounded-full",
-                        isPassed
-                          ? "bg-primary"
-                          : "bg-border-light shadow-inset"
-                      )}
-                    />
-                  </div>
-                )}
-
+    <Card>
+      <ol aria-label="Order progress" className="flex workspace:grid workspace:grid-cols-6">
+        {ORDER_PROGRESS_STEPS.map((label, index) => {
+          const isCurrent = index === current;
+          const isPassed = index < current || (isCurrent && isPaid);
+          const state = isPassed ? "completed" : isCurrent ? "current" : "not started";
+          return (
+            <li
+              key={label}
+              aria-current={isCurrent ? "step" : undefined}
+              className={cn(
+                "relative flex flex-col items-center workspace:flex-auto",
+                index < lastIndex ? "flex-1 items-start workspace:items-center" : "flex-none"
+              )}
+            >
+              {index < lastIndex && (
                 <span
+                  aria-hidden="true"
                   className={cn(
-                    "text-xs text-center transition-colors",
-                    isCurrent ? "font-bold text-text-primary" : isPassed ? "font-semibold text-text-primary" : "text-text-secondary"
+                    "absolute left-7 right-1 top-3 -translate-y-1/2 border-t-2 workspace:left-[calc(50%+1.25rem)] workspace:right-[calc(-50%+1.25rem)] workspace:top-4",
+                    index < current ? "border-primary" : "border-border-light",
+                    isCurrent && isTerminal && "border-dashed border-text-secondary"
                   )}
-                >
-                  {milestone.label}
+                />
+              )}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "flex size-6 items-center justify-center rounded-full text-[12px] font-semibold workspace:size-8 workspace:text-helper",
+                  isPassed && "bg-primary text-white shadow-small",
+                  isCurrent && !isPassed && "bg-surface text-primary ring-2 ring-primary",
+                  index > current && "bg-background text-text-secondary shadow-inset"
+                )}
+              >
+                {isPassed ? <Icon path={ICON_PATHS.tick} size="sm" /> : index + 1}
+              </span>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "mt-2 hidden text-center text-helper workspace:block",
+                  isCurrent ? "font-semibold text-text-primary" : "text-text-secondary"
+                )}
+              >
+                {label}
+              </span>
+              {isCurrent && (
+                <span aria-hidden="true" className="mt-1 hidden workspace:inline-flex">
+                  <Marker marker={marker} revision={revision} />
                 </span>
-              </div>
-            );
-          })}
-        </div>
+              )}
+              <span className="sr-only">{describeStep(label, state, progress, isCurrent)}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div aria-hidden="true" className="mt-3 flex items-center justify-between gap-3 workspace:hidden">
+        <span className="flex items-center gap-2 text-helper font-semibold text-text-primary">
+          {ORDER_PROGRESS_STEPS[current]}
+          <Marker marker={marker} revision={revision} />
+        </span>
+        <span className="text-[12px] text-text-secondary">{`Step ${current + 1} of ${ORDER_PROGRESS_STEPS.length}`}</span>
       </div>
     </Card>
   );

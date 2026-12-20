@@ -73,6 +73,9 @@ export function hasDelivery(order: Order): boolean {
   return (
     order.status === "DELIVERED" ||
     order.status === "REVISION_REQUESTED" ||
+    // Any delivery starts a review; a dispute keeps the date
+    Boolean(order.reviewEndsAt) ||
+    Boolean(order.deliveredAt) ||
     order.metadata?.completedBySeller === true ||
     (order.revisionsUsed ?? 0) > 0 ||
     (order.milestones?.some((m) => m.status !== "OPEN") ?? false)

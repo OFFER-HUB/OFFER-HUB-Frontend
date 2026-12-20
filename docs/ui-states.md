@@ -51,6 +51,7 @@ The tokens live in `src/app/globals.css`, with a `.dark` value each. Text on its
 - **Derived values** are not API statuses. The API sends `late` and `claimable` next to `status`: `late` turns "In progress" into "Late", and `claimable` turns "In review" into "Ready to claim".
 - **"Releasing" and "Refunding"** are short steps while the chain transaction is recorded, so they are not shown as "In review" or "In dispute".
 - **`CLOSED`** only exists on old orders the API could not classify. They may have been paid or refunded, so the label does not say which.
+- **Progress.** The order page has six steps: Agreed, Funded, In progress, Delivered, Approved, Paid. [`resolveOrderProgress`](../src/lib/orders/progress.ts) decides the step. A dispute, a refund, a cancellation or an expiry keeps the last step reached and adds a mark to it. The only way back is a round of changes: the order returns to "In progress" with "Rev 1/2". A release approves and pays at once, so the order goes from "Delivered" to "Paid".
 - Deadlines: 72 hours to pay; 5 days to review, or 7 above 500 USDC, with one extension of 3 days. The numbers belong to the API.
 
 ## 4. Jobs

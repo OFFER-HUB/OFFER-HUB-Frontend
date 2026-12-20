@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ORDER_CONFIRM_PROMPTS, ORDER_LOAD_ERRORS } from "@/constants/order-messages";
 import type { ActionCode } from "@/constants/order-panels";
-import { resolveOrderStep } from "@/constants/order-steps";
 import { ROLE_LABEL } from "@/constants/glossary";
 import { MilestonePaymentStatusCard } from "@/components/orders/MilestonePaymentStatusCard";
 import { OrderDeliverablesCard } from "@/components/orders/OrderDeliverablesCard";
@@ -27,6 +26,7 @@ import { useOrderModals } from "@/hooks/useOrderModals";
 import { useOrderRoles } from "@/hooks/useOrderRoles";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { resolveNextStep, type ViewerRole } from "@/lib/orders/next-step";
+import { resolveOrderProgress } from "@/lib/orders/progress";
 import { useAuthStore } from "@/stores/auth-store";
 import { TERMINAL_ORDER_STATUSES } from "@/types/order.types";
 import { OrderActionBanner, type OrderActionHandlers } from "./OrderActionBanner";
@@ -108,6 +108,8 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
   );
   const disputeId = order.dispute?.id;
 
+  const progress = <OrderProgressStepper progress={resolveOrderProgress(order)} />;
+
   const openDispute = disputeId
     ? () => router.push(`${roles.isSeller ? "/app/freelancer/disputes" : "/app/disputes"}/${disputeId}`)
     : undefined;
@@ -179,6 +181,7 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
             />
           </>
         }
+        progress={<div className="hidden workspace:block">{progress}</div>}
         asideSummary={<OrderAsideSummary order={order} step={step} />}
         main={
           <div className="space-y-6">
@@ -199,7 +202,8 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
                 onRefresh={refresh}
               />
             )}
-            <OrderProgressStepper currentStep={resolveOrderStep(order.status).step} />
+            {/* On a phone, what to do comes first */}
+            <div className="workspace:hidden">{progress}</div>
             <OrderDescriptionCard description={order.description} />
             <OrderDeliverablesCard
               orderId={order.id}
