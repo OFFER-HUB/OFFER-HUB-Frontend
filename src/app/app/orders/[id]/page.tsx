@@ -183,6 +183,7 @@ export default function OrderDetailPage(): React.JSX.Element {
             <BuyerActionPanel
               status={order.status}
               amount={order.amount}
+              paymentDueAt={order.paymentDueAt}
               isWorkCompleted={roles.isWorkCompleted}
               refundRequiresDispute={roles.refundRequiresDispute}
               isProcessing={actions.isProcessing}

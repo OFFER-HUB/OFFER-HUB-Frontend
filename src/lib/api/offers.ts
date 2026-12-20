@@ -34,6 +34,8 @@ export interface Offer {
   deadline: string;
   status: OfferStatus;
   applicantsCount: number;
+  /** Days to deliver, when the job has a scope. */
+  deliveryDays?: number | null;
   attachments: OfferAttachment[];
   createdAt: string;
   updatedAt: string;

@@ -1,5 +1,5 @@
 import { API_URL } from "@/config/api";
-import type { Application, CreateApplicationPayload, UpdateApplicationStatusPayload, ApplicationFilters } from '@/types/application.types';
+import type { Application, ApplicationApiError, ChooseApplicationResult, CreateApplicationPayload, UpdateApplicationStatusPayload, ApplicationFilters } from '@/types/application.types';
 
 const API_BASE_URL = API_URL;
 
@@ -87,7 +87,37 @@ export async function getOfferApplications(
 }
 
 /**
- * Cliente: Actualizar estado de aplicación
+ * Client: choose a proposal. Creates its unpaid order and puts the others on
+ * hold. Send the same key when retrying: the API answers with the same order.
+ * POST /applications/:id/choose
+ */
+export async function chooseApplication(
+  token: string,
+  applicationId: string,
+  idempotencyKey: string
+): Promise<ChooseApplicationResult> {
+  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/choose`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Idempotency-Key': idempotencyKey,
+    },
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    const error: ApplicationApiError = new Error(body?.error?.message || 'Failed to choose the proposal');
+    error.code = body?.error?.code;
+    error.status = response.status;
+    throw error;
+  }
+
+  const data = await response.json();
+  return data.data;
+}
+
+/**
+ * Client: decline a proposal
  */
 export async function updateApplicationStatus(
   token: string,

@@ -9,6 +9,13 @@ export type ApplicationStatus =
   | 'REJECTED'
   | 'WITHDRAWN';
 
+/** Proposals with a live order behind them. */
+export const ORDER_PROPOSAL_STATUSES: ReadonlySet<ApplicationStatus> = new Set<ApplicationStatus>([
+  'CHOSEN',
+  'HIRED',
+  'ACCEPTED',
+]);
+
 export interface Application {
   id: string;
   offerId: string;
@@ -41,9 +48,20 @@ export interface CreateApplicationPayload {
   proposedRate?: string;
 }
 
+/** Declining is the only status the client sets here; choosing has its own endpoint. */
 export interface UpdateApplicationStatusPayload {
-  status: ApplicationStatus;
+  status: 'REJECTED';
 }
+
+/** The answer to choosing a proposal: its order, waiting for payment. */
+export interface ChooseApplicationResult {
+  application: { id: string; status: ApplicationStatus };
+  order: { id: string; status: string; paymentDueAt: string | null };
+  onHoldCount: number;
+}
+
+/** An application error the UI reacts to, e.g. `OFFER_NOT_OPEN`. */
+export type ApplicationApiError = Error & { code?: string; status?: number };
 
 export interface ApplicationFilters {
   status?: ApplicationStatus;

@@ -4,13 +4,17 @@ import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { PaymentCountdown } from "@/components/orders/PaymentCountdown";
 import { OrderStatusCallout } from "@/components/orders/OrderStatusCallout";
 import type { OrderStatus } from "@/types/order.types";
+import { formatDateTime } from "@/lib/date-formatters";
 import { formatUsdc } from "@/lib/money";
 
 interface BuyerActionPanelProps {
   status: OrderStatus;
   amount?: string;
+  /** When the order expires if it is still unpaid. */
+  paymentDueAt?: string | null;
   isWorkCompleted: boolean;
   /**
    * The backend will answer a direct refund with `REFUND_REQUIRES_DISPUTE`
@@ -32,6 +36,7 @@ interface BuyerActionPanelProps {
 export function BuyerActionPanel({
   status,
   amount,
+  paymentDueAt,
   isWorkCompleted,
   refundRequiresDispute = false,
   isProcessing,
@@ -63,6 +68,13 @@ export function BuyerActionPanel({
           Client Action
         </span>
       </div>
+
+      {paymentDueAt && (status === "ORDER_CREATED" || status === "FUNDS_RESERVED") && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-body text-text-primary">Pay by {formatDateTime(paymentDueAt)}</p>
+          <PaymentCountdown dueAt={paymentDueAt} />
+        </div>
+      )}
 
       {status === "ORDER_CREATED" && (
         <div className="space-y-4">
