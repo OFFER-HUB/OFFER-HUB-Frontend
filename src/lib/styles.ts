@@ -52,6 +52,15 @@ export const PRIMARY_BUTTON = cn(
   "flex items-center gap-2"
 );
 
+export const FILLED_PRIMARY_BUTTON = cn(
+  "px-5 py-2.5 rounded-xl font-semibold",
+  "bg-primary text-white",
+  "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff] dark:shadow-[4px_4px_8px_#0a0f1a,-4px_-4px_8px_#1e2a4a]",
+  "hover:bg-primary-hover hover:shadow-[6px_6px_12px_#d1d5db,-6px_-6px_12px_#ffffff]",
+  "disabled:opacity-50 disabled:cursor-not-allowed",
+  "transition-all duration-200 cursor-pointer"
+);
+
 export const DANGER_BUTTON = cn(
   "px-6 py-3 rounded-xl font-medium",
   "bg-background text-error",
