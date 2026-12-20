@@ -8,7 +8,7 @@ import { API_URL } from "@/config/api";
  * a buyer with an external wallet still has to sign the fund-escrow XDR after
  * the create XDR lands, before the order can move to IN_PROGRESS.
  */
-export type EscrowOperation = "create" | "fund" | "release" | "refund" | "dispute";
+export type EscrowOperation = "create" | "fund" | "release" | "refund" | "dispute" | "timeout_claim";
 
 /**
  * Result of the two single-shot prepare endpoints (create, fund).
@@ -34,7 +34,7 @@ export type EscrowStepName = "complete_milestone" | "approve_milestone" | "relea
  */
 export interface PrepareEscrowStepResult {
   orderId: string;
-  operation: "release" | "refund" | "dispute";
+  operation: "release" | "refund" | "dispute" | "timeout_claim";
   step: EscrowStepName | null;
   /** Whose wallet has to sign this step. Null when there is nothing left. */
   signer: "buyer" | "seller" | null;
@@ -163,6 +163,24 @@ export async function prepareDisputeStep(token: string, orderId: string): Promis
 
   if (!response.ok) {
     throw await parseEscrowError(response, "Failed to prepare dispute step");
+  }
+
+  const json = await response.json();
+  return json.data;
+}
+
+/**
+ * Unsigned transaction with which the freelancer claims the payment after the review time ended.
+ * POST /orders/:id/claim/prepare
+ */
+export async function prepareClaim(token: string, orderId: string): Promise<PrepareEscrowStepResult> {
+  const response = await fetch(`${API_URL}/orders/${orderId}/claim/prepare`, {
+    method: "POST",
+    headers: authHeaders(token),
+  });
+
+  if (!response.ok) {
+    throw await parseEscrowError(response, "Failed to prepare the claim");
   }
 
   const json = await response.json();

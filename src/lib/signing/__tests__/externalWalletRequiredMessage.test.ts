@@ -6,16 +6,13 @@ vi.mock("@/config/wallet", () => ({
     return mockNetwork;
   },
 }));
-vi.mock("@/stores/auth-store", () => ({ useAuthStore: vi.fn() }));
-vi.mock("@/hooks/use-wallet-kit", () => ({ useWalletKit: vi.fn() }));
-vi.mock("@/hooks/useEscrowSigning", () => ({ useEscrowSigning: vi.fn() }));
 vi.mock("@creit.tech/stellar-wallets-kit", () => ({ StellarWalletsKit: {} }));
 
 import {
   CLAIM_WALLET_MESSAGE,
   CONNECT_WALLET_MESSAGE,
   externalWalletRequiredMessage,
-} from "../useEscrowSigningAction";
+} from "@/lib/signing/wallet";
 
 describe("externalWalletRequiredMessage", () => {
   it("tells a custodial user on the testnet sandbox to claim their wallet", () => {

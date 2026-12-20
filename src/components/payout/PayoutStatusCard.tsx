@@ -8,15 +8,13 @@ import { Card } from "@/components/ui/Card";
 import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { useAuthStore } from "@/stores/auth-store";
-import { useWalletKit } from "@/hooks/use-wallet-kit";
 import { getPayoutStatus, type PayoutApiError } from "@/lib/api/orders";
-import { retryPayout } from "@/lib/api/payout";
+import { retryPayout, type PreparePayoutTransferResult } from "@/lib/api/payout";
 import { SUPPORTED_CORRIDORS } from "@/lib/api/bank-accounts";
 import type { Payout, PayoutStatus } from "@/types/order.types";
-import { usePayoutSigning } from "@/hooks/usePayoutSigning";
-import { currentWalletName } from "@/hooks/useEscrowSigningAction";
-import { EscrowSigningModal } from "@/components/escrow/EscrowSigningModal";
-import { WalletConnectModal } from "@/components/wallet/WalletConnectModal";
+import { useSigningFlow } from "@/components/signing/SigningFlowProvider";
+import { toSigningError } from "@/lib/signing/errors";
+import { payout as payoutFlow } from "@/lib/signing/flows";
 import { PayoutEstimate } from "@/components/payout/PayoutEstimate";
 
 const POLL_INTERVAL_MS = 5000;
@@ -173,9 +171,10 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const cancelledRef = useRef(false);
 
-  const { address: connectedWalletAddress } = useWalletKit();
-  const signing = usePayoutSigning();
-  const [isWalletConnectOpen, setIsWalletConnectOpen] = useState(false);
+  const { start } = useSigningFlow();
+  /** The last quote the freelancer was asked to sign. It is newer than the one saved on the payout. */
+  const [quote, setQuote] = useState<PreparePayoutTransferResult | null>(null);
+  const [signError, setSignError] = useState<string | null>(null);
   const [isRetrying, setIsRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
 
@@ -230,13 +229,18 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, fetchPayout, stopPolling]);
 
-  const handleSignClick = useCallback(() => {
-    if (!connectedWalletAddress) {
-      setIsWalletConnectOpen(true);
-      return;
-    }
-    void signing.sign(orderId);
-  }, [connectedWalletAddress, orderId, signing]);
+  function handleSignClick(): void {
+    setSignError(null);
+    start(payoutFlow, {
+      orderId,
+      callerRole: "seller",
+      input: { onQuote: setQuote },
+      onDone: () => {
+        setQuote(null);
+        void fetchPayout();
+      },
+    }).catch((cause: unknown) => setSignError(toSigningError(cause).message));
+  }
 
   /**
    * Re-attempts a FAILED payout server-side, re-resolving the seller's
@@ -262,13 +266,6 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
       setIsRetrying(false);
     }
   }, [token, orderId, fetchPayout, startPolling]);
-
-  const isSigningModalOpen =
-    signing.state === "building" ||
-    signing.state === "awaiting_signature" ||
-    signing.state === "submitting" ||
-    signing.state === "confirmed" ||
-    signing.state === "error";
 
   if (state.kind === "loading" || state.kind === "waiting") {
     return (
@@ -406,15 +403,15 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
               OfferHub can't sign this transfer on your behalf.
             </p>
             <PayoutEstimate
-              usdcAmount={signing.prepared?.usdcAmount ?? payout.usdcAmount}
-              fiatAmount={signing.prepared?.fiatAmount ?? payout.fiatAmount}
-              fiatCurrency={signing.prepared?.fiatCurrency ?? payout.fiatCurrency}
-              exchangeRate={signing.prepared?.exchangeRate ?? payout.exchangeRate}
-              blindpayFeeUsd={signing.prepared?.blindpayFeeUsd ?? null}
+              usdcAmount={quote?.usdcAmount ?? payout.usdcAmount}
+              fiatAmount={quote?.fiatAmount ?? payout.fiatAmount}
+              fiatCurrency={quote?.fiatCurrency ?? payout.fiatCurrency}
+              exchangeRate={quote?.exchangeRate ?? payout.exchangeRate}
+              blindpayFeeUsd={quote?.blindpayFeeUsd ?? null}
             />
-            {signing.prepared?.expiresAt && (
+            {quote && (
               <p className="text-helper text-text-secondary">
-                Quote valid for {formatCountdown(signing.prepared.expiresAt)}
+                Quote valid for {formatCountdown(quote.expiresAt)}
               </p>
             )}
             <Button
@@ -425,6 +422,11 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
             >
               Sign & Send
             </Button>
+            {signError && (
+              <p role="alert" className="text-body text-danger">
+                {signError}
+              </p>
+            )}
           </div>
         ) : payout.status === "ON_HOLD" ? (
           <p className="text-sm text-text-secondary">
@@ -442,36 +444,6 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
           </p>
         )}
       </div>
-
-      <EscrowSigningModal
-        isOpen={isSigningModalOpen}
-        state={signing.state}
-        error={signing.error}
-        transactionHash={null}
-        walletName={currentWalletName()}
-        copy={{
-          actionTitle: "Send Funds to BlindPay",
-          actionExplanation:
-            "You are authorizing the transfer of your released USDC from your own wallet to BlindPay, which converts and deposits it to your bank account.",
-          confirmedMessage: "Transfer sent — BlindPay is now processing your payout.",
-        }}
-        onRetry={() => void signing.sign(orderId)}
-        onClose={() => {
-          const wasConfirmed = signing.state === "confirmed";
-          signing.reset();
-          if (wasConfirmed) void fetchPayout();
-        }}
-      />
-
-      <WalletConnectModal
-        isOpen={isWalletConnectOpen}
-        onClose={() => setIsWalletConnectOpen(false)}
-        onConnected={() => {
-          setIsWalletConnectOpen(false);
-          void signing.sign(orderId);
-        }}
-        liveAddress={connectedWalletAddress}
-      />
     </Card>
   );
 }

@@ -1,30 +1,30 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useAuthStore } from "@/stores/auth-store";
-import {
-  cancelOrder,
-  markOrderCompleted,
-  openDispute,
-  type OpenDisputePayload,
-} from "@/lib/api/orders";
+import { cancelOrder } from "@/lib/api/orders";
 import { submitOrderReview, submitReviewResponse } from "@/lib/api/reviews";
-import {
-  useEscrowSigningAction,
-  SigningCancelledError,
-  type UseEscrowSigningActionResult,
-} from "@/hooks/useEscrowSigningAction";
+import { useSigningFlow } from "@/components/signing/SigningFlowProvider";
 import {
   ORDER_ACTION_MESSAGES,
   ORDER_REVIEW_GUARDS,
   REVIEWEE_NAME_FALLBACK,
   type OrderActionMessages,
 } from "@/constants/order-messages";
+import { toSigningError } from "@/lib/signing/errors";
+import {
+  approveAndRelease,
+  lockPayment,
+  markDelivered,
+  openDisputeFlow,
+  refund,
+  type DisputeInput,
+  type RefundInput,
+} from "@/lib/signing/flows";
+import type { SigningFlow } from "@/lib/signing/types";
 import type { Order } from "@/types/order.types";
 import type { OrderReview } from "@/types/review.types";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
-
-export type DisputeReason = OpenDisputePayload["reason"];
 
 export interface UseOrderActionsParams {
   orderId: string;
@@ -32,7 +32,7 @@ export interface UseOrderActionsParams {
   order: Order | null;
   /** Current review, needed to answer it. */
   review: OrderReview | null;
-  /** Decides which side a dispute is opened from. */
+  /** Decides which side signs. */
   isBuyer: boolean;
   /** Called with the updated order returned by every mutation. */
   onOrderChange: (order: Order) => void;
@@ -40,10 +40,6 @@ export interface UseOrderActionsParams {
   onReviewChange: (review: OrderReview) => void;
   /** Re-reads the order after an action that does not return it. */
   refetchOrder: () => Promise<void>;
-  /** Called once funds are released, so the confirmation modal can close. */
-  onFundsReleased?: () => void;
-  /** Called once a refund is requested, so the confirmation modal can close. */
-  onRefundRequested?: () => void;
   /** Called once a review is submitted, so its modal can stay up to confirm it. */
   onReviewSubmitted?: () => void;
 }
@@ -57,61 +53,22 @@ export interface UseOrderActionsResult {
   showSuccess: (message: string) => void;
   dismissError: () => void;
   dismissSuccess: () => void;
-  /**
-   * Buyer starts the escrow contract. For an EXTERNAL wallet, walks through
-   * client-side signing (see `createSigning`) instead of the server-signed call.
-   */
-  handleCreateEscrow: () => Promise<void>;
-  /**
-   * Funds an already-created escrow. For an EXTERNAL wallet, walks through
-   * client-side signing (see `fundSigning`) instead of the server-signed call.
-   */
-  handleFundEscrow: () => Promise<void>;
+  /** Client creates and funds the escrow. Starts at the funding when the contract already exists. */
+  handleLockPayment: () => void;
   /** Buyer cancels the order. The page asks for confirmation first. */
   handleCancel: () => Promise<void>;
-  /**
-   * Buyer releases escrowed funds to the freelancer. For an EXTERNAL wallet,
-   * walks the buyer through client-side signing (see `releaseSigning`)
-   * instead of the server-signed call.
-   */
-  handleReleaseFunds: () => Promise<void>;
-  /**
-   * Seller marks the work delivered. For an EXTERNAL wallet, signs the
-   * `complete_milestone` on-chain step first (see `completeSigning`), then
-   * records the off-chain flag. For an INVISIBLE wallet, just records the
-   * flag — the server holds seller keys and signs server-side when the buyer
-   * later triggers the release flow.
-   */
-  handleMarkCompleted: () => Promise<void>;
-  /**
-   * Opens a dispute from whichever side the current user is on. For an
-   * EXTERNAL wallet, first walks the buyer through client-side signing the
-   * on-chain dispute step (see `disputeSigning`), then records the dispute
-   * exactly as before. Rethrows so the modal can show the failure inline.
-   */
-  handleOpenDispute: (reason: DisputeReason, description: string) => Promise<void>;
-  /**
-   * Buyer requests a direct refund (distinct from opening a dispute for
-   * admin review). For an EXTERNAL wallet, walks through client-side signing
-   * (see `refundSigning`) instead of the server-signed call.
-   */
-  handleRequestRefund: (reason: string) => Promise<void>;
+  /** Client approves the delivery and releases the payment. */
+  handleReleaseFunds: () => void;
+  /** Freelancer records on the contract that the work is delivered. */
+  handleMarkCompleted: () => void;
+  /** Either side holds the payment in the contract and opens the dispute. */
+  handleOpenDispute: (input: DisputeInput) => void;
+  /** Client asks for the payment back, without a dispute. */
+  handleRequestRefund: (input: RefundInput) => void;
   /** Buyer submits the order review. Rejects on failure — the modal renders the message. */
   handleSubmitReview: (rating: number, comment: string) => Promise<void>;
   /** Seller answers the review left on them. Rejects on failure. */
   handleSubmitReviewResponse: (content: string) => Promise<void>;
-  /** D2.1 signing state behind the buyer's create-escrow step — drives EscrowSigningModal/WalletConnectModal for it. */
-  createSigning: UseEscrowSigningActionResult;
-  /** D2.1 signing state behind the buyer's fund-escrow step — drives EscrowSigningModal/WalletConnectModal for it. */
-  fundSigning: UseEscrowSigningActionResult;
-  /** D2.1 signing state behind the seller's complete_milestone step — drives EscrowSigningModal/WalletConnectModal for it. */
-  completeSigning: UseEscrowSigningActionResult;
-  /** D2.1 signing state behind the release action — drives EscrowSigningModal/WalletConnectModal for it. */
-  releaseSigning: UseEscrowSigningActionResult;
-  /** D2.1 signing state behind the dispute action. */
-  disputeSigning: UseEscrowSigningActionResult;
-  /** D2.1 signing state behind the refund action. */
-  refundSigning: UseEscrowSigningActionResult;
 }
 
 function toMessage(cause: unknown, fallback: string): string {
@@ -119,20 +76,8 @@ function toMessage(cause: unknown, fallback: string): string {
 }
 
 /**
- * Every action the order detail page can trigger, plus the processing and
- * notification state they share.
- *
- * Two tiers of error handling, matching how the UI reports them:
- * - Actions driven by a button on the page report through the `error` banner.
- * - Actions driven by a modal (dispute, refund, review, review response)
- *   reject so the modal can render the message next to the form the user is
- *   still looking at.
- *
- * Release, dispute, and refund each additionally own a `useEscrowSigningAction`
- * instance (D2.1): for an EXTERNAL wallet, the action walks through
- * client-side signing instead of calling the server-signed endpoint directly.
- * There is no server-signed path any more (API #326): an unclaimed custodial
- * (INVISIBLE) wallet is asked to claim the wallet before it can sign.
+ * Every action the order page can trigger, plus the notices they share.
+ * On-chain actions open a signing flow, which shows its own errors and Retry.
  */
 export function useOrderActions({
   orderId,
@@ -142,12 +87,12 @@ export function useOrderActions({
   onOrderChange,
   onReviewChange,
   refetchOrder,
-  onFundsReleased,
-  onRefundRequested,
   onReviewSubmitted,
 }: UseOrderActionsParams): UseOrderActionsResult {
   const token = useAuthStore((state) => state.token);
   const user = useAuthStore((state) => state.user);
+
+  const { start } = useSigningFlow();
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -187,46 +132,46 @@ export function useOrderActions({
     [onOrderChange, token]
   );
 
-  // ---- D2.1: create escrow -------------------------------------------------
-
-  const createSigning = useEscrowSigningAction({
-    orderId,
-    operation: "create",
-    callerRole: "buyer",
-    onConfirmed: () => {
-      setSuccess(ORDER_ACTION_MESSAGES.createEscrow.success);
-      void refetchOrder();
+  /** Opens a signing flow of this order. The order is read again at the end, and also when the user stops halfway. */
+  const startFlow = useCallback(
+    <I,>(flow: SigningFlow<I>, input: I, successMessage: string): void => {
+      setError(null);
+      const reload = (): void => void refetchOrder().catch(() => {});
+      start(flow, {
+        orderId,
+        callerRole: isBuyer ? "buyer" : "seller",
+        input,
+        order: order ?? undefined,
+        onDone: () => {
+          setSuccess(successMessage);
+          reload();
+        },
+        onCancel: reload,
+      }).catch((cause: unknown) => setError(toSigningError(cause).message));
     },
-  });
+    [isBuyer, order, orderId, refetchOrder, start]
+  );
 
-  const handleCreateEscrow = useCallback(async (): Promise<void> => {
-    try {
-      await createSigning.run();
-    } catch {
-      // Surfaced via createSigning.inlineError (client-signing failures) or,
-      // for the legacy path, the shared error banner runOrderMutation already set.
-    }
-  }, [createSigning]);
-
-  // ---- D2.1: fund escrow ---------------------------------------------------
-
-  const fundSigning = useEscrowSigningAction({
-    orderId,
-    operation: "fund",
-    callerRole: "buyer",
-    onConfirmed: () => {
-      setSuccess(ORDER_ACTION_MESSAGES.fundEscrow.success);
-      void refetchOrder();
-    },
-  });
-
-  const handleFundEscrow = useCallback(async (): Promise<void> => {
-    try {
-      await fundSigning.run();
-    } catch {
-      // Surfaced via fundSigning.inlineError or the shared error banner.
-    }
-  }, [fundSigning]);
+  const handleLockPayment = useCallback(
+    () => startFlow(lockPayment, undefined, ORDER_ACTION_MESSAGES.lockPayment.success),
+    [startFlow]
+  );
+  const handleReleaseFunds = useCallback(
+    () => startFlow(approveAndRelease, undefined, ORDER_ACTION_MESSAGES.releaseFunds.success),
+    [startFlow]
+  );
+  const handleMarkCompleted = useCallback(
+    () => startFlow(markDelivered, undefined, ORDER_ACTION_MESSAGES.markCompleted.success),
+    [startFlow]
+  );
+  const handleOpenDispute = useCallback(
+    (input: DisputeInput) => startFlow(openDisputeFlow, input, ORDER_ACTION_MESSAGES.openDispute.success),
+    [startFlow]
+  );
+  const handleRequestRefund = useCallback(
+    (input: RefundInput) => startFlow(refund, input, ORDER_ACTION_MESSAGES.requestRefund.success),
+    [startFlow]
+  );
 
   const handleCancel = useCallback(async (): Promise<void> => {
     await runOrderMutation(
@@ -234,144 +179,6 @@ export function useOrderActions({
       ORDER_ACTION_MESSAGES.cancelOrder
     );
   }, [orderId, runOrderMutation]);
-
-  // ---- D2.1: release ------------------------------------------------------
-
-  const releaseSigning = useEscrowSigningAction({
-    orderId,
-    operation: "release",
-    callerRole: "buyer",
-    onConfirmed: () => {
-      setSuccess(ORDER_ACTION_MESSAGES.releaseFunds.success);
-      onFundsReleased?.();
-      void refetchOrder();
-    },
-  });
-
-  const handleReleaseFunds = useCallback(async (): Promise<void> => {
-    try {
-      await releaseSigning.run();
-    } catch {
-      // Surfaced via releaseSigning.inlineError — nothing further to do here.
-      // A cancelled wallet-connect guard needs no message at all.
-    }
-  }, [releaseSigning]);
-
-  // ---- D2.1: dispute --------------------------------------------------------
-
-  const disputeSigning = useEscrowSigningAction({
-    orderId,
-    operation: "dispute",
-    // Whoever opens the dispute signs it on-chain (API #326): the admin's
-    // resolution is signed by the platform alone and needs it disputed.
-    callerRole: isBuyer ? "buyer" : "seller",
-    onConfirmed: () => {},
-  });
-
-  const handleOpenDispute = useCallback(
-    async (reason: DisputeReason, description: string): Promise<void> => {
-      if (!token) return;
-
-      setIsProcessing(true);
-      setError(null);
-
-      try {
-        // The party opening the dispute, buyer or seller, flags the escrow
-        // as disputed on-chain from their own wallet first. The platform's
-        // resolution needs it: without it the API refuses to resolve.
-        await disputeSigning.run();
-
-        const payload: OpenDisputePayload = {
-          orderId,
-          openedBy: isBuyer ? "BUYER" : "SELLER",
-          reason,
-          description,
-        };
-
-        await openDispute(token, payload);
-        setSuccess(ORDER_ACTION_MESSAGES.openDispute.success);
-
-        // The dispute endpoint answers with the dispute, not the order, so the
-        // new status has to be read back.
-        await refetchOrder();
-      } catch (cause) {
-        const message =
-          cause instanceof SigningCancelledError
-            ? "Signing cancelled — dispute not opened."
-            : toMessage(cause, ORDER_ACTION_MESSAGES.openDispute.failure);
-        setError(message);
-        // Rethrown so OpenDisputeModal keeps the form open with the message.
-        throw new Error(message);
-      } finally {
-        setIsProcessing(false);
-      }
-    },
-    [disputeSigning, isBuyer, orderId, refetchOrder, token]
-  );
-
-  // ---- D2.1: refund -----------------------------------------------------
-
-  // The client-signing path has no reason field to send the buyer's reason
-  // to yet, so it is only kept here.
-  const pendingRefundReason = useRef<string>("");
-
-  const refundSigning = useEscrowSigningAction({
-    orderId,
-    operation: "refund",
-    callerRole: "buyer",
-    onConfirmed: () => {
-      setSuccess(ORDER_ACTION_MESSAGES.requestRefund.success);
-      onRefundRequested?.();
-      void refetchOrder();
-    },
-  });
-
-  const handleRequestRefund = useCallback(
-    async (reason: string): Promise<void> => {
-      pendingRefundReason.current = reason;
-      try {
-        await refundSigning.run();
-      } catch {
-        // Surfaced via refundSigning.inlineError — same as handleReleaseFunds.
-      }
-    },
-    [pendingRefundReason, refundSigning]
-  );
-
-  // ---- D2.1: complete_milestone (seller) ------------------------------------
-
-  // The seller signs `complete_milestone` client-side before the buyer can
-  // sign `approve_milestone` + `release`.
-  const completeSigning = useEscrowSigningAction({
-    orderId,
-    operation: "release",
-    callerRole: "seller",
-    onConfirmed: async () => {
-      // On-chain step confirmed — persist the off-chain flag so the buyer's
-      // UI knows the work is delivered and unlocks their "Release Funds" flow.
-      if (token) {
-        try {
-          const updated = await markOrderCompleted(token, orderId);
-          onOrderChange(updated);
-        } catch {
-          // Best-effort — the on-chain step succeeded; the metadata update
-          // failing is not worth surfacing as an error to the seller.
-        }
-      }
-      setSuccess(ORDER_ACTION_MESSAGES.markCompleted.success);
-      void refetchOrder();
-    },
-  });
-
-  const handleMarkCompleted = useCallback(async (): Promise<void> => {
-    try {
-      await completeSigning.run();
-    } catch (cause) {
-      if (!(cause instanceof SigningCancelledError)) {
-        showError(toMessage(cause, ORDER_ACTION_MESSAGES.markCompleted.failure));
-      }
-    }
-  }, [completeSigning, showError]);
 
   const handleSubmitReview = useCallback(
     async (rating: number, comment: string): Promise<void> => {
@@ -426,8 +233,7 @@ export function useOrderActions({
     showSuccess,
     dismissError,
     dismissSuccess,
-    handleCreateEscrow,
-    handleFundEscrow,
+    handleLockPayment,
     handleCancel,
     handleReleaseFunds,
     handleMarkCompleted,
@@ -435,11 +241,5 @@ export function useOrderActions({
     handleRequestRefund,
     handleSubmitReview,
     handleSubmitReviewResponse,
-    createSigning,
-    fundSigning,
-    completeSigning,
-    releaseSigning,
-    disputeSigning,
-    refundSigning,
   };
 }

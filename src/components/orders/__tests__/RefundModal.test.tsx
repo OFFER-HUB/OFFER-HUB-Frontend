@@ -12,8 +12,6 @@ function setup(overrides: Partial<React.ComponentProps<typeof RefundModal>> = {}
     <RefundModal
       isOpen
       amount="150.00"
-      isProcessing={false}
-      error={null}
       onCancel={onCancel}
       onConfirm={onConfirm}
       {...overrides}
@@ -28,8 +26,6 @@ describe("RefundModal — visibility", () => {
       <RefundModal
         isOpen={false}
         amount="10.00"
-        isProcessing={false}
-        error={null}
         onCancel={vi.fn()}
         onConfirm={vi.fn()}
       />
@@ -140,18 +136,10 @@ describe("RefundModal — milestone breakdown (#446)", () => {
   });
 });
 
-describe("RefundModal — error and processing", () => {
-  it("shows a caller-supplied error", () => {
-    setup({ error: "Cannot prepare refund: order is not IN_PROGRESS" });
-    expect(screen.getByRole("alert")).toHaveTextContent("Cannot prepare refund: order is not IN_PROGRESS");
-  });
-
-  it("disables the form and both buttons while processing", () => {
-    setup({ isProcessing: true });
-
-    expect(screen.getByLabelText(/reason for refund/i)).toBeDisabled();
-    expect(screen.getByRole("button", { name: /cancel/i })).toBeDisabled();
-    expect(screen.getByText(/processing/i)).toBeInTheDocument();
+describe("RefundModal — reopening and closing", () => {
+  it("starts with the reason of an attempt that didn't finish", () => {
+    setup({ draftReason: LONG_ENOUGH_REASON });
+    expect(screen.getByLabelText(/reason for refund/i)).toHaveValue(LONG_ENOUGH_REASON);
   });
 
   it("calls onCancel when Cancel is clicked", async () => {

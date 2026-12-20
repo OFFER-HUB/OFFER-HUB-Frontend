@@ -94,14 +94,10 @@ test.describe("Create and fund the escrow (scenario 2)", () => {
     await page.goto(`/app/orders/${ORDER_ID}`);
 
     await page.getByRole("region", { name: "Lock the payment to start", exact: true }).getByRole("button", { name: "Lock payment" }).click();
-    const created = page.getByRole("dialog", { name: "Transaction confirmed" });
-    await expect(created).toBeVisible();
-    await created.getByRole("button", { name: "Done" }).click();
-
-    await page.getByRole("region", { name: "Securing your payment", exact: true }).getByRole("button", { name: "Continue" }).click();
-    const funded = page.getByRole("dialog", { name: "Transaction confirmed" });
-    await expect(funded).toBeVisible();
-    await funded.getByRole("button", { name: "Done" }).click();
+    const signing = page.getByRole("dialog", { name: "Lock payment" });
+    await expect(signing.getByText("Payment locked")).toBeVisible();
+    await expect(signing.getByRole("link")).toHaveCount(2);
+    await signing.getByRole("button", { name: "Done" }).click();
 
     expect(submitted).toEqual(["create", "fund"]);
     await expect(page.locator("header").getByText("In progress", { exact: true })).toBeVisible();

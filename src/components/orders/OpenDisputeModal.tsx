@@ -1,15 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
-import type { OpenDisputePayload } from "@/lib/api/orders";
+import type { DisputeInput } from "@/lib/signing/flows";
 import { DisputeFeeNotice } from "@/components/disputes/DisputeFeeNotice";
 
-export type DisputeReason = OpenDisputePayload["reason"];
+export type DisputeReason = DisputeInput["reason"];
 
 const REASON_LABELS: Record<DisputeReason, string> = {
   NOT_DELIVERED: "Work Not Delivered",
@@ -18,57 +18,28 @@ const REASON_LABELS: Record<DisputeReason, string> = {
 };
 
 interface OpenDisputeModalProps {
-  isOpen: boolean;
   orderTitle: string;
   /** Shows what a full refund or release really pays after the contract fees. */
   orderAmount?: string;
   onClose: () => void;
-  onSubmit: (reason: DisputeReason, description: string) => Promise<void>;
+  /** What the user wrote in an attempt that didn't finish. */
+  draft?: DisputeInput;
+  onSubmit: (input: DisputeInput) => void;
 }
 
 export function OpenDisputeModal({
-  isOpen,
   orderTitle,
   orderAmount,
+  draft,
   onClose,
   onSubmit,
-}: OpenDisputeModalProps): React.JSX.Element | null {
-  const [reason, setReason] = useState<DisputeReason>("QUALITY_ISSUE");
-  const [description, setDescription] = useState("");
+}: OpenDisputeModalProps): React.JSX.Element {
+  const [reason, setReason] = useState<DisputeReason>(draft?.reason ?? "QUALITY_ISSUE");
+  const [description, setDescription] = useState(draft?.description ?? "");
   const [error, setError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
   const [showWarning, setShowWarning] = useState(false);
 
-  const reset = useCallback((): void => {
-    setReason("QUALITY_ISSUE");
-    setDescription("");
-    setError("");
-    setIsSubmitting(false);
-    setIsSuccess(false);
-    setShowWarning(false);
-  }, []);
-
-  const handleClose = useCallback((): void => {
-    reset();
-    onClose();
-  }, [onClose, reset]);
-
-  useEffect(() => {
-    if (!isSuccess) return;
-
-    const timeoutId = window.setTimeout(() => {
-      handleClose();
-    }, 2000);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [handleClose, isSuccess]);
-
-  if (!isOpen) {
-    return null;
-  }
-
-  async function handleSubmit(event: React.FormEvent): Promise<void> {
+  function handleSubmit(event: React.FormEvent): void {
     event.preventDefault();
 
     if (!showWarning) {
@@ -81,48 +52,23 @@ export function OpenDisputeModal({
       return;
     }
 
-    setError("");
-    setIsSubmitting(true);
-
-    try {
-      await onSubmit(reason, description.trim());
-      setIsSuccess(true);
-    } catch (submitError) {
-      setError(
-        submitError instanceof Error
-          ? submitError.message
-          : "Failed to open dispute. Please try again."
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    onSubmit({ reason, description: description.trim() });
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={handleClose} />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
 
       <Card className="relative z-10 w-full max-w-xl animate-scale-in">
         <button
           type="button"
-          onClick={handleClose}
+          onClick={onClose}
           className="absolute right-4 top-4 rounded-lg p-2 text-text-secondary transition-colors hover:bg-background hover:text-text-primary"
           aria-label="Close modal"
         >
           <Icon path={ICON_PATHS.close} size="md" />
         </button>
 
-        {isSuccess ? (
-          <div className="py-8 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
-              <Icon path={ICON_PATHS.check} size="xl" className="text-success" />
-            </div>
-            <h2 className="text-xl font-bold text-text-primary">Dispute Opened</h2>
-            <p className="mt-2 text-sm text-text-secondary">
-              Our support team will review the issue and contact you shortly.
-            </p>
-          </div>
-        ) : (
           <>
             <div className="mb-6">
               <div className="mb-3 inline-flex rounded-full border border-danger/20 bg-danger/10 px-3 py-1 text-xs font-semibold text-danger">
@@ -210,23 +156,21 @@ export function OpenDisputeModal({
                 <Button
                   type="button"
                   variant="tertiary"
-                  onClick={showWarning ? () => setShowWarning(false) : handleClose}
+                  onClick={showWarning ? () => setShowWarning(false) : onClose}
                 >
                   {showWarning ? "Back to edit" : "Cancel"}
                 </Button>
                 <Button
                   type="submit"
                   variant="secondary"
-                  loading={isSubmitting}
                   iconLeft={showWarning ? <Icon path={ICON_PATHS.flag} size="sm" /> : undefined}
                   className={showWarning ? "text-danger hover:text-danger-hover" : undefined}
                 >
-                  {isSubmitting ? "Processing..." : showWarning ? "Confirm & Open Dispute" : "Continue"}
+                  {showWarning ? "Confirm & Open Dispute" : "Continue"}
                 </Button>
               </div>
             </form>
           </>
-        )}
       </Card>
     </div>
   );

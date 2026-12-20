@@ -1,11 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { NEUMORPHIC_CARD, PRIMARY_BUTTON } from "@/lib/styles";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
-import { useUsdbFunding } from "@/hooks/useUsdbFunding";
-import { currentWalletName } from "@/hooks/useEscrowSigningAction";
-import { EscrowSigningModal } from "@/components/escrow/EscrowSigningModal";
+import { useSigningFlow } from "@/components/signing/SigningFlowProvider";
+import { toSigningError } from "@/lib/signing/errors";
+import { testnetFunds } from "@/lib/signing/flows";
 
 export interface UsdbTestnetFundingCardProps {
   className?: string;
@@ -22,14 +23,13 @@ export interface UsdbTestnetFundingCardProps {
  * `app/wallet/page.tsx`.
  */
 export function UsdbTestnetFundingCard({ className }: UsdbTestnetFundingCardProps): React.JSX.Element {
-  const funding = useUsdbFunding();
+  const { start } = useSigningFlow();
+  const [error, setError] = useState<string | null>(null);
 
-  const isModalOpen =
-    funding.state === "building" ||
-    funding.state === "awaiting_signature" ||
-    funding.state === "submitting" ||
-    funding.state === "confirmed" ||
-    funding.state === "error";
+  function getFunds(): void {
+    setError(null);
+    start(testnetFunds, { input: undefined }).catch((cause: unknown) => setError(toSigningError(cause).message));
+  }
 
   return (
     <div className={cn(NEUMORPHIC_CARD, className)}>
@@ -43,28 +43,17 @@ export function UsdbTestnetFundingCard({ className }: UsdbTestnetFundingCardProp
       </p>
       <button
         type="button"
-        onClick={() => void funding.sign()}
+        onClick={getFunds}
         className={cn(PRIMARY_BUTTON, "justify-center")}
       >
         <Icon path={ICON_PATHS.creditCard} size="sm" />
         <span>Get Testnet USDB</span>
       </button>
-
-      <EscrowSigningModal
-        isOpen={isModalOpen}
-        state={funding.state}
-        error={funding.error}
-        transactionHash={null}
-        walletName={currentWalletName()}
-        copy={{
-          actionTitle: "Enable Testnet USDB",
-          actionExplanation:
-            "You are authorizing your wallet to hold BlindPay's test currency (USDB), needed to try out a payout on testnet.",
-          confirmedMessage: "Your wallet can now hold testnet USDB.",
-        }}
-        onRetry={() => void funding.sign()}
-        onClose={funding.reset}
-      />
+      {error && (
+        <p role="alert" className="mt-3 text-body text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

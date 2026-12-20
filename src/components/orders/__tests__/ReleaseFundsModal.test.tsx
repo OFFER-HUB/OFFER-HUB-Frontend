@@ -9,7 +9,6 @@ describe("ReleaseFundsModal — early release warning", () => {
       <ReleaseFundsModal
         isOpen
         amount="100.00"
-        isProcessing={false}
         isEarlyRelease={false}
         onCancel={vi.fn()}
         onConfirm={vi.fn()}
@@ -23,7 +22,6 @@ describe("ReleaseFundsModal — early release warning", () => {
       <ReleaseFundsModal
         isOpen
         amount="100.00"
-        isProcessing={false}
         isEarlyRelease
         onCancel={vi.fn()}
         onConfirm={vi.fn()}
@@ -39,7 +37,6 @@ describe("ReleaseFundsModal — early release warning", () => {
       <ReleaseFundsModal
         isOpen
         amount="100.00"
-        isProcessing={false}
         isEarlyRelease
         onCancel={vi.fn()}
         onConfirm={onConfirm}
@@ -55,7 +52,6 @@ describe("ReleaseFundsModal — early release warning", () => {
       <ReleaseFundsModal
         isOpen
         amount="100.00"
-        isProcessing={false}
         onCancel={vi.fn()}
         onConfirm={vi.fn()}
       />,

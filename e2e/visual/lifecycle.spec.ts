@@ -138,20 +138,20 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole("button", { name: "Request a refund" }).click();
     await page.getByLabel("Reason for refund").waitFor();
   },
-  "signing-step-1-confirmed": async (page) => {
-    await openOrder(page, order("DELIVERED", true), "buyer", {}, "approve_milestone");
+  "signing-step-1": async (page) => {
+    await openOrder(page, order("DELIVERED", true), "buyer", { signTransactionDelayMs: 60_000 }, "approve_milestone");
     await startRelease(page);
-    await page.getByText("Step 1: Done").waitFor();
+    await page.getByText("Step 1 of 2").waitFor();
   },
   "signing-confirmed": async (page) => {
     await openOrder(page, order("DELIVERED", true), "buyer");
     await startRelease(page);
-    await page.getByRole("dialog", { name: "Transaction confirmed" }).waitFor();
+    await page.getByRole("dialog").getByText("Payment released").waitFor();
   },
   "signing-rejected": async (page) => {
     await openOrder(page, order("DELIVERED", true), "buyer", { signTransactionBehavior: "reject" });
     await startRelease(page);
-    await page.getByRole("dialog", { name: "Signing cancelled" }).waitFor();
+    await page.getByRole("button", { name: "Retry step 2" }).waitFor();
   },
   settings: async (page) => {
     await openSettings(page, "", KYC_DONE);

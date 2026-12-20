@@ -5,20 +5,20 @@ import { StellarWalletsKit } from "@creit.tech/stellar-wallets-kit";
 import { useWalletKit } from "@/hooks/use-wallet-kit";
 import { isWalletCancellation, toWalletErrorMessage } from "@/lib/wallet-error-messages";
 import { buildUsdcTrustlineXdr, submitSignedTransaction } from "@/services/stellar.service";
-import type { EscrowSigningError, EscrowSigningState } from "@/hooks/useEscrowSigning";
+import { SigningError } from "@/lib/signing/errors";
+import type { SigningStatus } from "@/lib/signing/types";
 
 export interface UseUsdcTrustlineResult {
-  state: EscrowSigningState;
+  state: SigningStatus;
   /** Builds the USDC `changeTrust`, has the connected wallet sign it, and submits it. */
   enable: () => Promise<void>;
   reset: () => void;
-  error: EscrowSigningError | null;
+  error: SigningError | null;
   transactionHash: string | null;
 }
 
 /**
- * "Enable USDC" for a connected wallet on mainnet (#522). Same single-shot
- * shape as `useUsdbFunding`, but the transaction is built and submitted
+ * "Enable USDC" for a connected wallet on mainnet (#522). The transaction is built and submitted
  * client-side through Stellar RPC: adding a trustline only involves the
  * user's own account, so the API has no part in it.
  *
@@ -26,8 +26,8 @@ export interface UseUsdcTrustlineResult {
  *   re-read balances
  */
 export function useUsdcTrustline(onConfirmed?: () => void): UseUsdcTrustlineResult {
-  const [state, setState] = useState<EscrowSigningState>("idle");
-  const [error, setError] = useState<EscrowSigningError | null>(null);
+  const [state, setState] = useState<SigningStatus>("idle");
+  const [error, setError] = useState<SigningError | null>(null);
   const [transactionHash, setTransactionHash] = useState<string | null>(null);
   const { address, networkPassphrase } = useWalletKit();
   const inFlight = useRef(false);
@@ -40,7 +40,7 @@ export function useUsdcTrustline(onConfirmed?: () => void): UseUsdcTrustlineResu
   const enable = useCallback(async (): Promise<void> => {
     if (inFlight.current) return;
     if (!address) {
-      setError({ code: "NO_WALLET_CONNECTED", message: "Connect a wallet before enabling USDC." });
+      setError(new SigningError("NO_WALLET_CONNECTED", "Connect a wallet before enabling USDC."));
       setState("error");
       return;
     }
@@ -59,11 +59,11 @@ export function useUsdcTrustline(onConfirmed?: () => void): UseUsdcTrustlineResu
       } catch (cause) {
         setError(
           isWalletCancellation(cause)
-            ? { code: "USER_REJECTED", message: "You declined the signature request in your wallet." }
-            : {
-                code: "API_ERROR",
-                message: toWalletErrorMessage(cause, "Could not sign the transaction. Please try again."),
-              }
+            ? new SigningError("USER_REJECTED", "You declined the signature request in your wallet.")
+            : new SigningError(
+                "API_ERROR",
+                toWalletErrorMessage(cause, "Could not sign the transaction. Please try again.")
+              )
         );
         setState("error");
         return;
@@ -74,10 +74,12 @@ export function useUsdcTrustline(onConfirmed?: () => void): UseUsdcTrustlineResu
       setState("confirmed");
       onConfirmed?.();
     } catch (cause) {
-      setError({
-        code: "API_ERROR",
-        message: cause instanceof Error && cause.message ? cause.message : "Could not enable USDC. Please try again.",
-      });
+      setError(
+        new SigningError(
+          "API_ERROR",
+          cause instanceof Error && cause.message ? cause.message : "Could not enable USDC. Please try again."
+        )
+      );
       setState("error");
     } finally {
       inFlight.current = false;

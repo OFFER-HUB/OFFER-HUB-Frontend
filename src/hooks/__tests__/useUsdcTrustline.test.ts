@@ -74,7 +74,7 @@ describe("useUsdcTrustline", () => {
       await result.current.enable();
     });
 
-    expect(result.current.error).toEqual({
+    expect(result.current.error).toMatchObject({
       code: "API_ERROR",
       message: "The network rejected the transaction. Please try again.",
     });

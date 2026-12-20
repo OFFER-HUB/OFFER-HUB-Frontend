@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { SigningError } from "@/lib/signing/errors";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { UsdcReadinessPrompt, GET_XLM_URL } from "../UsdcReadinessPrompt";
 import type { UseUsdcTrustlineResult } from "@/hooks/useUsdcTrustline";
@@ -39,7 +40,7 @@ describe("UsdcReadinessPrompt", () => {
   });
 
   it("shows a friendly error and lets the user retry", () => {
-    trustline = { ...trustline, state: "error", error: { code: "USER_REJECTED", message: "You declined the signature request in your wallet." } };
+    trustline = { ...trustline, state: "error", error: new SigningError("USER_REJECTED", "You declined the signature request in your wallet.") };
     render(<UsdcReadinessPrompt readiness="no_trustline" onEnabled={vi.fn()} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("You declined the signature request in your wallet.");
