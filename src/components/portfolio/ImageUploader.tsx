@@ -10,7 +10,7 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_FILE_SIZE,
   validatePortfolioImageFile,
-} from "@/data/portfolio.data";
+} from "@/lib/portfolio-image-rules";
 import type { PortfolioImageEntry } from "@/types/portfolio.types";
 
 type PendingRow = {

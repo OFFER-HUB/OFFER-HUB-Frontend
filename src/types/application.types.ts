@@ -16,6 +16,8 @@ export interface Application {
   coverLetter: string;
   proposedRate?: string;
   status: ApplicationStatus;
+  /** The order created when the client chose this proposal. Missing on older API versions. */
+  orderId?: string | null;
   createdAt: string;
   updatedAt: string;
   freelancer?: {

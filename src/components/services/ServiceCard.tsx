@@ -4,7 +4,7 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { NEUMORPHIC_CARD } from "@/lib/styles";
-import { SERVICE_CATEGORIES } from "@/data/service.data";
+import { SERVICE_CATEGORIES } from "@/constants/service-categories";
 import type { Service, ServiceStatus } from "@/types/service.types";
 import { formatUsdc } from "@/lib/money";
 

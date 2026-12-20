@@ -18,7 +18,7 @@ const features: Feature[] = [
       </svg>
     ),
     title: "Find talent",
-    description: "Browse through thousands of skilled freelancers. Filter by skills, ratings, and experience to find your perfect match.",
+    description: "Browse freelancers and filter by skills, ratings, and experience to find the right match.",
     size: "medium",
   },
   {

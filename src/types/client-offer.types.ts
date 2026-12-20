@@ -67,6 +67,5 @@ export interface ClientOffer {
 export interface ClientOfferDetail extends Omit<ClientOffer, "applicants"> {
   description: string;
   applicants: Applicant[];
-  hiredFreelancer?: Applicant;
   attachments?: OfferAttachmentData[];
 }

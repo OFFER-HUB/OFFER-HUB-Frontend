@@ -1,3 +1,5 @@
+import type { Order } from "@/types/order.types";
+
 // Backend uses UPPERCASE enums
 export type ServiceStatus = "ACTIVE" | "PAUSED" | "ARCHIVED";
 
@@ -43,18 +45,13 @@ export interface Service {
   updatedAt: string;
 }
 
-export interface ServiceOrder {
-  id: string;
-  serviceId: string;
+/** An order of one of the freelancer's services, from `GET /services/:id/orders`. */
+export interface ServiceOrder extends Pick<Order, "id" | "status" | "late" | "claimable"> {
   clientId: string;
   clientName: string;
-  clientAvatar: string;
-  /** Raw order status string from the API. */
-  status: string;
-  price: number;
+  /** Decimal string in USDC. */
+  price: string;
   orderedAt: string;
-  deliveryDate: string;
-  hasDispute: boolean;
 }
 
 /** A client's ask for a service, before an order exists. */

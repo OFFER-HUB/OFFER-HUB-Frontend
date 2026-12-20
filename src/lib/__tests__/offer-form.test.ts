@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MIN_BUDGET, validateOfferForm } from "./client-offer.data";
+import { MIN_BUDGET, validateOfferForm } from "@/lib/offer-form";
 import type { OfferFormData } from "@/types/client-offer.types";
 
 function form(budget: string): OfferFormData {

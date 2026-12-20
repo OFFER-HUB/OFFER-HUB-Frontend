@@ -9,7 +9,6 @@ import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Toast } from "@/components/ui/Toast";
 import { NEUMORPHIC_CARD, PRIMARY_BUTTON } from "@/lib/styles";
-import { SERVICE_CATEGORIES } from "@/data/service.data";
 import { getMyServices, deleteService } from "@/lib/api/services";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Service, ServiceStatus } from "@/types/service.types";

@@ -4,17 +4,17 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { COMPLETED_ORDER_STATUSES } from "@/types/order.types";
+import type { OrderStatus } from "@/types/order.types";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { NEUMORPHIC_CARD, PRIMARY_BUTTON, ICON_BUTTON } from "@/lib/styles";
-import { SERVICE_CATEGORIES } from "@/data/service.data";
-import { RateClientModal } from "@/components/rating";
+import { SERVICE_CATEGORIES } from "@/constants/service-categories";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Toast } from "@/components/ui/Toast";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { getServiceById, updateServiceStatus, deleteService, getServiceOrders } from "@/lib/api/services";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Service, ServiceOrder, ServiceStatus } from "@/types/service.types";
-import { OrderCard, ServiceActions } from "@/components/services";
+import { OrderCard, ServiceActions, ServiceStatsCard } from "@/components/services";
 import { formatDate } from "@/lib/date-formatters";
 import { formatUsdc } from "@/lib/money";
 
@@ -34,6 +34,18 @@ const STATUS_LABELS: Record<ServiceStatus, string> = {
   ARCHIVED: "Archived",
 };
 
+const ACTIVE_STATUSES: ReadonlySet<OrderStatus> = new Set<OrderStatus>([
+  "ORDER_CREATED",
+  "FUNDS_RESERVED",
+  "ESCROW_CREATING",
+  "ESCROW_FUNDING",
+  "ESCROW_FUNDED",
+  "IN_PROGRESS",
+  "DELIVERED",
+  "REVISION_REQUESTED",
+  "DISPUTED",
+]);
+
 function getCategoryLabel(value: string): string {
   return SERVICE_CATEGORIES.find((c) => c.value === value)?.label || value;
 }
@@ -48,16 +60,14 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
 
   const [service, setService] = useState<Service | null>(null);
   const [isFetchingService, setIsFetchingService] = useState(true);
-  const [ratingOrder, setRatingOrder] = useState<ServiceOrder | null>(null);
-  const [showRatingSuccessToast, setShowRatingSuccessToast] = useState(false);
   const [showUpdateSuccessToast, setShowUpdateSuccessToast] = useState(
     () => searchParams.get("updated") === "true"
   );
-  const [, forceUpdate] = useState(0);
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [orders, setOrders] = useState<ServiceOrder[]>([]);
-  const [, setIsFetchingOrders] = useState(true);
+  /** Null until they load. */
+  const [orders, setOrders] = useState<ServiceOrder[] | null>(null);
+  const [ordersFailed, setOrdersFailed] = useState(false);
 
   useEffect(() => {
     if (!hasHydrated) return;
@@ -88,13 +98,8 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
         })
         .catch((error) => {
           console.error('Failed to fetch orders:', error);
-          setOrders([]);
-        })
-        .finally(() => {
-          setIsFetchingOrders(false);
+          setOrdersFailed(true);
         });
-    } else {
-      setIsFetchingOrders(false);
     }
   }, [hasHydrated, token, id]);
 
@@ -135,16 +140,6 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
       setIsDeleting(false);
       setDeleteModalOpen(false);
     }
-  }
-
-  function handleRateClient(order: ServiceOrder): void {
-    setRatingOrder(order);
-  }
-
-  function handleRatingSuccess(): void {
-    setRatingOrder(null);
-    setShowRatingSuccessToast(true);
-    forceUpdate((n) => n + 1);
   }
 
   // Show loading state while fetching service
@@ -207,19 +202,8 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
     );
   }
 
-  const activeOrders = orders.filter((o) =>
-    o.status === "IN_PROGRESS" ||
-    o.status === "DELIVERED" ||
-    o.status === "REVISION_REQUESTED" ||
-    o.status === "ORDER_CREATED" ||
-    o.status === "FUNDS_RESERVED" ||
-    o.status === "ESCROW_CREATING" ||
-    o.status === "ESCROW_FUNDING" ||
-    o.status === "ESCROW_FUNDED"
-  );
-  const completedOrders = orders.filter(
-    (o) => (COMPLETED_ORDER_STATUSES as ReadonlySet<string>).has(o.status)
-  );
+  const activeOrders = (orders ?? []).filter((order) => ACTIVE_STATUSES.has(order.status));
+  const pastOrders = (orders ?? []).filter((order) => !ACTIVE_STATUSES.has(order.status));
 
   return (
     <div className="space-y-4">
@@ -238,6 +222,11 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
             >
               {STATUS_LABELS[service.status]}
             </span>
+            {service.totalOrders === 0 && (
+              <span className="shrink-0 rounded-lg bg-tone-primary-bg px-3 py-1 text-sm font-medium text-tone-primary-fg">
+                New
+              </span>
+            )}
           </div>
           <p className="text-text-secondary mt-1">
             {getCategoryLabel(service.category)} • Created {formatDate(service.createdAt)}
@@ -255,7 +244,7 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
                 <p className="text-text-primary whitespace-pre-wrap">{service.description}</p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-border-light">
+              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border-light">
                 <div>
                   <p className="text-text-secondary text-sm mb-1">Price</p>
                   <p className="text-xl font-bold text-primary">{formatUsdc(service.price)}</p>
@@ -264,17 +253,6 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
                   <p className="text-text-secondary text-sm mb-1">Delivery</p>
                   <p className="text-xl font-bold text-text-primary">
                     {service.deliveryDays} {service.deliveryDays === 1 ? "day" : "days"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-text-secondary text-sm mb-1">Total Orders</p>
-                  <p className="text-xl font-bold text-text-primary">{service.totalOrders}</p>
-                </div>
-                <div>
-                  <p className="text-text-secondary text-sm mb-1">Rating</p>
-                  <p className="text-xl font-bold text-text-primary flex items-center gap-1">
-                    <Icon path={ICON_PATHS.star} size="sm" className="text-warning" />
-                    {service.averageRating ? parseFloat(service.averageRating).toFixed(1) : "N/A"}
                   </p>
                 </div>
               </div>
@@ -288,26 +266,34 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
               </h2>
               <div className="space-y-3">
                 {activeOrders.map((order) => (
-                  <OrderCard key={order.id} order={order} onRateClient={handleRateClient} />
+                  <OrderCard key={order.id} order={order} />
                 ))}
               </div>
             </div>
           )}
 
-          {completedOrders.length > 0 && (
+          {pastOrders.length > 0 && (
             <div className={NEUMORPHIC_CARD}>
               <h2 className="text-lg font-semibold text-text-primary mb-4">
-                Recent Orders ({completedOrders.length})
+                Recent Orders ({pastOrders.length})
               </h2>
               <div className="space-y-3">
-                {completedOrders.map((order) => (
-                  <OrderCard key={order.id} order={order} onRateClient={handleRateClient} />
+                {pastOrders.map((order) => (
+                  <OrderCard key={order.id} order={order} />
                 ))}
               </div>
             </div>
           )}
 
-          {orders.length === 0 && (
+          {ordersFailed && (
+            <ErrorState
+              variant="card"
+              title="We could not load the orders"
+              message="Reload the page to try again."
+            />
+          )}
+
+          {orders?.length === 0 && (
             <div className={cn(NEUMORPHIC_CARD, "text-center py-8")}>
               <Icon path={ICON_PATHS.users} size="xl" className="text-gray-300 mx-auto mb-3" />
               <h3 className="text-lg font-medium text-text-primary mb-1">No orders yet</h3>
@@ -325,48 +311,9 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
             onDelete={handleDelete}
           />
 
-          <div className={NEUMORPHIC_CARD}>
-            <h2 className="text-lg font-semibold text-text-primary mb-4">Statistics</h2>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-text-secondary">Service Revenue</span>
-                <span className="font-semibold text-text-primary">
-                  {formatUsdc(service.totalOrders * parseFloat(service.price))}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-text-secondary">Active Orders</span>
-                <span className="font-semibold text-text-primary">{activeOrders.length}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-text-secondary">Completion Rate</span>
-                <span className="font-semibold text-success">98%</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-text-secondary">Avg. Response Time</span>
-                <span className="font-semibold text-text-primary">2 hours</span>
-              </div>
-            </div>
-          </div>
+          <ServiceStatsCard service={service} orders={orders} activeOrders={activeOrders.length} />
         </div>
       </div>
-
-      {ratingOrder && (
-        <RateClientModal
-          order={ratingOrder}
-          serviceTitle={service.title}
-          onClose={() => setRatingOrder(null)}
-          onSuccess={handleRatingSuccess}
-        />
-      )}
-
-      {showRatingSuccessToast && (
-        <Toast
-          message="Rating submitted successfully!"
-          type="success"
-          onClose={() => setShowRatingSuccessToast(false)}
-        />
-      )}
 
       {showUpdateSuccessToast && (
         <Toast

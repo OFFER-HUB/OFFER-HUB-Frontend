@@ -1,5 +1,5 @@
 import { API_URL } from "@/config/api";
-import { validatePortfolioImageFile } from "@/data/portfolio.data";
+import { validatePortfolioImageFile } from "@/lib/portfolio-image-rules";
 
 const API_BASE_URL = API_URL;
 
