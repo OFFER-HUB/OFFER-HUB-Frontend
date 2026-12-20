@@ -34,8 +34,7 @@ src/
     …               # Feature-specific component folders
 
   hooks/            # Custom React hooks
-    useOrderActions.ts          # All order-page escrow/signing actions
-    useEscrowSigningAction.ts   # Unified hook for on-chain signing steps
+    useOrderActions.ts          # Order-page actions; on-chain ones start a signing flow
     useClientDashboardData.ts   # Data-fetching hook for client dashboard
     …
 
@@ -130,6 +129,18 @@ Auth.js v5 is configured in `src/auth.ts` and exposes:
 - `handlers` - API route handlers
 - `signIn()` - Sign in function
 - `signOut()` - Sign out function
+
+## Signing transactions
+
+Every on-chain action of an order or a payout goes through one modal. The server never signs for a user.
+
+- `src/lib/signing/flows.ts` lists the flows and their steps (`lockPayment` is create, then fund).
+- `src/lib/escrow-signing-copy.ts` has the text of each step and each error. A step never borrows the text of another.
+- `useSigningFlow().start(flow, options)` opens the modal. The provider is mounted once, in `AppLayoutClient`.
+
+Retry runs only the step that failed, with the same input. To add an action, add its flow and its copy; don't call `signTransaction` from a component.
+
+Only "Enable USDC" (`useUsdcTrustline`) signs a transaction outside it, because it can appear inside the modal.
 
 ## API Layer
 

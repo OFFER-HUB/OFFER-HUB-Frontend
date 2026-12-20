@@ -13,13 +13,9 @@ export interface OrderActionMessages {
 }
 
 export const ORDER_ACTION_MESSAGES = {
-  createEscrow: {
-    success: "Secure payment started successfully!",
-    failure: "Failed to start secure payment",
-  },
-  fundEscrow: {
-    success: "Payment completed successfully!",
-    failure: "Failed to complete payment",
+  lockPayment: {
+    success: "Payment locked. The freelancer can start.",
+    failure: "Failed to lock the payment",
   },
   cancelOrder: {
     success: "Order cancelled successfully.",

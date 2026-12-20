@@ -20,10 +20,8 @@ export interface RefundModalProps {
    * order (no milestones) skips straight to the reason form, unchanged.
    */
   milestones?: Milestone[];
-  /** Disables the form and both buttons while the refund request is in flight. */
-  isProcessing: boolean;
-  /** Set by the caller after a failed attempt; cleared automatically on the next submit. */
-  error: string | null;
+  /** What the client wrote in an attempt that didn't finish. */
+  draftReason?: string;
   onCancel: () => void;
   onConfirm: (reason: string) => void;
 }
@@ -49,14 +47,13 @@ type RefundModalDialogProps = Omit<RefundModalProps, "isOpen">;
 function RefundModalDialog({
   amount,
   milestones,
-  isProcessing,
-  error,
+  draftReason = "",
   onCancel,
   onConfirm,
 }: RefundModalDialogProps): React.JSX.Element {
   const showBreakdown = hasMilestoneBreakdown(milestones);
   const [step, setStep] = useState<"breakdown" | "reason">(showBreakdown ? "breakdown" : "reason");
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState(draftReason);
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const breakdown = computeRefundBreakdown(amount, milestones);
@@ -112,7 +109,6 @@ function RefundModalDialog({
             <Button
               type="button"
               onClick={onCancel}
-              disabled={isProcessing}
               variant="secondary"
               className="text-danger hover:text-danger-hover flex-1"
             >
@@ -121,7 +117,6 @@ function RefundModalDialog({
             <Button
               type="button"
               onClick={() => setStep("reason")}
-              disabled={isProcessing}
               variant="secondary"
               className="flex-1"
             >
@@ -160,16 +155,15 @@ function RefundModalDialog({
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 rows={4}
-                disabled={isProcessing}
-                placeholder="What happened? This helps us process the request."
+                  placeholder="What happened? This helps us process the request."
                 className="w-full resize-none bg-transparent p-4 text-text-primary outline-none placeholder:text-text-secondary/60"
               />
             </div>
           </div>
 
-          {(validationError || error) && (
+          {validationError && (
             <div role="alert" className="rounded-xl bg-danger/10 p-3 text-sm text-danger">
-              {validationError ?? error}
+              {validationError}
             </div>
           )}
 
@@ -177,7 +171,6 @@ function RefundModalDialog({
             <Button
               type="button"
               onClick={showBreakdown ? () => setStep("breakdown") : onCancel}
-              disabled={isProcessing}
               variant="secondary"
               className="text-danger hover:text-danger-hover flex-1"
             >
@@ -186,10 +179,9 @@ function RefundModalDialog({
             <Button
               type="submit"
               variant="secondary"
-              loading={isProcessing}
               className="flex-1"
             >
-              {isProcessing ? "Processing..." : "Request Refund"}
+              Request Refund
             </Button>
           </div>
         </form>

@@ -17,43 +17,8 @@ vi.mock("@/stores/auth-store", () => ({
   useAuthStore: (selector: (s: { token: string | null }) => unknown) => selector({ token: "jwt-token" }),
 }));
 
-let mockConnectedWalletAddress: string | null = "GSELLERADDRESS";
-vi.mock("@/hooks/use-wallet-kit", () => ({
-  useWalletKit: () => ({ address: mockConnectedWalletAddress }),
-}));
-
-const mockSign = vi.fn();
-const mockReset = vi.fn();
-let mockSigningState: "idle" | "building" | "awaiting_signature" | "submitting" | "confirmed" | "error" = "idle";
-let mockPrepared: {
-  fiatAmount: string;
-  fiatCurrency: string;
-  expiresAt: number;
-  usdcAmount?: string;
-  exchangeRate?: string;
-  blindpayFeeUsd?: string;
-} | null = null;
-
-vi.mock("@/hooks/usePayoutSigning", () => ({
-  usePayoutSigning: () => ({
-    state: mockSigningState,
-    sign: mockSign,
-    reset: mockReset,
-    prepared: mockPrepared,
-    error: null,
-  }),
-}));
-
-vi.mock("@/hooks/useEscrowSigningAction", () => ({
-  currentWalletName: () => null,
-}));
-
-// Neither the escrow nor the wallet-connect modal is under test here — both
-// depend on the real Stellar Wallets Kit tree, which this suite otherwise
-// avoids importing (see useEscrowSigningAction.test.ts for the same pattern).
-vi.mock("@creit.tech/stellar-wallets-kit", () => ({
-  StellarWalletsKit: {},
-}));
+const mockStart = vi.fn();
+vi.mock("@/components/signing/SigningFlowProvider", () => ({ useSigningFlow: () => ({ start: mockStart }) }));
 
 const PENDING_PAYOUT = {
   id: "pay_1",
@@ -75,9 +40,7 @@ const PENDING_PAYOUT = {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers();
-  mockConnectedWalletAddress = "GSELLERADDRESS";
-  mockSigningState = "idle";
-  mockPrepared = null;
+  mockStart.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -237,7 +200,7 @@ describe("PayoutStatusCard", () => {
     });
 
     expect(mockRetryPayout).toHaveBeenCalledWith("jwt-token", "order_1");
-    expect(mockSign).not.toHaveBeenCalled();
+    expect(mockStart).not.toHaveBeenCalled();
     // Polling had stopped on FAILED — a successful retry must restart it.
     expect(screen.getByText("Pending")).toBeInTheDocument();
 
@@ -287,12 +250,15 @@ describe("PayoutStatusCard", () => {
 
   it("shows a Sign & Send CTA with the quoted fiat amount for AWAITING_SIGNATURE", async () => {
     mockGetPayoutStatus.mockResolvedValue({ ...PENDING_PAYOUT, status: "AWAITING_SIGNATURE" });
-    mockPrepared = { fiatAmount: "1850.00", fiatCurrency: "MXN", expiresAt: Date.now() + 90_000 };
+    const quote = { fiatAmount: "1850.00", fiatCurrency: "MXN", expiresAt: Date.now() + 90_000 };
 
     render(<PayoutStatusCard orderId="order_1" />);
     await act(async () => {
       await Promise.resolve();
     });
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign & Send/ }));
+    act(() => mockStart.mock.calls[0][1].input.onQuote(quote));
 
     expect(screen.getByText("Your signature is needed")).toBeInTheDocument();
     expect(screen.getByText("Arrives at your bank (est.)").nextElementSibling?.textContent).toBe("MX$1,850.00");
@@ -308,12 +274,15 @@ describe("PayoutStatusCard", () => {
       fiatAmount: "204.48",
       exchangeRate: "18.0000",
     });
-    mockPrepared = { usdcAmount: "11.36", fiatAmount: "204.48", fiatCurrency: "MXN", exchangeRate: "18.0000", blindpayFeeUsd: "0.25", expiresAt: Date.now() + 90_000 };
+    const quote = { usdcAmount: "11.36", fiatAmount: "204.48", fiatCurrency: "MXN", exchangeRate: "18.0000", blindpayFeeUsd: "0.25", expiresAt: Date.now() + 90_000 };
 
     render(<PayoutStatusCard orderId="order_1" />);
     await act(async () => {
       await Promise.resolve();
     });
+
+    fireEvent.click(screen.getByRole("button", { name: /Sign & Send/ }));
+    act(() => mockStart.mock.calls[0][1].input.onQuote(quote));
 
     const value = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
     expect(value("You send")).toBe("$11.36 USDC");
@@ -322,17 +291,34 @@ describe("PayoutStatusCard", () => {
     expect(value("Arrives at your bank (est.)")).toBe("MX$204.48");
   });
 
-  it("signs directly when a wallet is already connected", async () => {
+  it("starts the payout flow, and reads the payout again when it ends", async () => {
     mockGetPayoutStatus.mockResolvedValue({ ...PENDING_PAYOUT, status: "AWAITING_SIGNATURE" });
-
     render(<PayoutStatusCard orderId="order_1" />);
     await act(async () => {
       await Promise.resolve();
     });
 
     fireEvent.click(screen.getByRole("button", { name: /Sign & Send/ }));
+    const [flow, options] = mockStart.mock.calls[0];
+    expect(flow.id).toBe("payout");
+    expect(options).toMatchObject({ orderId: "order_1", callerRole: "seller" });
 
-    expect(mockSign).toHaveBeenCalledWith("order_1");
+    await act(async () => options.onDone([]));
+    expect(mockGetPayoutStatus).toHaveBeenCalledTimes(2);
+  });
+
+  it("says why when the flow can't start", async () => {
+    mockGetPayoutStatus.mockResolvedValue({ ...PENDING_PAYOUT, status: "AWAITING_SIGNATURE" });
+    mockStart.mockRejectedValue(new Error("Claim it with your own wallet"));
+    render(<PayoutStatusCard orderId="order_1" />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Sign & Send/ }));
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent("Claim it with your own wallet");
   });
 
   it("clears the interval on unmount", async () => {

@@ -64,8 +64,6 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
     onOrderChange: data.setOrder,
     onReviewChange: data.setReview,
     refetchOrder: refetch,
-    onFundsReleased: modals.closeReleaseModal,
-    onRefundRequested: modals.closeRefundModal,
     onReviewSubmitted: modals.holdReviewModalOpen,
   });
   const needsWallet = useAuthStore((s) => s.user?.wallet?.type !== "EXTERNAL");
@@ -112,19 +110,17 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
   const openDispute = disputeId
     ? () => router.push(`${roles.isSeller ? "/app/freelancer/disputes" : "/app/disputes"}/${disputeId}`)
     : undefined;
-  const lockPayment = (): void =>
-    void (order.status === "ESCROW_FUNDING" ? actions.handleFundEscrow() : actions.handleCreateEscrow());
   const getWallet = (): void => router.push("/app/settings");
   const counterpartyId = roles.counterparty?.id;
 
   // REQUEST_CHANGES, CLAIM_PAYMENT, WITHDRAW and VIEW_RECEIPT have no flow yet, so the panel leaves them out
   const panelHandlers: Partial<Record<ActionCode, () => void>> = {
-    LOCK_PAYMENT: lockPayment,
-    RETRY_FUNDING: lockPayment,
+    LOCK_PAYMENT: actions.handleLockPayment,
+    RETRY_FUNDING: actions.handleLockPayment,
     CANCEL_ORDER: () => setIsCancelOpen(true),
     // Delivering again after changes needs its own flow: the contract takes this signature once
     SUBMIT_DELIVERY:
-      order.status === "REVISION_REQUESTED" ? undefined : () => void actions.handleMarkCompleted(),
+      order.status === "REVISION_REQUESTED" ? undefined : actions.handleMarkCompleted,
     APPROVE_RELEASE: modals.openReleaseModal,
     REQUEST_REFUND: modals.openRefundModal,
     CANCEL_LATE: modals.openRefundModal,
@@ -137,9 +133,9 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
   const available = new Set((Object.keys(panelHandlers) as ActionCode[]).filter((code) => panelHandlers[code]));
 
   const handlers: OrderActionHandlers = {
-    PAY: lockPayment,
-    FINISH_FUNDING: lockPayment,
-    DELIVER: () => void actions.handleMarkCompleted(),
+    PAY: actions.handleLockPayment,
+    FINISH_FUNDING: actions.handleLockPayment,
+    DELIVER: actions.handleMarkCompleted,
     REVIEW_DELIVERY: modals.openReleaseModal,
     REQUEST_LATE_REFUND: modals.openRefundModal,
     RESPOND_DISPUTE: openDispute,

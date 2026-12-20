@@ -28,6 +28,9 @@ vi.mock("@/components/notifications/NotificationToastContainer", () => ({
 }));
 vi.mock("@/components/auth/EmailVerificationBanner", () => ({ EmailVerificationBanner: () => null }));
 vi.mock("@/components/wallet/WalletConnectionBanner", () => ({ WalletConnectionBanner: () => null }));
+vi.mock("@/components/signing/SigningFlowProvider", () => ({
+  SigningFlowProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
 vi.mock("@/components/wallet/CustodialWindowBanner", () => ({ CustodialWindowBanner: () => null }));
 vi.mock("@/components/app-shell", () => ({
   AppHeader: ({ onMenuClick }: { onMenuClick: () => void }) => (

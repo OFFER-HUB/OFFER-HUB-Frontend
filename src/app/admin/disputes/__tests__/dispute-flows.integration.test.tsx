@@ -103,10 +103,9 @@ describe("Dispute & Refund Lifecycle Integration Flow (#448)", () => {
     // ══════════════════════════════════════════════════════════════════════════
     // PHASE 1: Buyer opens a dispute on an IN_PROGRESS order
     // ══════════════════════════════════════════════════════════════════════════
-    const onDisputeSubmit = vi.fn().mockResolvedValue(undefined);
+    const onDisputeSubmit = vi.fn();
     const { unmount: unmountModal } = render(
       <OpenDisputeModal
-        isOpen={true}
         orderTitle={BASE_ORDER.title}
         onClose={noop}
         onSubmit={onDisputeSubmit}
@@ -130,10 +129,7 @@ describe("Dispute & Refund Lifecycle Integration Flow (#448)", () => {
 
     // Confirm & Open Dispute
     await userEvent.click(screen.getByRole("button", { name: /confirm & open dispute/i }));
-    expect(onDisputeSubmit).toHaveBeenCalledWith("NOT_DELIVERED", reasonText);
-
-    // Success screen confirmed
-    expect(await screen.findByText("Dispute Opened")).toBeInTheDocument();
+    expect(onDisputeSubmit).toHaveBeenCalledWith({ reason: "NOT_DELIVERED", description: reasonText });
     unmountModal();
 
     // ══════════════════════════════════════════════════════════════════════════

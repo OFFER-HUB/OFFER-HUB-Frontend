@@ -9,6 +9,7 @@ import { NotificationToastContainer } from "@/components/notifications/Notificat
 import { EmailVerificationBanner } from "@/components/auth/EmailVerificationBanner";
 import { WalletConnectionBanner } from "@/components/wallet/WalletConnectionBanner";
 import { CustodialWindowBanner } from "@/components/wallet/CustodialWindowBanner";
+import { SigningFlowProvider } from "@/components/signing/SigningFlowProvider";
 import { useAuthStore } from "@/stores/auth-store";
 import { isNewUser } from "@/lib/auth/is-new-user";
 import { sendVerification } from "@/lib/api/auth";
@@ -159,7 +160,7 @@ export function AppLayoutClient({ children }: AppLayoutClientProps): React.JSX.E
             <WalletConnectionBanner userId={user.id} hasWallet={user.wallet != null} />
           )}
           <CustodialWindowBanner />
-          {children}
+          <SigningFlowProvider>{children}</SigningFlowProvider>
         </main>
       </div>
     </div>

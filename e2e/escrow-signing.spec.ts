@@ -18,7 +18,7 @@ async function openReleaseFundsModal(page: import("@playwright/test").Page) {
 }
 
 test.describe("D2.1 client-side signing — Release Funds", () => {
-  test("clicking Release Funds opens EscrowSigningModal in awaiting_signature state", async ({ page }) => {
+  test("clicking Release Funds opens the signing flow and waits for the wallet", async ({ page }) => {
     await seedSignedInSession(page);
     // Slow enough for the transient "awaiting_signature" state to be reliably observable.
     await seedWalletConfig(page, { signTransactionDelayMs: 1500 });
@@ -29,9 +29,9 @@ test.describe("D2.1 client-side signing — Release Funds", () => {
 
     await openReleaseFundsModal(page);
 
-    const dialog = page.getByRole("dialog", { name: "Check your wallet" });
+    const dialog = page.getByRole("dialog", { name: "Approve & release" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("Check your wallet extension to sign")).toBeVisible();
+    await expect(dialog.getByText("Confirm in E2E Test Wallet")).toBeVisible();
   });
 
   test("simulated wallet approval completes the flow and the order status updates", async ({ page }) => {
@@ -44,8 +44,8 @@ test.describe("D2.1 client-side signing — Release Funds", () => {
 
     await openReleaseFundsModal(page);
 
-    const dialog = page.getByRole("dialog", { name: "Transaction confirmed" });
-    await expect(dialog).toBeVisible();
+    const dialog = page.getByRole("dialog", { name: "Approve & release" });
+    await expect(dialog.getByText("Payment released")).toBeVisible();
     await dialog.getByRole("button", { name: "Done" }).click();
 
     // The RELEASED label of the status map — the order was refetched after release.
@@ -62,14 +62,13 @@ test.describe("D2.1 client-side signing — Release Funds", () => {
 
     await openReleaseFundsModal(page);
 
-    const dialog = page.getByRole("dialog", { name: "Signing cancelled" });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("You cancelled the signing. Try again?")).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Retry" })).toBeVisible();
+    const dialog = page.getByRole("dialog", { name: "Approve & release" });
+    await expect(dialog.getByText("You rejected the request in your wallet")).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Retry step 2" })).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Cancel" })).toBeVisible();
   });
 
-  test("an already-expired XDR shows the expiry message with a retry option (and no cancel)", async ({ page }) => {
+  test("an already-expired XDR shows the expiry message with a retry option", async ({ page }) => {
     await seedSignedInSession(page);
     await seedWalletConfig(page, {});
     await mockOrderApi(page, {
@@ -79,13 +78,9 @@ test.describe("D2.1 client-side signing — Release Funds", () => {
 
     await openReleaseFundsModal(page);
 
-    const dialog = page.getByRole("dialog", { name: "Transaction expired" });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("Transaction expired. Please try again.")).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Retry" })).toBeVisible();
-    // XDR_EXPIRED is self-healing on retry (a fresh XDR is fetched), so the
-    // modal deliberately doesn't offer a Cancel next to it — see EscrowSigningModal.tsx.
-    await expect(dialog.getByRole("button", { name: "Cancel" })).toHaveCount(0);
+    const dialog = page.getByRole("dialog", { name: "Approve & release" });
+    await expect(dialog.getByText("The request expired")).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Retry step 2" })).toBeVisible();
   });
 
   test("no wallet connected in this browser session shows WalletConnectModal before any signing starts", async ({ page }) => {
@@ -113,7 +108,33 @@ test.describe("D2.1 client-side signing — Release Funds", () => {
     const walletModal = page.getByRole("dialog", { name: "Reconnect your wallet" });
     await expect(walletModal).toBeVisible();
     await expect(walletModal.getByRole("button", { name: "Done" })).toHaveCount(0);
-    await expect(page.getByRole("dialog", { name: "Check your wallet" })).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Approve & release" })).toHaveCount(0);
     expect(prepareCalled).toBe(false);
+  });
+
+  test("cancelling a dispute keeps what the client wrote", async ({ page }) => {
+    await seedSignedInSession(page);
+    await seedWalletConfig(page, { signTransactionBehavior: "reject" });
+    await mockOrderApi(page, {
+      order: buildOrder(),
+      releasePrepare: { step: "release", signer: "buyer", unsignedXdr: FAKE_XDR, expiresAt: FUTURE_EXPIRY },
+    });
+    await page.route("**/api/v1/orders/**/resolution/dispute/prepare", (route) =>
+      route.fulfill({ json: { data: { step: "dispute", signer: "buyer", unsignedXdr: FAKE_XDR, expiresAt: FUTURE_EXPIRY } } })
+    );
+    const text = "Two of the agreed pages are missing.";
+
+    await page.goto(`/app/orders/${ORDER_ID}`);
+    await page.getByRole("button", { name: "Open a dispute" }).click();
+    await page.getByPlaceholder(/describe the issue/).fill(text);
+    await page.locator("form").getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Confirm & Open Dispute" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Open a dispute" });
+    await expect(dialog.getByText("Your dispute details are saved.")).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+
+    await page.getByRole("button", { name: "Open a dispute" }).click();
+    await expect(page.getByPlaceholder(/describe the issue/)).toHaveValue(text);
   });
 });

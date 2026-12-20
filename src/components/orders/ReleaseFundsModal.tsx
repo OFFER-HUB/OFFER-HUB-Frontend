@@ -10,10 +10,6 @@ interface ReleaseFundsModalProps {
   isOpen: boolean;
   /** Raw order amount; formatted here so callers never pass a pre-rounded value. */
   amount: string;
-  /** Disables both buttons while the release request is in flight. */
-  isProcessing: boolean;
-  /** Set by the caller after a failed attempt; cleared automatically on the next confirm. */
-  error?: string | null;
   /**
    * True when the freelancer hasn't marked the work as delivered yet.
    * Nothing stops a buyer from releasing early — some do it as a show of
@@ -26,15 +22,11 @@ interface ReleaseFundsModalProps {
 }
 
 /**
- * Confirmation for the one irreversible action a buyer can take: paying out the
- * escrow. The modal only closes on success — the caller keeps it open while the
- * request runs so the error banner behind it is not hidden by a closing dialog.
+ * Confirmation for the one irreversible action a buyer can take: paying out the escrow.
  */
 export function ReleaseFundsModal({
   isOpen,
   amount,
-  isProcessing,
-  error,
   isEarlyRelease = false,
   onCancel,
   onConfirm,
@@ -76,16 +68,10 @@ export function ReleaseFundsModal({
             </p>
           </div>
         )}
-        {error && (
-          <div role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-sm text-danger">
-            {error}
-          </div>
-        )}
         <div className="flex gap-3">
           <Button
             type="button"
             onClick={onCancel}
-            disabled={isProcessing}
             variant="secondary"
             className="flex-1 text-text-secondary hover:text-text-secondary"
           >
@@ -95,11 +81,10 @@ export function ReleaseFundsModal({
             type="button"
             onClick={onConfirm}
             variant="secondary"
-            loading={isProcessing}
             iconLeft={<Icon path={ICON_PATHS.check} size="sm" />}
             className="flex-1 text-success-fg hover:text-success-fg"
           >
-            {isProcessing ? "Processing..." : "Confirm"}
+            Confirm
           </Button>
         </div>
       </Card>
