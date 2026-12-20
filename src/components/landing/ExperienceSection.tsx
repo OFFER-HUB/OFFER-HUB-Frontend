@@ -53,7 +53,7 @@ export function ExperienceSection() {
               <AnimatedSection animation="fade-left" delay={300}>
                 <div className="flex items-center">
                   <p className="text-text-secondary lg:text-lg">
-                    Build your freelance business or find the perfect talent with a platform designed for growth, security, and seamless collaboration.
+                    Build your freelance business or find the perfect freelancer with a platform designed for growth, security, and seamless collaboration.
                   </p>
                 </div>
               </AnimatedSection>

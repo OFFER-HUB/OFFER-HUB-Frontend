@@ -23,6 +23,7 @@ import type {
   OrderAttachmentUrlError,
   OrderProjectNote,
 } from "@/types/order.types";
+import { ROLE_LABEL } from "@/constants/glossary";
 
 interface OrderDeliverablesCardProps {
   orderId: string;
@@ -350,7 +351,7 @@ export function OrderDeliverablesCard({
             <p className="text-xs text-text-secondary mt-1.5 pl-0.5 leading-relaxed">
               {isInProgress
                 ? "Exchange project references, work evidence, and final deliverables securely in the cloud."
-                : "Upload wireframes, design references, or technical specs so the specialist understands your vision."}
+                : "Upload wireframes, design references, or technical specs so the freelancer understands your vision."}
             </p>
           </div>
 
@@ -608,7 +609,7 @@ export function OrderDeliverablesCard({
                   <p className="text-[11px] text-text-secondary max-w-sm mx-auto leading-relaxed">
                     {isSeller
                       ? "Upload work previews, deliverable packages, or evidence to showcase progress to the client."
-                      : "Upload project specifications, wireframes, mockups, or reference assets so the specialist understands the scope."}
+                      : "Upload project specifications, wireframes, mockups, or reference assets so the freelancer understands the scope."}
                   </p>
                 </div>
               ) : (
@@ -721,7 +722,7 @@ export function OrderDeliverablesCard({
                               )}
                             />
                             <span className="font-bold text-text-primary">
-                              {file.uploaderRole === "buyer" ? "Client" : "Specialist"}
+                              Uploaded by {ROLE_LABEL[file.uploaderRole]}
                             </span>
                             {file.uploaderName && (
                               <span className="text-text-secondary/70 truncate max-w-[100px]">
@@ -891,19 +892,20 @@ export function OrderDeliverablesCard({
                                 )}
                               />
                               <span className="text-xs font-bold text-text-primary">
-                                {note.authorName ||
-                                  (note.authorRole === "buyer" ? "Client" : "Specialist")}
+                                {note.authorName || ROLE_LABEL[note.authorRole]}
                               </span>
-                              <span
-                                className={cn(
-                                  "px-2 py-0.5 rounded-md text-[10px] font-bold",
-                                  note.authorRole === "buyer"
-                                    ? "bg-blue-100 text-blue-800"
-                                    : "bg-emerald-100 text-emerald-800"
-                                )}
-                              >
-                                {note.authorRole === "buyer" ? "Buyer" : "Freelancer"}
-                              </span>
+                              {note.authorName && (
+                                <span
+                                  className={cn(
+                                    "px-2 py-0.5 rounded-md text-[10px] font-bold",
+                                    note.authorRole === "buyer"
+                                      ? "bg-blue-100 text-blue-800"
+                                      : "bg-emerald-100 text-emerald-800"
+                                  )}
+                                >
+                                  {ROLE_LABEL[note.authorRole]}
+                                </span>
+                              )}
                             </div>
                             <span className="text-[10px] text-text-secondary">
                               {formatDate(note.createdAt)}
@@ -950,7 +952,7 @@ export function OrderDeliverablesCard({
                   </span>
                 </div>
                 <p className="text-xs text-text-secondary mt-0.5">
-                  Uploaded by {previewImage.uploaderName || previewImage.uploaderRole} •{" "}
+                  Uploaded by {previewImage.uploaderName || ROLE_LABEL[previewImage.uploaderRole]} •{" "}
                   {formatFileSize(previewImage.size)}
                 </p>
               </div>

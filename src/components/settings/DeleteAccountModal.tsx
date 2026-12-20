@@ -16,7 +16,7 @@ interface DeleteAccountModalProps {
 
 const WILL_BE_DELETED = [
   "Your profile, bio, and avatar",
-  "All offers and applications",
+  "All jobs and proposals",
   "All services and portfolio items",
   "Chat history and messages",
   "Reviews and ratings",

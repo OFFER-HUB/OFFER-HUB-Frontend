@@ -10,7 +10,7 @@ import { FreelancerCard } from "@/components/marketplace/FreelancerCard";
 type Tab = "offers" | "services" | "freelancers";
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "offers", label: "Offers" },
+  { id: "offers", label: "Jobs" },
   { id: "services", label: "Services" },
   { id: "freelancers", label: "Freelancers" },
 ];

@@ -267,13 +267,13 @@ export default function DisputeDetailPage(): React.JSX.Element {
                 <p className="text-text-primary">{dispute.description}</p>
               </div>
               <div>
-                <p className="text-text-secondary text-sm mb-1">Related Offer</p>
+                <p className="text-text-secondary text-sm mb-1">Related Job</p>
                 <Link
                   href={`/app/client/offers/${dispute.offerId}`}
                   className="inline-flex items-center gap-2 text-primary hover:underline"
                 >
                   <Icon path={ICON_PATHS.briefcase} size="sm" />
-                  View Offer Details
+                  View job details
                 </Link>
               </div>
             </div>

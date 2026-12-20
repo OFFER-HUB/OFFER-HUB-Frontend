@@ -59,7 +59,7 @@ describe("Freelancer Services Page", () => {
     render(<ServicesPage />);
 
     await waitFor(() => {
-      expect(screen.getByText("My Services")).toBeInTheDocument();
+      expect(screen.getByText("Working · My services")).toBeInTheDocument();
       expect(screen.getByText("Total Services")).toBeInTheDocument();
       expect(screen.getByText("Active Listings")).toBeInTheDocument();
       expect(screen.getByText("Full Stack Next.js Development")).toBeInTheDocument();

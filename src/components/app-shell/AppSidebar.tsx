@@ -13,6 +13,8 @@ import { useSidebarStore } from "@/stores/sidebar-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { useChatStore } from "@/stores/chat-store";
 import { canUseMode } from "@/lib/roles/roles";
+import { Button } from "@/components/ui/Button";
+import { MODE_LABEL } from "@/constants/glossary";
 
 const ADMIN_NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: ICON_PATHS.home },
@@ -26,13 +28,15 @@ interface AppSidebarProps {
   onClose: () => void;
 }
 
+const MODES: UserMode[] = ["client", "freelancer"];
+
 const MODE_TOGGLE_BASE = cn(
-  "flex-1 py-2 px-3 rounded-lg text-sm font-medium",
+  "flex-1 min-h-11 px-3 rounded-lg text-sm font-semibold",
   "transition-all duration-200 cursor-pointer"
 );
 
 const MODE_TOGGLE_ACTIVE =
-  "bg-primary text-white shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]";
+  "bg-background text-primary shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]";
 const MODE_TOGGLE_INACTIVE = "text-text-secondary hover:text-text-primary";
 
 const NAV_LINK_BASE = cn(
@@ -48,11 +52,6 @@ const NAV_LINK_COLLAPSED = cn(
 const NAV_LINK_ACTIVE = "bg-primary text-white shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]";
 const NAV_LINK_INACTIVE =
   "text-text-secondary hover:bg-background hover:text-text-primary hover:shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]";
-
-const MODE_LABELS: Record<UserMode, string> = {
-  freelancer: "Finding work",
-  client: "Hiring talent",
-};
 
 function getModeToggleStyles(isActive: boolean): string {
   return cn(MODE_TOGGLE_BASE, isActive ? MODE_TOGGLE_ACTIVE : MODE_TOGGLE_INACTIVE);
@@ -89,6 +88,7 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps): React.JSX.Elem
   // hiring, never finding work, never publishing a service. Their sidebar
   // shows only the admin section below, nothing from the buyer/seller nav.
   const navItems = isAdmin ? [] : getNavigationItems(currentMode);
+  const primaryItem = navItems.find((item) => item.primary);
   const totalUnreadMessages = conversations.reduce(
     (total, conversation) => total + conversation.unreadCount,
     0
@@ -121,6 +121,11 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps): React.JSX.Elem
     } else if (newMode === "client") {
       router.push("/app/client/dashboard");
     }
+  }
+
+  function handlePrimaryAction(href: string): void {
+    onClose();
+    router.push(href);
   }
 
   return (
@@ -171,80 +176,78 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps): React.JSX.Elem
         </button>
       </div>
 
-      {/* Mode Toggle - Only show when expanded, and never for an admin */}
+      {/* Mode switch and the mode's main action. Never for an admin */}
       {!isAdmin && !isCollapsed && (
-        <>
-          <div className="px-4 pb-2">
-            <div
-              className={cn(
-                "p-2 rounded-xl",
-                "bg-background",
-                "shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
-              )}
-            >
-              <div className="flex items-center gap-1" data-tour="mode-switcher">
+        <div className="px-4 pb-2 space-y-3">
+          <div
+            role="group"
+            aria-label="Mode"
+            data-tour="mode-switcher"
+            className={cn(
+              "flex items-center gap-1 p-1.5 rounded-xl bg-white",
+              "shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]"
+            )}
+          >
+            {MODES.filter((option) => canUseMode(user?.type, option)).map((option) => {
+              const isSelected = hydrated && currentMode === option;
+              return (
                 <button
+                  key={option}
                   type="button"
-                  onClick={() => handleModeChange("freelancer")}
-                  className={getModeToggleStyles(hydrated && currentMode === "freelancer")}
-                  disabled={!hydrated || !canUseMode(user?.type, "freelancer")}
-                  title={canUseMode(user?.type, "freelancer") ? undefined : "Your account is registered as a client"}
+                  onClick={() => handleModeChange(option)}
+                  className={getModeToggleStyles(isSelected)}
+                  disabled={!hydrated}
+                  aria-pressed={isSelected}
+                  aria-label={isSelected ? undefined : `Switch to ${MODE_LABEL[option]} mode`}
                 >
-                  Freelancer
+                  {MODE_LABEL[option]}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleModeChange("client")}
-                  className={getModeToggleStyles(hydrated && currentMode === "client")}
-                  disabled={!hydrated || !canUseMode(user?.type, "client")}
-                  title={canUseMode(user?.type, "client") ? undefined : "Your account is registered as a freelancer"}
-                >
-                  Client
-                </button>
-              </div>
-            </div>
+              );
+            })}
           </div>
 
-          <div className="px-4 py-2">
-            <div className="flex items-center gap-2 text-xs text-text-secondary">
-              <span
-                className={cn(
-                  "w-2 h-2 rounded-full",
-                  currentMode === "freelancer" ? "bg-primary" : "bg-secondary"
-                )}
-              />
-              <span>{MODE_LABELS[currentMode]}</span>
-            </div>
-          </div>
-        </>
+          {primaryItem && (
+            <Button
+              size="sm"
+              className="w-full min-h-11"
+              icon={<Icon path={primaryItem.icon} size="sm" />}
+              iconPosition="left"
+              onClick={() => handlePrimaryAction(primaryItem.href)}
+            >
+              {primaryItem.label}
+            </Button>
+          )}
+        </div>
       )}
 
-      {/* Collapsed Mode Indicator */}
-      {!isAdmin && isCollapsed && (
+      {/* Collapsed: the main action as an icon */}
+      {!isAdmin && isCollapsed && primaryItem && (
         <div className="flex justify-center pb-2">
-          <span
-            className={cn(
-              "w-3 h-3 rounded-full",
-              currentMode === "freelancer" ? "bg-primary" : "bg-secondary"
-            )}
-            title={MODE_LABELS[currentMode]}
-          />
+          <Button
+            size="sm"
+            className="p-3"
+            aria-label={primaryItem.label}
+            title={primaryItem.label}
+            onClick={() => handlePrimaryAction(primaryItem.href)}
+          >
+            <Icon path={primaryItem.icon} size="md" />
+          </Button>
         </div>
       )}
 
       {/* Navigation */}
       <nav className={cn("flex-1 space-y-2 overflow-y-auto", isCollapsed ? "p-2" : "p-4 pt-2")}>
-        {navItems.map((item) => {
+        {navItems.filter((item) => !item.primary).map((item) => {
           // Generate data-tour attribute based on route
-          const tourId = item.href.includes("services")
+          const tourId = item.href.startsWith("/marketplace")
+            ? undefined // the tour's marketplace step points at the header link
+            : item.href.includes("services")
             ? "nav-services"
             : item.href.includes("orders")
               ? "nav-orders"
               : item.href.includes("profile")
                 ? "nav-profile"
-                : item.href.includes("marketplace")
-                  ? "nav-marketplace"
-                  : item.href.includes("dashboard")
+                : item.href.includes("dashboard")
                     ? "nav-dashboard"
                     : item.href.includes("analytics")
                       ? "nav-analytics"

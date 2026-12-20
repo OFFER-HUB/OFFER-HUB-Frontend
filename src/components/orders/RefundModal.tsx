@@ -95,7 +95,7 @@ function RefundModalDialog({
             <div className="flex items-center justify-between text-sm">
               <span className="text-text-secondary flex items-center gap-1.5">
                 <Icon path={ICON_PATHS.check} size="sm" className="text-success" />
-                Already earned by the specialist
+                Already earned by the freelancer
               </span>
               <span className="font-semibold text-text-primary">−{money(breakdown.earned)}</span>
             </div>

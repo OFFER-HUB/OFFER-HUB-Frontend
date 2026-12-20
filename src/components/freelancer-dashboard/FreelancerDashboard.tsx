@@ -17,6 +17,7 @@ import { QuickActionButton } from "@/components/ui/QuickActionButton";
 import { StatsCard } from "./StatsCard";
 import { ProfileCompleteness } from "./ProfileCompleteness";
 import { RecommendedOffers } from "./RecommendedOffers";
+import { pageTitle } from "@/lib/page-title";
 
 const ACTIVITY_ICON_PATHS: Record<FreelancerActivity["type"], string> = {
   order_created: ICON_PATHS.briefcase,
@@ -74,8 +75,11 @@ export function FreelancerDashboard(): React.JSX.Element {
       <div className="flex items-start justify-between gap-4 animate-fade-in-up">
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight break-words">
-            {welcome}, <span className="text-primary">{user?.username ?? "Freelancer"}</span>!
+            {pageTitle("freelancer", "Home")}
           </h1>
+          <p className="text-lg sm:text-xl font-bold text-text-primary mt-1 break-words">
+            {welcome}, <span className="text-primary">{user?.username ?? "Freelancer"}</span>!
+          </p>
           <p className="text-text-secondary mt-2 text-lg">
             Manage your services and grow your freelance business
           </p>
@@ -118,21 +122,21 @@ export function FreelancerDashboard(): React.JSX.Element {
           href="/app/freelancer/services/new"
           iconPath={ICON_PATHS.plus}
           iconColor="bg-primary/90 shadow-lg shadow-primary/20"
-          title="Create Service"
-          description="Offer a new service to clients"
+          title="New service"
+          description="Sell a new service to clients"
         />
         <QuickActionButton
           href="/marketplace/offers"
           iconPath={ICON_PATHS.search}
           iconColor="bg-accent/90 shadow-lg shadow-accent/20"
-          title="Browse Offers"
+          title="Find work"
           description="Find new opportunities"
         />
         <QuickActionButton
           href="/app/freelancer/applications"
           iconPath={ICON_PATHS.document}
           iconColor="bg-secondary/90 shadow-lg shadow-secondary/20"
-          title="My Applications"
+          title="Proposals"
           description="Track your proposals"
         />
         <QuickActionButton
@@ -147,7 +151,7 @@ export function FreelancerDashboard(): React.JSX.Element {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 stagger-3 animate-fade-in-up">
         <StatsCard
-          label="Active Applications"
+          label="Open proposals"
           value={stats?.activeApplications ?? 0}
           iconPath={ICON_PATHS.document}
           accentColor="bg-primary"

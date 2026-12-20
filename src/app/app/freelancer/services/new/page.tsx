@@ -135,7 +135,7 @@ export default function CreateServicePage(): React.JSX.Element {
             Create New Service
           </h1>
           <p className="text-text-secondary text-sm mt-1">
-            Define your offering with clear scope, pricing, and turnaround time
+            Define your service with clear scope, pricing, and turnaround time
           </p>
         </div>
       </div>
@@ -264,7 +264,7 @@ export default function CreateServicePage(): React.JSX.Element {
                     Pro tip for higher conversion
                   </span>
                   <p>
-                    Clear bullet points outlining what the buyer will receive help build confidence and reduce revision cycles.
+                    Clear bullet points outlining what the client will receive help build confidence and reduce revision cycles.
                   </p>
                 </div>
               </div>

@@ -42,10 +42,9 @@ describe("AppSidebar", () => {
     setUser(ADMIN_USER);
     render(<AppSidebar isOpen onClose={vi.fn()} />);
 
-    expect(screen.queryByRole("button", { name: "Freelancer" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Client" })).not.toBeInTheDocument();
-    expect(screen.queryByText("Manage Offers")).not.toBeInTheDocument();
-    expect(screen.queryByText("My Purchases")).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Mode" })).not.toBeInTheDocument();
+    expect(screen.queryByText("My jobs")).not.toBeInTheDocument();
+    expect(screen.queryByText("Post a job")).not.toBeInTheDocument();
     expect(screen.queryByText("Favorites")).not.toBeInTheDocument();
 
     expect(screen.getByRole("link", { name: /dashboard/i })).toHaveAttribute("href", "/admin");
@@ -58,9 +57,20 @@ describe("AppSidebar", () => {
     setUser(REGULAR_USER);
     render(<AppSidebar isOpen onClose={vi.fn()} />);
 
-    expect(screen.getByRole("button", { name: "Freelancer" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Client" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hiring" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Switch to Working mode" })).toHaveTextContent("Working");
+    expect(screen.getByRole("button", { name: "Post a job" })).toBeInTheDocument();
+    expect(screen.queryByText("Client")).not.toBeInTheDocument();
+    expect(screen.queryByText("Freelancer")).not.toBeInTheDocument();
     expect(screen.queryByText("Admin")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /analytics/i })).not.toBeInTheDocument();
+  });
+
+  it("hides the mode a single-role account cannot use", () => {
+    setUser({ ...REGULAR_USER, type: "BUYER" });
+    render(<AppSidebar isOpen onClose={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Hiring" })).toBeInTheDocument();
+    expect(screen.queryByText("Working")).not.toBeInTheDocument();
   });
 });

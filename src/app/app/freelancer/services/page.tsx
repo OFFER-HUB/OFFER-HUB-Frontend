@@ -14,6 +14,7 @@ import { getMyServices, deleteService } from "@/lib/api/services";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Service, ServiceStatus } from "@/types/service.types";
 import { ServiceCard } from "@/components/services";
+import { pageTitle } from "@/lib/page-title";
 
 const STATUS_LABELS: Record<ServiceStatus, string> = {
   ACTIVE: "Active",
@@ -141,10 +142,10 @@ function ServicesPageContent(): React.JSX.Element {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight">
-            My Services
+            {pageTitle("freelancer", "My services")}
           </h1>
           <p className="text-text-secondary text-sm mt-1">
-            Create, showcase, and manage your freelance offerings to prospective clients
+            Create, showcase, and manage your services to prospective clients
           </p>
         </div>
         <Link
@@ -309,7 +310,7 @@ function ServicesPageContent(): React.JSX.Element {
           variant="card"
           icon={ICON_PATHS.briefcase}
           title="No services yet"
-          message="Create your first service offering to start attracting clients and getting hired directly."
+          message="Create your first service to start attracting clients and getting hired directly."
           linkHref="/app/freelancer/services/new"
           linkText="Create Your First Service"
         />

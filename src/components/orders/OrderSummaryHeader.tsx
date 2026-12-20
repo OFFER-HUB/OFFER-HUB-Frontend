@@ -7,6 +7,12 @@ import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { ORDER_STATUS_CONFIG, type Order, type OrderStatus } from "@/types/order.types";
 import { formatDate } from "@/lib/date-formatters";
 
+const SOURCE_LABEL: Record<Order["source"], string> = {
+  SERVICE: "From a service",
+  APPLICATION: "From a job",
+  DIRECT: "Direct order",
+};
+
 const FALLBACK_STATUS_STYLE = {
   color: "text-text-secondary",
   bg: "bg-text-secondary/10",
@@ -55,7 +61,7 @@ export function OrderSummaryHeader({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-primary/10 text-primary">
-              {order.source === "SERVICE" ? "Service Order" : "Project Order"}
+              {SOURCE_LABEL[order.source]}
             </span>
 
             <button

@@ -94,7 +94,7 @@ export async function getPublicOffers(params?: {
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || "Failed to fetch offers");
+    throw new Error(error.error?.message || "Failed to fetch jobs");
   }
 
   const json = await response.json();
@@ -106,7 +106,7 @@ export async function getPublicOfferById(offerId: string): Promise<MarketplaceOf
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || "Failed to fetch offer");
+    throw new Error(error.error?.message || "Failed to fetch job");
   }
 
   const json = await response.json();

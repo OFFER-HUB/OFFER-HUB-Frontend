@@ -4,7 +4,7 @@ import { generatePageMetadata } from "@/lib/seo";
 export const metadata: Metadata = generatePageMetadata({
   title: "Search",
   description:
-    "Search offers, services, and freelancers on OFFER HUB with advanced filters, sorting, and saved recent queries.",
+    "Search jobs, services, and freelancers on OFFER HUB with advanced filters, sorting, and saved recent queries.",
   path: "/search",
 });
 

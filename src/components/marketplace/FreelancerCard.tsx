@@ -127,7 +127,7 @@ export function FreelancerCard({ freelancer }: FreelancerCardProps) {
             <button
               onClick={handleContact}
               disabled={!isClient}
-              title={!isClient ? "Switch to Client mode to contact freelancers" : undefined}
+              title={!isClient ? "Switch to Hiring mode to contact freelancers" : undefined}
               className={cn(
                 "px-5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200",
                 "bg-primary text-white cursor-pointer",

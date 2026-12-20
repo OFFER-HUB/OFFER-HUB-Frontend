@@ -36,12 +36,12 @@ const PLATFORM_FAQS: FAQItem[] = [
   {
     question: "How does payment protection work?",
     answer:
-      "When you hire this service, your funds are safely reserved in an escrow smart contract. The freelancer begins work knowing the funds are secure, and payment is only released to the seller once you inspect and approve the completed delivery.",
+      "When you request this service, your funds are safely reserved in an escrow smart contract. The freelancer begins work knowing the funds are secure, and payment is only released to the freelancer once you inspect and approve the completed delivery.",
   },
   {
     question: "How do I communicate with the freelancer?",
     answer:
-      "You can send a direct message using the 'Contact Freelancer' button prior to hiring, or use the dedicated project workspace with real-time chat and file attachments once an order is created.",
+      "You can send a direct message using the 'Message freelancer' button before you request it, or use the dedicated project workspace with real-time chat and file attachments once an order is created.",
   },
   {
     question: "Can I request changes or revisions?",
@@ -171,7 +171,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
     : null;
 
   const freelancerFullName = [service.user?.firstName, service.user?.lastName].filter(Boolean).join(" ");
-  const freelancerDisplayName = getMarketplaceUserDisplayName(service.user, "Specialist");
+  const freelancerDisplayName = getMarketplaceUserDisplayName(service.user, "Freelancer");
   const freelancerHandle = service.user?.username ? `@${service.user.username}` : null;
   const freelancerLocation = service.user?.location || service.user?.country || null;
   const professionalTitle = service.user?.professionalTitle || null;
@@ -369,7 +369,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                   : "text-text-secondary hover:text-text-primary"
               )}
             >
-              About the Specialist
+              About the freelancer
             </button>
             <button
               type="button"
@@ -531,7 +531,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                   {freelancerBio ? (
                     <div className="p-6 rounded-2xl bg-white/60 shadow-[inset_2px_2px_5px_#e2e8f0,inset_-2px_-2px_5px_#ffffff] border border-white/80 mb-8">
                       <span className="text-xs font-bold uppercase tracking-wider text-text-secondary block mb-2">
-                        Specialist Bio
+                        Freelancer bio
                       </span>
                       <p className="text-sm sm:text-base text-text-primary leading-relaxed whitespace-pre-wrap">
                         {freelancerBio}
@@ -585,7 +585,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                     <div className="w-2 h-6 bg-primary rounded-full" />
                     <div>
                       <h2 className="text-lg sm:text-xl font-bold text-[#111827]">
-                        How Service Orders Work on OfferHub
+                        How orders work on OfferHub
                       </h2>
                       <p className="text-xs text-text-secondary mt-0.5">
                         Your payment is held in escrow throughout the project lifecycle.
@@ -599,10 +599,10 @@ export default function ServiceDetailPage(): React.JSX.Element {
                         <span className="w-7 h-7 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-xs">
                           1
                         </span>
-                        <h4 className="font-bold text-sm text-[#111827]">Hire & Escrow Funding</h4>
+                        <h4 className="font-bold text-sm text-[#111827]">Request and escrow funding</h4>
                       </div>
                       <p className="text-xs text-text-secondary leading-relaxed pl-10">
-                        When you submit the hire form, the total price is safely deposited into smart escrow. The seller is notified and assigned the order.
+                        When you send the request, the total price is safely deposited into smart escrow. The freelancer is notified and assigned the order.
                       </p>
                     </div>
 
@@ -614,7 +614,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                         <h4 className="font-bold text-sm text-[#111827]">Collaboration & Chat</h4>
                       </div>
                       <p className="text-xs text-text-secondary leading-relaxed pl-10">
-                        You and the specialist share details, clarifications, and progress updates directly in your private order workspace.
+                        You and the freelancer share details, clarifications, and progress updates directly in your private order workspace.
                       </p>
                     </div>
 
@@ -626,7 +626,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                         <h4 className="font-bold text-sm text-[#111827]">Review Deliverables</h4>
                       </div>
                       <p className="text-xs text-text-secondary leading-relaxed pl-10">
-                        The specialist uploads the final project files. You can inspect all deliverables and request adjustments if needed.
+                        The freelancer uploads the final project files. You can inspect all deliverables and request adjustments if needed.
                       </p>
                     </div>
 
@@ -638,7 +638,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                         <h4 className="font-bold text-sm text-[#111827]">Sign-off & Release</h4>
                       </div>
                       <p className="text-xs text-text-secondary leading-relaxed pl-10">
-                        Once you verify and approve the work, the escrowed funds are released to the seller, and the order is marked completed.
+                        Once you verify and approve the work, the escrowed funds are released to the freelancer, and the order is marked completed.
                       </p>
                     </div>
                   </div>
@@ -768,7 +768,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                       "active:scale-[0.99] transition-all duration-200"
                     )}
                   >
-                    <span>Hire This Service</span>
+                    <span>Request this service</span>
                     <Icon path={ICON_PATHS.chevronRight} size="sm" />
                   </button>
                 ) : (
@@ -783,7 +783,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                         "active:scale-[0.99] transition-all duration-200"
                       )}
                     >
-                      <span>Sign In to Hire</span>
+                      <span>Sign in to request</span>
                       <Icon path={ICON_PATHS.chevronRight} size="sm" />
                     </Link>
                     <p className="mt-2.5 text-[11px] text-center text-text-secondary font-medium">
@@ -808,7 +808,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
               >
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">
-                    About the Specialist
+                    About the freelancer
                   </h3>
                 </div>
 
@@ -849,7 +849,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
                   )}
                 >
                   <Icon path={ICON_PATHS.chat} size="sm" className="text-primary" />
-                  <span>Contact Specialist</span>
+                  <span>Message freelancer</span>
                 </Link>
               </div>
 
@@ -892,7 +892,7 @@ export default function ServiceDetailPage(): React.JSX.Element {
             } catch (error) {
               console.error("Failed to hire service:", error);
               setToast({
-                message: error instanceof Error ? error.message : "Failed to hire service",
+                message: error instanceof Error ? error.message : "Failed to request this service",
                 type: "error",
               });
               throw error;

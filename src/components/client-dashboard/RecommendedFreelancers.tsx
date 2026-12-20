@@ -18,7 +18,7 @@ export function RecommendedFreelancers(): React.JSX.Element {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl font-bold text-text-primary">Recommended Freelancers</h2>
-          <p className="text-sm text-text-secondary mt-1">Top-rated talent available for hire</p>
+          <p className="text-sm text-text-secondary mt-1">Top-rated freelancers available for work</p>
         </div>
         <Link
           href="/marketplace/services"

@@ -127,7 +127,7 @@ function NewDisputeForm(): React.JSX.Element {
         <div>
           <h1 className="text-2xl font-bold text-text-primary">Open a Dispute</h1>
           <p className="text-text-secondary mt-1">
-            Submit a dispute for an offer or contract issue
+            Submit a dispute for a job or contract issue
           </p>
         </div>
       </div>

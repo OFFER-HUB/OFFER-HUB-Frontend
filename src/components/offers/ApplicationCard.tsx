@@ -74,7 +74,7 @@ export function ApplicationCard({
           <div className="flex-1">
             <div className="flex items-start gap-3 mb-2">
               <h3 className="text-lg font-semibold text-text-primary flex-1">
-                {application.offer?.title || "Application"}
+                {application.offer?.title || "Proposal"}
               </h3>
               <span className={cn("px-3 py-1 rounded-lg text-xs font-medium", statusConfig.bg, statusConfig.color)}>
                 {statusConfig.label}
@@ -117,7 +117,7 @@ export function ApplicationCard({
                 )}
               >
                 <Icon path={ICON_PATHS.eye} size="sm" />
-                View Offer
+                View job
               </button>
 
               {application.status === "PENDING" && onWithdraw && (
@@ -233,10 +233,10 @@ export function ApplicationCard({
         isOpen={showAcceptModal}
         onClose={() => setShowAcceptModal(false)}
         onConfirm={handleAccept}
-        title="Accept Application"
+        title="Accept proposal"
         message={
           <div className="space-y-3 text-left">
-            <p>{`Are you sure you want to accept ${freelancerName}'s application? This will notify the freelancer.`}</p>
+            <p>{`Are you sure you want to accept ${freelancerName}'s proposal? This will notify the freelancer.`}</p>
             {/* The order is created for the proposed rate, or the offer budget when there is none. */}
             <FeeBreakdownNote
               amount={application.proposedRate || application.offer?.budget}
@@ -254,8 +254,8 @@ export function ApplicationCard({
         isOpen={showRejectModal}
         onClose={() => setShowRejectModal(false)}
         onConfirm={handleReject}
-        title="Reject Application"
-        message={`Are you sure you want to reject ${freelancerName}'s application? This action cannot be undone.`}
+        title="Reject proposal"
+        message={`Are you sure you want to reject ${freelancerName}'s proposal? This action cannot be undone.`}
         confirmText="Reject"
         variant="danger"
         isLoading={isProcessing}

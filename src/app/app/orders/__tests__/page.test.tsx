@@ -78,10 +78,10 @@ describe("OrdersPage", () => {
     );
   });
 
-  it("renders page header and both purchases and sales in All Orders view", async () => {
+  it("renders page header and orders from both sides in All Orders view", async () => {
     render(<OrdersPage />);
 
-    expect(screen.getByRole("heading", { name: "My Orders" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /· Orders$/ })).toBeInTheDocument();
     expect(await screen.findByText("Website Development Contract")).toBeInTheDocument();
     expect(screen.getByText("UI Design System")).toBeInTheDocument();
   });
@@ -98,18 +98,18 @@ describe("OrdersPage", () => {
     expect(screen.queryByText("UI Design System")).not.toBeInTheDocument();
   });
 
-  it("filters orders by Purchases and Sales tabs", async () => {
+  it("filters orders by the Hiring and Working tabs", async () => {
     render(<OrdersPage />);
 
-    // Click My Purchases
-    const purchasesTab = await screen.findByRole("button", { name: /my purchases/i });
+    // Click Hiring
+    const purchasesTab = await screen.findByRole("button", { name: /^hiring \(/i });
     await userEvent.click(purchasesTab);
 
     expect(await screen.findByText("Website Development Contract")).toBeInTheDocument();
     expect(screen.queryByText("UI Design System")).not.toBeInTheDocument();
 
-    // Click My Sales
-    const salesTab = screen.getByRole("button", { name: /my sales/i });
+    // Click Working
+    const salesTab = screen.getByRole("button", { name: /^working \(/i });
     await userEvent.click(salesTab);
 
     expect(await screen.findByText("UI Design System")).toBeInTheDocument();

@@ -244,7 +244,7 @@ export async function getMyPurchases(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || "Failed to fetch purchases");
+    throw new Error(error.error?.message || "Failed to load your orders");
   }
 
   const responseData = await response.json();

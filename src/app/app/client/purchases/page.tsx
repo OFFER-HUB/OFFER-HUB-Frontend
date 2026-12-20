@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
+import { pageTitle } from "@/lib/page-title";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bgColor: string }> = {
   ORDER_CREATED: { label: "Created", color: "text-blue-600", bgColor: "bg-blue-100" },
@@ -68,7 +69,7 @@ export default function ClientPurchasesPage() {
         setPurchases(response.data);
       } catch (err) {
         console.error("Failed to fetch purchases:", err);
-        setError(err instanceof Error ? err.message : "Failed to fetch purchases");
+        setError(err instanceof Error ? err.message : "Failed to load your orders");
       } finally {
         setIsLoading(false);
       }
@@ -87,8 +88,8 @@ export default function ClientPurchasesPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-text-primary tracking-tight">My Purchases</h1>
-          <p className="text-text-secondary mt-1">Services you've hired from freelancers</p>
+          <h1 className="text-3xl font-extrabold text-text-primary tracking-tight">{pageTitle("client", "Services you hired")}</h1>
+          <p className="text-text-secondary mt-1">Orders that came from a freelancer&apos;s service</p>
         </div>
 
         {/* Status Filter */}
@@ -124,7 +125,7 @@ export default function ClientPurchasesPage() {
       ) : purchases.length === 0 ? (
         <EmptyState
           icon={ICON_PATHS.shoppingCart}
-          message={statusFilter ? "No purchases match this filter" : "You haven't hired any services yet"}
+          message={statusFilter ? "No orders match this filter" : "You haven't hired any services yet"}
           linkHref="/marketplace/services"
           linkText="Browse Services"
         />
@@ -133,7 +134,7 @@ export default function ClientPurchasesPage() {
           {purchases.map((order) => {
             const statusConfig = getStatusConfig(order.status);
             const metadata = order.metadata as Record<string, any> | null;
-            const serviceTitle = metadata?.serviceTitle || order.title || "Service Order";
+            const serviceTitle = metadata?.serviceTitle || order.title || "Service";
             const sellerName = getMarketplaceUserDisplayName(order.seller);
 
             return (

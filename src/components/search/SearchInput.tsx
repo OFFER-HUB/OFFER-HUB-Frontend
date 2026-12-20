@@ -48,7 +48,7 @@ export function SearchInput({
   value,
   onChange,
   onSearch,
-  placeholder = "Search offers, services, and freelancers…",
+  placeholder = "Search jobs, services, and freelancers…",
   className,
 }: SearchInputProps): React.JSX.Element {
   const listboxId = useId();

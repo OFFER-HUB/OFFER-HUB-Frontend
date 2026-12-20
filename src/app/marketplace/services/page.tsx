@@ -154,7 +154,7 @@ export default function BrowseServicesPage(): React.JSX.Element {
                   className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-text-secondary hover:text-text-primary transition-all"
                 >
                   <Icon path={ICON_PATHS.document} size="sm" />
-                  Offers
+                  Jobs
                 </Link>
               </div>
             </div>
@@ -177,7 +177,7 @@ export default function BrowseServicesPage(): React.JSX.Element {
               </div>
               <div className="flex items-center gap-2">
                 <Icon path={ICON_PATHS.checkCircle} size="sm" className="text-primary" />
-                <span>Verified Talent</span>
+                <span>Verified freelancers</span>
               </div>
               <div className="flex items-center gap-2">
                 <Icon path={ICON_PATHS.clock} size="sm" className="text-primary" />
@@ -371,7 +371,7 @@ export default function BrowseServicesPage(): React.JSX.Element {
                 <EmptyState
                   icon={ICON_PATHS.briefcase}
                   title="No services found"
-                  message="Try adjusting your filters or search terms to find available talent"
+                  message="Try adjusting your filters or search terms to find available freelancers"
                   variant="card"
                   actionLabel="Reset filters"
                   onAction={resetAllFilters}

@@ -12,6 +12,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, NEUMORPHIC_INPUT } from "@/lib/styles";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
+import { pageTitle } from "@/lib/page-title";
+import { useModeStore } from "@/stores/mode-store";
 
 type OrderTabFilter = "all" | "active" | "purchases" | "sales";
 
@@ -73,7 +75,7 @@ function OrderCard({
                 : "bg-secondary/10 text-secondary"
             )}
           >
-            {isBuyer ? "Purchase (Client)" : "Sale (Freelancer)"}
+            {isBuyer ? "You're hiring" : "You're working"}
           </span>
           <span className="font-mono text-text-secondary">#{order.id.slice(-8)}</span>
           <span className="text-text-secondary">•</span>
@@ -129,6 +131,7 @@ function OrderCard({
 }
 
 export default function OrdersPage(): React.JSX.Element {
+  const mode = useModeStore((state) => state.mode);
   const token = useAuthStore((state) => state.token);
   const user = useAuthStore((state) => state.user);
 
@@ -227,10 +230,10 @@ export default function OrdersPage(): React.JSX.Element {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight">
-            My Orders
+            {pageTitle(mode, "Orders")}
           </h1>
           <p className="text-text-secondary mt-1 text-sm">
-            Track and manage your active contracts, purchases, and sales
+            Track and manage your orders as a client and as a freelancer
           </p>
         </div>
       </div>
@@ -299,7 +302,7 @@ export default function OrdersPage(): React.JSX.Element {
         <div
           role="button"
           tabIndex={0}
-          aria-label="Purchases count card"
+          aria-label="Hiring count card"
           onClick={() => {
             setTabFilter("purchases");
             setStatusFilter("ALL");
@@ -317,7 +320,7 @@ export default function OrdersPage(): React.JSX.Element {
               : "bg-white shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff] hover:shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]"
           )}
         >
-          <span className="text-xs font-medium text-text-secondary block">My Purchases</span>
+          <span className="text-xs font-medium text-text-secondary block">Hiring</span>
           <span className="text-xl sm:text-2xl font-bold text-text-primary mt-1 block">
             {purchases.length}
           </span>
@@ -326,7 +329,7 @@ export default function OrdersPage(): React.JSX.Element {
         <div
           role="button"
           tabIndex={0}
-          aria-label="Sales count card"
+          aria-label="Working count card"
           onClick={() => {
             setTabFilter("sales");
             setStatusFilter("ALL");
@@ -344,7 +347,7 @@ export default function OrdersPage(): React.JSX.Element {
               : "bg-white shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff] hover:shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]"
           )}
         >
-          <span className="text-xs font-medium text-text-secondary block">My Sales</span>
+          <span className="text-xs font-medium text-text-secondary block">Working</span>
           <span className="text-xl sm:text-2xl font-bold text-text-primary mt-1 block">
             {sales.length}
           </span>
@@ -439,7 +442,7 @@ export default function OrdersPage(): React.JSX.Element {
                   : "text-text-secondary hover:text-text-primary"
               )}
             >
-              My Purchases ({purchases.length})
+              Hiring ({purchases.length})
             </button>
 
             <button
@@ -452,7 +455,7 @@ export default function OrdersPage(): React.JSX.Element {
                   : "text-text-secondary hover:text-text-primary"
               )}
             >
-              My Sales ({sales.length})
+              Working ({sales.length})
             </button>
           </div>
 
@@ -506,9 +509,9 @@ export default function OrdersPage(): React.JSX.Element {
                 : tabFilter === "active"
                   ? "No active orders in progress right now"
                   : tabFilter === "purchases"
-                    ? "No purchases found"
+                    ? "No orders where you are the client"
                     : tabFilter === "sales"
-                      ? "No sales found"
+                      ? "No orders where you are the freelancer"
                       : "No orders found"
             }
             linkHref={

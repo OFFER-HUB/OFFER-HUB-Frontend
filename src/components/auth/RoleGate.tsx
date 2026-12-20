@@ -14,13 +14,13 @@ interface RoleGateProps {
 const COPY: Record<UserMode, { title: string; body: string; link: string; target: UserMode }> = {
   client: {
     title: "This area is for clients",
-    body: "Your account is registered as a freelancer, so you cannot publish offers or hire from here.",
+    body: "Your account is registered as a freelancer, so you cannot post jobs or hire from here.",
     link: "Go to my freelancer dashboard",
     target: "freelancer",
   },
   freelancer: {
     title: "This area is for freelancers",
-    body: "Your account is registered as a client, so you cannot create services or apply to offers from here.",
+    body: "Your account is registered as a client, so you cannot create services or send proposals from here.",
     link: "Go to my client dashboard",
     target: "client",
   },

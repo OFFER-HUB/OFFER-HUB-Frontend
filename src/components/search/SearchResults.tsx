@@ -57,7 +57,7 @@ export function SearchResults({
   counts,
 }: SearchResultsProps): React.JSX.Element {
   const tabLabel =
-    tab === "offers" ? "Offers" : tab === "services" ? "Services" : "Freelancers";
+    tab === "offers" ? "Jobs" : tab === "services" ? "Services" : "Freelancers";
   const visibleCount =
     tab === "offers" ? offers.length : tab === "services" ? services.length : freelancers.length;
   const totalForTab =
@@ -159,7 +159,7 @@ export function SearchResults({
       ) : tab === "offers" && offers.length === 0 ? (
         <EmptyState
           icon={ICON_PATHS.search}
-          title="No offers found"
+          title="No jobs found"
           message="Try another keyword, clearing filters, or browsing the marketplace."
         />
       ) : tab === "services" && services.length === 0 ? (

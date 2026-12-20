@@ -22,7 +22,7 @@ const PUBLIC_NAV_LINKS = [
 ];
 
 const MARKETPLACE_LINKS = [
-  { href: "/marketplace/offers", label: "Browse Offers", icon: ICON_PATHS.briefcase },
+  { href: "/marketplace/offers", label: "Find work", icon: ICON_PATHS.briefcase },
   { href: "/marketplace/services", label: "Browse Services", icon: ICON_PATHS.users },
 ];
 

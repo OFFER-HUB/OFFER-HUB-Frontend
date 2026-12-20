@@ -30,8 +30,8 @@ const dashboardSteps: Step[] = [
       <div className="py-1">
         <h4 className="font-semibold text-text-primary mb-1">Switch Modes</h4>
         <p className="text-sm text-text-secondary">
-          Toggle between <strong className="text-primary">Freelancer</strong> and <strong className="text-secondary">Client</strong> mode.
-          As a Freelancer, you offer services. As a Client, you hire freelancers.
+          Toggle between <strong className="text-primary">Hiring</strong> and <strong className="text-primary">Working</strong> mode.
+          In Hiring mode you post jobs and hire freelancers. In Working mode you sell services and send proposals.
         </p>
       </div>
     ),
@@ -95,7 +95,7 @@ const dashboardSteps: Step[] = [
       <div className="py-1">
         <h4 className="font-semibold text-text-primary mb-1">Marketplace</h4>
         <p className="text-sm text-text-secondary">
-          Browse services and offers from other freelancers.
+          Browse services from freelancers and jobs from clients.
           Find the perfect match for your project needs.
         </p>
       </div>

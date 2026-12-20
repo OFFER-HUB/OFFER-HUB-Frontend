@@ -67,7 +67,7 @@ describe("ApplicationCard", () => {
     expect(screen.getByText("Build Marketplace Frontend")).toBeInTheDocument();
     expect(screen.getByText("Budget: $600")).toBeInTheDocument();
     expect(screen.getByText("Your rate: $500")).toBeInTheDocument();
-    expect(screen.getByText("View Offer")).toBeInTheDocument();
+    expect(screen.getByText("View job")).toBeInTheDocument();
 
     const withdrawBtn = screen.getByText("Withdraw");
     fireEvent.click(withdrawBtn);

@@ -42,7 +42,7 @@ export const ORDER_ACTION_MESSAGES = {
     failure: "Failed to open dispute",
   },
   requestRefund: {
-    success: "Refund requested. Funds will be returned to your balance.",
+    success: "Refund requested. Funds will be returned to your wallet.",
     failure: "Failed to request refund",
   },
   submitReview: {

@@ -239,7 +239,7 @@ export default function OfferPanelPage(): React.JSX.Element {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <LoadingSpinner size="lg" />
-        <span className="ml-3 text-text-secondary">Loading offer...</span>
+        <span className="ml-3 text-text-secondary">Loading job...</span>
       </div>
     );
   }
@@ -249,9 +249,9 @@ export default function OfferPanelPage(): React.JSX.Element {
       <div className="flex items-center justify-center min-h-[400px]">
         <EmptyState
           icon={ICON_PATHS.briefcase}
-          message="Offer not found"
+          message="Job not found"
           linkHref="/app/client/offers"
-          linkText="Back to offers"
+          linkText="Back to jobs"
         />
       </div>
     );
@@ -430,7 +430,7 @@ export default function OfferPanelPage(): React.JSX.Element {
             <div className="space-y-3">
               <Link href={`/app/client/offers/${offer.id}/edit`} className={ACTION_BUTTON_DEFAULT}>
                 <Icon path={ICON_PATHS.edit} size="md" />
-                Edit Offer
+                Edit job
               </Link>
               {offer.status === "active" && (
                 <button
@@ -446,7 +446,7 @@ export default function OfferPanelPage(): React.JSX.Element {
                   ) : (
                     <>
                       <Icon path={ICON_PATHS.clock} size="md" />
-                      Close Offer
+                      Close job
                     </>
                   )}
                 </button>
@@ -456,7 +456,7 @@ export default function OfferPanelPage(): React.JSX.Element {
                 className={ACTION_BUTTON_DANGER}
               >
                 <Icon path={ICON_PATHS.trash} size="md" />
-                Delete Offer
+                Delete job
               </button>
               {isOfferEligibleForDispute(offer.id, offer.status) && (
                 <div className="border-t border-border-light pt-3 mt-3">
@@ -485,8 +485,8 @@ export default function OfferPanelPage(): React.JSX.Element {
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={handleDelete}
-        title="Delete Offer?"
-        message="Are you sure you want to delete this offer? This action cannot be undone."
+        title="Delete job?"
+        message="Are you sure you want to delete this job? This action cannot be undone."
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"

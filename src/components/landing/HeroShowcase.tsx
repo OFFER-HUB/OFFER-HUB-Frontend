@@ -82,12 +82,12 @@ const PROFILES: FreelancerProfile[] = [
   {
     id: "elena",
     name: "Elena Rostova",
-    role: "AI & Machine Learning Specialist",
+    role: "AI & Machine Learning Engineer",
     location: "Berlin, Germany",
     avatar: "/mock-images/woman2.png",
     rating: "4.9",
     reviews: 82,
-    badge: "AI & RAG Specialist",
+    badge: "AI & RAG Engineer",
     price: "$3,200",
     pricePeriod: "per model",
     serviceTitle: "Custom LLM Fine-Tuning & Vector Search Pipelines",
@@ -423,9 +423,9 @@ export function HeroShowcase() {
 
                   {/* Consistent Unified Brand Button with Neumorphism */}
                   <div className="pt-1.5">
-                    <Link href="/marketplace/offers" className="block w-full">
+                    <Link href="/marketplace/services" className="block w-full">
                       <button className="w-full rounded-2xl bg-primary hover:bg-primary-hover py-3 text-sm font-bold text-white shadow-[var(--shadow-neumorphic-light)] active:shadow-[var(--shadow-neumorphic-inset-light)] transition-all duration-200 cursor-pointer">
-                        Hire Talent
+                        Find talent
                       </button>
                     </Link>
                   </div>
