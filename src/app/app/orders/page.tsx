@@ -6,11 +6,13 @@ import { useAuthStore } from "@/stores/auth-store";
 import { listOrders } from "@/lib/api/orders";
 import type { Order, OrderStatus } from "@/types/order.types";
 import { getStatusEntry, ORDER_STATUS, toDisplayStatus } from "@/constants/status-map";
+import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, NEUMORPHIC_INPUT } from "@/lib/styles";
+import { Card, CARD_INTERACTIVE } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET, NEUMORPHIC_INPUT } from "@/lib/styles";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { pageTitle } from "@/lib/page-title";
@@ -60,9 +62,8 @@ function OrderCard({
     <Link
       href={`/app/orders/${order.id}`}
       className={cn(
-        "group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl transition-all duration-200",
-        NEUMORPHIC_INSET,
-        "hover:shadow-[inset_3px_3px_6px_#cbd5e1,inset_-3px_-3px_6px_#ffffff]"
+        "group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-surface shadow-raised",
+        CARD_INTERACTIVE
       )}
       data-testid={`order-card-${order.id}`}
     >
@@ -73,7 +74,7 @@ function OrderCard({
               "px-2.5 py-0.5 rounded-md font-semibold text-[11px]",
               isBuyer
                 ? "bg-primary/10 text-primary"
-                : "bg-secondary/10 text-secondary"
+                : "bg-tone-neutral-bg text-tone-neutral-fg"
             )}
           >
             {isBuyer ? "You're hiring" : "You're working"}
@@ -84,7 +85,7 @@ function OrderCard({
           {order.escrow && (
             <>
               <span className="text-text-secondary">•</span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success-fg">
                 <Icon path={ICON_PATHS.lock} size="sm" className="w-3 h-3" />
                 <span>Escrow</span>
               </span>
@@ -113,7 +114,7 @@ function OrderCard({
         <div className="flex items-center gap-3">
           <StatusBadge kind="order" status={toDisplayStatus(order)} />
 
-          <div className="w-8 h-8 rounded-full flex items-center justify-center bg-white shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff] text-text-secondary group-hover:text-primary group-hover:translate-x-0.5 transition-all">
+          <div className="w-8 h-8 rounded-full flex items-center justify-center bg-surface shadow-small text-text-secondary group-hover:text-primary group-hover:translate-x-0.5 transition-all">
             <Icon path={ICON_PATHS.chevronRight} size="sm" />
           </div>
         </div>
@@ -249,8 +250,8 @@ export default function OrdersPage(): React.JSX.Element {
           className={cn(
             "p-4 rounded-2xl text-left transition-all cursor-pointer select-none",
             tabFilter === "all"
-              ? "bg-white shadow-[6px_6px_12px_#d1d5db,-6px_-6px_12px_#ffffff]"
-              : "bg-white shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff] hover:shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]"
+              ? "bg-surface shadow-raised"
+              : "bg-surface shadow-small hover:shadow-raised"
           )}
         >
           <span className="text-xs font-medium text-text-secondary block">All Orders</span>
@@ -276,8 +277,8 @@ export default function OrdersPage(): React.JSX.Element {
           className={cn(
             "p-4 rounded-2xl text-left transition-all cursor-pointer select-none",
             tabFilter === "active"
-              ? "bg-white shadow-[6px_6px_12px_#d1d5db,-6px_-6px_12px_#ffffff]"
-              : "bg-white shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff] hover:shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]"
+              ? "bg-surface shadow-raised"
+              : "bg-surface shadow-small hover:shadow-raised"
           )}
         >
           <div className="flex items-center justify-between">
@@ -308,8 +309,8 @@ export default function OrdersPage(): React.JSX.Element {
           className={cn(
             "p-4 rounded-2xl text-left transition-all cursor-pointer select-none",
             tabFilter === "purchases"
-              ? "bg-white shadow-[6px_6px_12px_#d1d5db,-6px_-6px_12px_#ffffff]"
-              : "bg-white shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff] hover:shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]"
+              ? "bg-surface shadow-raised"
+              : "bg-surface shadow-small hover:shadow-raised"
           )}
         >
           <span className="text-xs font-medium text-text-secondary block">Hiring</span>
@@ -335,8 +336,8 @@ export default function OrdersPage(): React.JSX.Element {
           className={cn(
             "p-4 rounded-2xl text-left transition-all cursor-pointer select-none",
             tabFilter === "sales"
-              ? "bg-white shadow-[6px_6px_12px_#d1d5db,-6px_-6px_12px_#ffffff]"
-              : "bg-white shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff] hover:shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]"
+              ? "bg-surface shadow-raised"
+              : "bg-surface shadow-small hover:shadow-raised"
           )}
         >
           <span className="text-xs font-medium text-text-secondary block">Working</span>
@@ -347,7 +348,7 @@ export default function OrdersPage(): React.JSX.Element {
       </div>
 
       {/* Main Container */}
-      <div className={cn(NEUMORPHIC_CARD, "p-6 sm:p-8 space-y-6")}>
+      <Card className="sm:p-8 space-y-6">
         {/* Active Orders Quick Alert Banner */}
         {!isLoading && activeOrdersCount > 0 && tabFilter !== "active" && (
           <div
@@ -368,21 +369,18 @@ export default function OrdersPage(): React.JSX.Element {
               </div>
             </div>
 
-            <button
+            <Button
               type="button"
               onClick={() => {
                 setTabFilter("active");
                 setStatusFilter("ALL");
               }}
-              className={cn(
-                "self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all shrink-0",
-                "bg-white text-primary shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-                "hover:shadow-[1px_1px_2px_#d1d5db,-1px_-1px_2px_#ffffff]",
-                "active:shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
-              )}
+              variant="secondary"
+              size="sm"
+              className="self-start sm:self-auto shrink-0"
             >
               View Active Orders
-            </button>
+            </Button>
           </div>
         )}
 
@@ -392,7 +390,7 @@ export default function OrdersPage(): React.JSX.Element {
           <div
             className={cn(
               "inline-flex flex-wrap p-1.5 rounded-2xl bg-background",
-              "shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
+              "shadow-inset"
             )}
           >
             <button
@@ -401,7 +399,7 @@ export default function OrdersPage(): React.JSX.Element {
               className={cn(
                 "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer",
                 tabFilter === "all"
-                  ? "bg-primary text-white shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]"
+                  ? "bg-primary text-white shadow-small"
                   : "text-text-secondary hover:text-text-primary"
               )}
             >
@@ -414,7 +412,7 @@ export default function OrdersPage(): React.JSX.Element {
               className={cn(
                 "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5",
                 tabFilter === "active"
-                  ? "bg-primary text-white shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]"
+                  ? "bg-primary text-white shadow-small"
                   : "text-text-secondary hover:text-text-primary"
               )}
             >
@@ -430,7 +428,7 @@ export default function OrdersPage(): React.JSX.Element {
               className={cn(
                 "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer",
                 tabFilter === "purchases"
-                  ? "bg-primary text-white shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]"
+                  ? "bg-primary text-white shadow-small"
                   : "text-text-secondary hover:text-text-primary"
               )}
             >
@@ -443,7 +441,7 @@ export default function OrdersPage(): React.JSX.Element {
               className={cn(
                 "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer",
                 tabFilter === "sales"
-                  ? "bg-primary text-white shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]"
+                  ? "bg-primary text-white shadow-small"
                   : "text-text-secondary hover:text-text-primary"
               )}
             >
@@ -472,7 +470,7 @@ export default function OrdersPage(): React.JSX.Element {
               className={cn(
                 "px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-all",
                 "bg-background text-text-primary",
-                "shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]",
+                "shadow-inset",
                 "outline-none"
               )}
             >
@@ -518,7 +516,7 @@ export default function OrdersPage(): React.JSX.Element {
             ))}
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

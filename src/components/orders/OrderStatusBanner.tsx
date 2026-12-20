@@ -18,10 +18,10 @@ const TONE_CONFIG: Record<OrderBannerTone, ToneConfig> = {
   error: {
     title: "Error",
     iconPath: ICON_PATHS.alertCircle,
-    border: "border-error",
-    bubble: "bg-error/10",
-    text: "text-error",
-    hover: "hover:bg-error/5",
+    border: "border-danger",
+    bubble: "bg-danger/10",
+    text: "text-danger",
+    hover: "hover:bg-danger/5",
     role: "alert",
   },
   success: {

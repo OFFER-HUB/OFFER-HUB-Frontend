@@ -107,34 +107,29 @@ Bento grids create visually interesting layouts with varying card sizes.
 
 Neumorphism creates soft, extruded UI elements using subtle shadows.
 
-### Surface Types
+### Elevations
 
-#### Raised (Default)
+There are three. The values live in `src/app/globals.css` and change by themselves in dark mode.
 
-```css
-.neumorphic-raised {
-  box-shadow: var(--shadow-neumorphic-dark);
-  border-radius: 16px;
-}
-```
+| Class | Use it for |
+|-------|------------|
+| `shadow-raised` | Cards, panels and clickable list rows |
+| `shadow-small` | Buttons and chips |
+| `shadow-inset` | Inputs, list wells and the pressed state of a button |
 
-#### Inset (Pressed)
+Use `bg-surface` for raised surfaces and `bg-background` for inset ones.
 
-```css
-.neumorphic-inset {
-  box-shadow: var(--shadow-neumorphic-inset-dark);
-  border-radius: 16px;
-}
-```
+### Components
 
-### Shadow Variables
+Use the shared components before writing classes by hand.
 
-| Variable | Value |
-|----------|-------|
-| `--shadow-neumorphic-light` | `6px 6px 12px #d1d5db, -6px -6px 12px #ffffff` |
-| `--shadow-neumorphic-dark` | `6px 6px 12px #0a0f1a, -6px -6px 12px #1e2a4a` |
-| `--shadow-neumorphic-inset-light` | `inset 4px 4px 8px #d1d5db, inset -4px -4px 8px #ffffff` |
-| `--shadow-neumorphic-inset-dark` | `inset 4px 4px 8px #0a0f1a, inset -4px -4px 8px #1e2a4a` |
+| Component | Options |
+|-----------|---------|
+| `Button`, `ButtonLink` | `variant`: `primary`, `secondary`, `tertiary`, `danger`. `size`: `sm`, `md`. Also `loading` (`Button` only), `fullWidth`, `iconLeft`, `iconRight` |
+| `Card` | `elevation`: `raised`, `small`, `inset`, `flat`. `padding`: `none`, `sm`, `md`, `lg`. Also `as` and `interactive` |
+| `StatusBadge` | `kind` and `status`, see [ui-states.md](ui-states.md) |
+
+The ESLint rule `local/no-raw-style` rejects raw shadows and hex colours in the order, escrow, payout, KYC, bank account and settings components.
 
 ### Border Radius
 
@@ -231,14 +226,13 @@ function BentoCard({ title, children, size = "medium" }: BentoCardProps) {
   return (
     <div
       className={cn(
-        "rounded-2xl p-6 bg-secondary",
-        "shadow-[var(--shadow-neumorphic-dark)]",
+        "rounded-2xl p-6 bg-surface shadow-raised",
         size === "large" && "col-span-2 row-span-2",
         size === "wide" && "col-span-2",
         size === "tall" && "row-span-2"
       )}
     >
-      <h3 className="text-xl font-semibold text-background mb-4">{title}</h3>
+      <h3 className="text-xl font-semibold text-text-primary mb-4">{title}</h3>
       <div className="text-text-secondary">{children}</div>
     </div>
   );

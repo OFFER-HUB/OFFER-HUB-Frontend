@@ -7,7 +7,8 @@ import {
 } from "@/lib/attachment-files";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD } from "@/lib/styles";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { useAuthStore } from "@/stores/auth-store";
 import {
@@ -336,15 +337,15 @@ export function OrderDeliverablesCard({
 
   return (
     <>
-      <div className={cn(NEUMORPHIC_CARD, "p-6 sm:p-7 border border-white/80 space-y-6")}>
+      <Card className="sm:p-7 space-y-6">
         {/* Header & Neumorphic Tab Switcher */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-light">
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-white text-primary flex items-center justify-center shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]">
+              <div className="w-8 h-8 rounded-xl bg-surface text-primary flex items-center justify-center shadow-small">
                 <Icon path={isInProgress ? ICON_PATHS.folder : ICON_PATHS.document} size="sm" />
               </div>
-              <h2 className="text-base font-bold text-[#111827]">
+              <h2 className="text-base font-bold text-text-primary">
                 {isInProgress ? "Deliverables & Evidence Hub" : "Project References & Requirements"}
               </h2>
             </div>
@@ -356,15 +357,15 @@ export function OrderDeliverablesCard({
           </div>
 
           {/* Neumorphic Tab Switcher Track */}
-          <div className="p-1.5 rounded-2xl bg-background shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff] border border-white/60 flex items-center gap-1.5 self-start sm:self-auto">
+          <div className="p-1.5 rounded-2xl bg-background shadow-inset flex items-center gap-1.5 self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setActiveTab("files")}
               className={cn(
                 "px-4 py-2 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-2",
                 activeTab === "files"
-                  ? "bg-white text-primary font-bold shadow-[3px_3px_7px_#d1d5db,-3px_-3px_7px_#ffffff]"
-                  : "text-text-secondary hover:text-text-primary font-medium hover:bg-white/40"
+                  ? "bg-surface text-primary font-bold shadow-small"
+                  : "text-text-secondary hover:text-text-primary font-medium hover:bg-surface/40"
               )}
             >
               <Icon path={ICON_PATHS.document} size="sm" className="w-3.5 h-3.5" />
@@ -374,7 +375,7 @@ export function OrderDeliverablesCard({
                   "px-2 py-0.5 rounded-full text-[10px] font-bold transition-all",
                   activeTab === "files"
                     ? "bg-primary text-white"
-                    : "bg-black/5 text-text-secondary"
+                    : "bg-border-light text-text-secondary"
                 )}
               >
                 {attachments.length}
@@ -387,8 +388,8 @@ export function OrderDeliverablesCard({
               className={cn(
                 "px-4 py-2 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-2",
                 activeTab === "notes"
-                  ? "bg-white text-primary font-bold shadow-[3px_3px_7px_#d1d5db,-3px_-3px_7px_#ffffff]"
-                  : "text-text-secondary hover:text-text-primary font-medium hover:bg-white/40"
+                  ? "bg-surface text-primary font-bold shadow-small"
+                  : "text-text-secondary hover:text-text-primary font-medium hover:bg-surface/40"
               )}
             >
               <Icon
@@ -398,7 +399,7 @@ export function OrderDeliverablesCard({
               />
               <span>Project Updates</span>
               {!isInProgress ? (
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800">
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-tone-warning-bg text-tone-warning-fg">
                   Locked
                 </span>
               ) : (
@@ -407,7 +408,7 @@ export function OrderDeliverablesCard({
                     "px-2 py-0.5 rounded-full text-[10px] font-bold transition-all",
                     activeTab === "notes"
                       ? "bg-primary text-white"
-                      : "bg-black/5 text-text-secondary"
+                      : "bg-border-light text-text-secondary"
                   )}
                 >
                   {notes.length}
@@ -421,10 +422,10 @@ export function OrderDeliverablesCard({
         {statusMessage && (
           <div
             className={cn(
-              "p-4 rounded-2xl text-xs flex items-center justify-between border border-white/80",
+              "p-4 rounded-2xl text-xs flex items-center justify-between",
               statusMessage.type === "success"
-                ? "bg-emerald-50/80 text-emerald-800 shadow-[inset_2px_2px_4px_#a7f3d0,inset_-2px_-2px_4px_#ffffff]"
-                : "bg-rose-50/80 text-rose-800 shadow-[inset_2px_2px_4px_#fecdd3,inset_-2px_-2px_4px_#ffffff]"
+                ? "bg-success/10 text-success-fg shadow-inset"
+                : "bg-danger/10 text-danger shadow-inset"
             )}
           >
             <div className="flex items-center gap-2.5">
@@ -437,8 +438,8 @@ export function OrderDeliverablesCard({
                 size="sm"
                 className={
                   statusMessage.type === "success"
-                    ? "text-emerald-600"
-                    : "text-rose-600"
+                    ? "text-success-fg"
+                    : "text-danger"
                 }
               />
               <span className="font-semibold">{statusMessage.text}</span>
@@ -459,11 +460,11 @@ export function OrderDeliverablesCard({
             {/* Neumorphic Sunken Upload Panel */}
             <form
               onSubmit={handleUpload}
-              className="p-5 sm:p-6 rounded-2xl bg-background shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff] border border-white/80 space-y-4"
+              className="p-5 sm:p-6 rounded-2xl bg-background shadow-inset space-y-4"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#111827] uppercase tracking-wider flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-white text-primary flex items-center justify-center shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]">
+                <span className="text-xs font-bold text-text-primary uppercase tracking-wider flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-lg bg-surface text-primary flex items-center justify-center shadow-small">
                     <Icon path={ICON_PATHS.upload} size="sm" className="w-3.5 h-3.5" />
                   </div>
                   <span>
@@ -472,7 +473,7 @@ export function OrderDeliverablesCard({
                       : "Attach References & Requirements"}
                   </span>
                 </span>
-                <span className="text-[11px] font-semibold text-text-secondary bg-white px-2.5 py-1 rounded-lg shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]">
+                <span className="text-[11px] font-semibold text-text-secondary bg-surface px-2.5 py-1 rounded-lg shadow-small">
                   Max 10MB • Cloud Storage
                 </span>
               </div>
@@ -506,8 +507,8 @@ export function OrderDeliverablesCard({
                       className={cn(
                         "px-3.5 py-2 rounded-xl text-xs transition-all cursor-pointer",
                         fileCategory === cat.id
-                          ? "bg-primary text-white font-bold shadow-[3px_3px_8px_rgba(79,70,229,0.35)]"
-                          : "bg-white text-text-secondary hover:text-text-primary font-medium shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff] hover:shadow-[1px_1px_3px_#d1d5db,-1px_-1px_3px_#ffffff] active:shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
+                          ? "bg-primary text-white font-bold shadow-small"
+                          : "bg-surface text-text-secondary hover:text-text-primary font-medium shadow-small active:shadow-inset"
                       )}
                     >
                       {cat.label}
@@ -530,7 +531,7 @@ export function OrderDeliverablesCard({
                     type="file"
                     accept={ATTACHMENT_ACCEPT}
                     onChange={handleFileChange}
-                    className="w-full text-xs text-text-secondary file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-white file:text-primary file:shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff] hover:file:shadow-[1px_1px_3px_#d1d5db] file:cursor-pointer cursor-pointer"
+                    className="w-full text-xs text-text-secondary file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-surface file:text-primary file:shadow-small file:cursor-pointer cursor-pointer"
                   />
                 </div>
 
@@ -540,14 +541,14 @@ export function OrderDeliverablesCard({
                     placeholder="Optional brief description or note..."
                     value={fileNote}
                     onChange={(e) => setFileNote(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff] border border-white/60 text-xs text-text-primary placeholder:text-text-secondary/60 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                    className="w-full px-4 py-2.5 rounded-xl bg-surface shadow-inset text-xs text-text-primary placeholder:text-text-secondary/60 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                   />
                 </div>
               </div>
 
               {/* Selected File Review & Neumorphic Submit Button */}
               {selectedFile && (
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-black/5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-light">
                   <div className="text-xs text-text-secondary flex items-center gap-2">
                     <div className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                       <Icon path={ICON_PATHS.document} size="sm" className="w-3.5 h-3.5" />
@@ -560,27 +561,14 @@ export function OrderDeliverablesCard({
                     </span>
                   </div>
 
-                  <button
+                  <Button
                     type="submit"
-                    disabled={isUploading}
-                    className={cn(
-                      "px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-primary hover:bg-primary-hover transition-all cursor-pointer flex items-center gap-2",
-                      "shadow-[3px_3px_8px_#cbd5e1] hover:shadow-[5px_5px_12px_#cbd5e1] active:scale-[0.99]",
-                      "disabled:opacity-60 disabled:cursor-not-allowed"
-                    )}
+                    size="sm"
+                    loading={isUploading}
+                    iconLeft={<Icon path={ICON_PATHS.upload} size="sm" />}
                   >
-                    {isUploading ? (
-                      <>
-                        <LoadingSpinner size="sm" className="text-white" />
-                        <span>Uploading to Cloud...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Icon path={ICON_PATHS.upload} size="sm" />
-                        <span>Upload to Cloud</span>
-                      </>
-                    )}
-                  </button>
+                    {isUploading ? "Uploading to Cloud..." : "Upload to Cloud"}
+                  </Button>
                 </div>
               )}
             </form>
@@ -597,8 +585,8 @@ export function OrderDeliverablesCard({
               </div>
 
               {attachments.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-background shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff] border border-white/60 text-center space-y-2.5">
-                  <div className="w-12 h-12 rounded-2xl bg-white text-text-secondary/50 mx-auto flex items-center justify-center shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]">
+                <div className="p-8 rounded-2xl bg-background shadow-inset text-center space-y-2.5">
+                  <div className="w-12 h-12 rounded-2xl bg-surface text-text-secondary/50 mx-auto flex items-center justify-center shadow-small">
                     <Icon path={ICON_PATHS.document} size="md" />
                   </div>
                   <p className="text-xs font-bold text-text-primary">
@@ -624,7 +612,7 @@ export function OrderDeliverablesCard({
                     return (
                       <div
                         key={file.id}
-                        className="p-5 rounded-2xl bg-white shadow-[4px_4px_10px_#d1d5db,-4px_-4px_10px_#ffffff] hover:shadow-[2px_2px_6px_#d1d5db,-2px_-2px_6px_#ffffff] transition-all border border-white flex flex-col justify-between space-y-3.5"
+                        className="p-5 rounded-2xl bg-surface shadow-raised transition-all flex flex-col justify-between space-y-3.5"
                       >
                         <div className="space-y-2.5">
                           <div className="flex items-start justify-between gap-2.5">
@@ -632,7 +620,7 @@ export function OrderDeliverablesCard({
                               {/* Visual Thumbnail for Images or Icon for Documents */}
                               {locked ? (
                                 <div
-                                  className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-background text-text-secondary shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff]"
+                                  className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-background text-text-secondary shadow-inset"
                                   title={FINAL_LOCKED_TEXT}
                                 >
                                   <Icon path={ICON_PATHS.lock} size="sm" />
@@ -641,7 +629,7 @@ export function OrderDeliverablesCard({
                                 <button
                                   type="button"
                                   onClick={() => openPreview(file)}
-                                  className="relative group/thumb cursor-pointer overflow-hidden rounded-xl w-12 h-12 flex-shrink-0 bg-background shadow-[2px_2px_5px_#cbd5e1] border border-white focus:outline-none"
+                                  className="relative group/thumb cursor-pointer overflow-hidden rounded-xl w-12 h-12 flex-shrink-0 bg-background shadow-small focus:outline-none"
                                   title="Click to enlarge"
                                 >
                                   <SignedThumbnail file={file} resolveUrl={resolveUrl} />
@@ -652,12 +640,12 @@ export function OrderDeliverablesCard({
                               ) : (
                                 <div
                                   className={cn(
-                                    "w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-white font-bold text-xs shadow-[2px_2px_5px_#cbd5e1]",
+                                    "w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-white font-bold text-xs shadow-small",
                                     isPdf
-                                      ? "bg-rose-600"
+                                      ? "bg-danger"
                                       : isZip
-                                        ? "bg-amber-600"
-                                        : "bg-slate-700"
+                                        ? "bg-warning"
+                                        : "bg-secondary"
                                   )}
                                 >
                                   <Icon
@@ -684,12 +672,12 @@ export function OrderDeliverablesCard({
                               className={cn(
                                 "px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider flex-shrink-0",
                                 file.category === "final"
-                                  ? "bg-violet-100 text-violet-800"
+                                  ? "bg-tone-neutral-bg text-tone-neutral-fg"
                                   : file.category === "deliverable" || file.category === "preview"
-                                  ? "bg-emerald-100 text-emerald-800"
+                                  ? "bg-tone-success-bg text-tone-success-fg"
                                   : file.category === "evidence"
-                                    ? "bg-amber-100 text-amber-800"
-                                    : "bg-blue-100 text-blue-800"
+                                    ? "bg-tone-warning-bg text-tone-warning-fg"
+                                    : "bg-tone-primary-bg text-tone-primary-fg"
                               )}
                             >
                               {file.category || "File"}
@@ -697,13 +685,13 @@ export function OrderDeliverablesCard({
                           </div>
 
                           {file.note && (
-                            <p className="text-[11px] text-text-secondary bg-background rounded-xl p-3 shadow-[inset_1px_1px_3px_#e2e8f0,inset_-1px_-1px_3px_#ffffff] leading-relaxed italic border border-white/60">
+                            <p className="text-[11px] text-text-secondary bg-background rounded-xl p-3 shadow-inset leading-relaxed italic">
                               "{file.note}"
                             </p>
                           )}
 
                           {locked && (
-                            <p className="flex items-center gap-2 rounded-xl bg-background px-3 py-2 text-[11px] font-semibold text-text-secondary shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff]">
+                            <p className="flex items-center gap-2 rounded-xl bg-background px-3 py-2 text-[11px] font-semibold text-text-secondary shadow-inset">
                               <Icon path={ICON_PATHS.lock} size="sm" className="w-3.5 h-3.5 flex-shrink-0" />
                               <span>{FINAL_LOCKED_TEXT}</span>
                             </p>
@@ -711,14 +699,14 @@ export function OrderDeliverablesCard({
                         </div>
 
                         {/* Footer: Neumorphic Actions & Role Pill */}
-                        <div className="pt-3 border-t border-black/5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="pt-3 border-t border-border-light flex flex-wrap items-center justify-between gap-2 text-xs">
                           <span className="text-[11px] text-text-secondary flex items-center gap-1.5">
                             <span
                               className={cn(
                                 "w-2 h-2 rounded-full",
                                 file.uploaderRole === "buyer"
-                                  ? "bg-blue-500"
-                                  : "bg-emerald-500"
+                                  ? "bg-primary"
+                                  : "bg-success"
                               )}
                             />
                             <span className="font-bold text-text-primary">
@@ -733,28 +721,26 @@ export function OrderDeliverablesCard({
 
                           <div className="flex items-center gap-2">
                             {locked ? null : isImage ? (
-                              <button
+                              <Button
                                 type="button"
                                 onClick={() => openPreview(file)}
-                                className="px-3 py-1.5 rounded-xl bg-background text-primary font-bold text-xs shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff] hover:shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff] transition-all flex items-center gap-1.5 cursor-pointer"
+                                variant="secondary"
+                                size="sm"
+                                iconLeft={<Icon path={ICON_PATHS.eye} size="sm" className="w-3.5 h-3.5" />}
                               >
-                                <Icon path={ICON_PATHS.eye} size="sm" className="w-3.5 h-3.5" />
-                                <span>Enlarge</span>
-                              </button>
+                                Enlarge
+                              </Button>
                             ) : (
-                              <button
+                              <Button
                                 type="button"
                                 onClick={() => handleOpenFile(file)}
-                                disabled={openingId === file.id}
-                                className="px-3 py-1.5 rounded-xl bg-background text-primary font-bold text-xs shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff] hover:shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff] transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                                variant="secondary"
+                                size="sm"
+                                loading={openingId === file.id}
+                                iconLeft={<Icon path={ICON_PATHS.download} size="sm" className="w-3.5 h-3.5" />}
                               >
-                                {openingId === file.id ? (
-                                  <LoadingSpinner size="sm" className="w-3.5 h-3.5" />
-                                ) : (
-                                  <Icon path={ICON_PATHS.download} size="sm" className="w-3.5 h-3.5" />
-                                )}
-                                <span>Download</span>
-                              </button>
+                                Download
+                              </Button>
                             )}
 
                             {(file.uploadedBy === user?.id || isBuyer || isSeller) && (
@@ -762,7 +748,7 @@ export function OrderDeliverablesCard({
                                 type="button"
                                 onClick={() => handleDeleteAttachment(file.id)}
                                 disabled={deletingId === file.id}
-                                className="p-1.5 rounded-xl bg-background text-text-secondary hover:text-error shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff] hover:shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff] transition-all cursor-pointer disabled:opacity-50"
+                                className="p-1.5 rounded-xl bg-background text-text-secondary hover:text-danger shadow-small active:shadow-inset transition-all cursor-pointer disabled:opacity-50"
                                 title="Delete file"
                               >
                                 {deletingId === file.id ? (
@@ -788,12 +774,12 @@ export function OrderDeliverablesCard({
           <div className="space-y-5">
             {!isInProgress ? (
               /* Locked State when payment is not yet confirmed and order is not in progress */
-              <div className="p-8 sm:p-10 rounded-2xl bg-background shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff] border border-white/60 text-center space-y-3.5">
-                <div className="w-14 h-14 rounded-2xl bg-white text-amber-600 mx-auto flex items-center justify-center shadow-[3px_3px_7px_#d1d5db,-3px_-3px_7px_#ffffff]">
+              <div className="p-8 sm:p-10 rounded-2xl bg-background shadow-inset text-center space-y-3.5">
+                <div className="w-14 h-14 rounded-2xl bg-surface text-warning-fg mx-auto flex items-center justify-center shadow-small">
                   <Icon path={ICON_PATHS.lock} size="md" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#111827]">
+                  <h3 className="text-sm font-bold text-text-primary">
                     Project Updates Unlock Once Payment is Confirmed
                   </h3>
                   <p className="text-xs text-text-secondary max-w-md mx-auto leading-relaxed mt-1">
@@ -801,14 +787,15 @@ export function OrderDeliverablesCard({
                   </p>
                 </div>
                 <div className="pt-2">
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setActiveTab("files")}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold text-primary bg-white shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff] hover:shadow-[1px_1px_3px_#d1d5db] transition-all cursor-pointer inline-flex items-center gap-2"
+                    variant="secondary"
+                    size="sm"
+                    iconLeft={<Icon path={ICON_PATHS.document} size="sm" className="w-3.5 h-3.5" />}
                   >
-                    <Icon path={ICON_PATHS.document} size="sm" className="w-3.5 h-3.5" />
-                    <span>Go to Files & Specifications</span>
-                  </button>
+                    Go to Files & Specifications
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -817,13 +804,13 @@ export function OrderDeliverablesCard({
                 {/* Neumorphic Note Composer Box */}
                 <form
                   onSubmit={handlePostNote}
-                  className="p-5 sm:p-6 rounded-2xl bg-background shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff] border border-white/80 space-y-3.5"
+                  className="p-5 sm:p-6 rounded-2xl bg-background shadow-inset space-y-3.5"
                 >
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-lg bg-white text-primary flex items-center justify-center shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]">
+                    <div className="w-6 h-6 rounded-lg bg-surface text-primary flex items-center justify-center shadow-small">
                       <Icon path={ICON_PATHS.chat} size="sm" className="w-3.5 h-3.5" />
                     </div>
-                    <label className="text-xs font-bold text-[#111827] uppercase tracking-wider">
+                    <label className="text-xs font-bold text-text-primary uppercase tracking-wider">
                       Add Project Note or Milestone Update
                     </label>
                   </div>
@@ -833,31 +820,19 @@ export function OrderDeliverablesCard({
                     placeholder="Write a progress note, milestone update, or instruction for this order..."
                     value={noteMessage}
                     onChange={(e) => setNoteMessage(e.target.value)}
-                    className="w-full p-4 rounded-xl bg-white shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff] border border-white/60 text-xs text-text-primary placeholder:text-text-secondary/60 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all resize-y"
+                    className="w-full p-4 rounded-xl bg-surface shadow-inset text-xs text-text-primary placeholder:text-text-secondary/60 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all resize-y"
                   />
 
                   <div className="flex justify-end">
-                    <button
+                    <Button
                       type="submit"
-                      disabled={isPostingNote || !noteMessage.trim()}
-                      className={cn(
-                        "px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-primary hover:bg-primary-hover transition-all cursor-pointer flex items-center gap-2",
-                        "shadow-[3px_3px_8px_#cbd5e1] hover:shadow-[5px_5px_12px_#cbd5e1] active:scale-[0.99]",
-                        "disabled:opacity-60 disabled:cursor-not-allowed"
-                      )}
+                      size="sm"
+                      disabled={!noteMessage.trim()}
+                      loading={isPostingNote}
+                      iconLeft={<Icon path={ICON_PATHS.send} size="sm" />}
                     >
-                      {isPostingNote ? (
-                        <>
-                          <LoadingSpinner size="sm" className="text-white" />
-                          <span>Posting...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Icon path={ICON_PATHS.send} size="sm" />
-                          <span>Post Update</span>
-                        </>
-                      )}
-                    </button>
+                      {isPostingNote ? "Posting..." : "Post Update"}
+                    </Button>
                   </div>
                 </form>
 
@@ -868,7 +843,7 @@ export function OrderDeliverablesCard({
                   </h3>
 
                   {notes.length === 0 ? (
-                    <div className="p-8 rounded-2xl bg-background shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff] border border-white/60 text-center space-y-2">
+                    <div className="p-8 rounded-2xl bg-background shadow-inset text-center space-y-2">
                       <p className="text-xs font-bold text-text-primary">
                         No project notes recorded yet
                       </p>
@@ -881,14 +856,14 @@ export function OrderDeliverablesCard({
                       {notes.map((note) => (
                         <div
                           key={note.id}
-                          className="p-5 rounded-2xl bg-white shadow-[4px_4px_10px_#d1d5db,-4px_-4px_10px_#ffffff] border border-white space-y-2.5"
+                          className="p-5 rounded-2xl bg-surface shadow-raised space-y-2.5"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <span
                                 className={cn(
                                   "w-2 h-2 rounded-full",
-                                  note.authorRole === "buyer" ? "bg-blue-500" : "bg-emerald-500"
+                                  note.authorRole === "buyer" ? "bg-primary" : "bg-success"
                                 )}
                               />
                               <span className="text-xs font-bold text-text-primary">
@@ -899,8 +874,8 @@ export function OrderDeliverablesCard({
                                   className={cn(
                                     "px-2 py-0.5 rounded-md text-[10px] font-bold",
                                     note.authorRole === "buyer"
-                                      ? "bg-blue-100 text-blue-800"
-                                      : "bg-emerald-100 text-emerald-800"
+                                      ? "bg-tone-primary-bg text-tone-primary-fg"
+                                      : "bg-tone-success-bg text-tone-success-fg"
                                   )}
                                 >
                                   {ROLE_LABEL[note.authorRole]}
@@ -912,7 +887,7 @@ export function OrderDeliverablesCard({
                             </span>
                           </div>
 
-                          <div className="p-3.5 rounded-xl bg-background shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff] border border-white/60">
+                          <div className="p-3.5 rounded-xl bg-background shadow-inset">
                             <p className="text-xs text-text-primary leading-relaxed whitespace-pre-wrap break-words">
                               {note.message}
                             </p>
@@ -926,7 +901,7 @@ export function OrderDeliverablesCard({
             )}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Lightbox Modal for Enlarging and Inspecting Image Attachments */}
       {previewImage && (
@@ -937,11 +912,11 @@ export function OrderDeliverablesCard({
           onClick={closePreview}
         >
           <div
-            className="relative max-w-4xl w-full bg-white rounded-2xl p-5 shadow-2xl space-y-4 max-h-[92vh] flex flex-col justify-between"
+            className="relative max-w-4xl w-full bg-surface rounded-2xl p-5 shadow-2xl space-y-4 max-h-[92vh] flex flex-col justify-between"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-black/5">
+            <div className="flex items-center justify-between pb-3 border-b border-border-light">
               <div className="min-w-0 pr-4">
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-bold text-text-primary truncate">
@@ -958,20 +933,21 @@ export function OrderDeliverablesCard({
               </div>
 
               <div className="flex items-center gap-2 flex-shrink-0">
-                <button
+                <Button
                   type="button"
                   onClick={() => handleOpenFile(previewImage)}
                   disabled={openingId === previewImage.id}
-                  className="px-3 py-1.5 rounded-xl bg-background text-primary font-semibold text-xs shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff] hover:shadow-[inset_1px_1px_3px_#d1d5db] transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  variant="secondary"
+                  size="sm"
+                  iconLeft={<Icon path={ICON_PATHS.download} size="sm" className="w-3.5 h-3.5" />}
                 >
-                  <Icon path={ICON_PATHS.download} size="sm" className="w-3.5 h-3.5" />
-                  <span>Download</span>
-                </button>
+                  Download
+                </Button>
 
                 <button
                   type="button"
                   onClick={closePreview}
-                  className="p-2 rounded-xl bg-background text-text-secondary hover:text-text-primary shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff] hover:shadow-[inset_1px_1px_3px_#d1d5db] transition-all cursor-pointer"
+                  className="p-2 rounded-xl bg-background text-text-secondary hover:text-text-primary shadow-small active:shadow-inset transition-all cursor-pointer"
                   title="Close preview"
                 >
                   <Icon path={ICON_PATHS.close} size="sm" />
@@ -980,7 +956,7 @@ export function OrderDeliverablesCard({
             </div>
 
             {/* Enlarged Image Display */}
-            <div className="flex-1 min-h-0 flex items-center justify-center bg-background rounded-xl p-2 sm:p-4 shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff] overflow-hidden">
+            <div className="flex-1 min-h-0 flex items-center justify-center bg-background rounded-xl p-2 sm:p-4 shadow-inset overflow-hidden">
               {previewUrl ? (
                 <img
                   src={previewUrl}
@@ -993,7 +969,7 @@ export function OrderDeliverablesCard({
             </div>
 
             {previewImage.note && (
-              <div className="p-3 rounded-xl bg-background text-xs text-text-secondary italic shadow-[inset_1px_1px_3px_#e2e8f0]">
+              <div className="p-3 rounded-xl bg-background text-xs text-text-secondary italic shadow-inset">
                 "{previewImage.note}"
               </div>
             )}

@@ -14,3 +14,14 @@ npm run test:e2e        # starts its own dev server on port 3100
 CI runs it on every pull request (`.github/workflows/e2e.yml`) and publishes a summary plus the HTML report as the `playwright-report` artifact.
 
 If a dev server already runs on this checkout, Next's `.next/dev` lock stops the test server: stop it, or run the suite from a separate git worktree.
+
+## Comparing a styling change
+
+`visual/lifecycle.spec.ts` takes screenshots of the order, signing, payout, KYC, bank and settings screens at 1280px and 390px, in light and dark. Images depend on the machine, so they are not committed and CI skips the spec.
+
+```bash
+VISUAL=1 npx playwright test e2e/visual --update-snapshots   # on main
+VISUAL=1 npx playwright test e2e/visual                      # on your branch
+```
+
+The second run fails for every screen that changed and writes the diff to `test-results/`.

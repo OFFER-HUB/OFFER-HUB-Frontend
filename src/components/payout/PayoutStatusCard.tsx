@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, PRIMARY_BUTTON } from "@/lib/styles";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { useAuthStore } from "@/stores/auth-store";
 import { useWalletKit } from "@/hooks/use-wallet-kit";
@@ -51,8 +53,8 @@ function formatFiat(amount: string, currency: string): string {
 function StepIndicator({ status }: { status: PayoutStatus }): React.JSX.Element {
   if (status === "FAILED") {
     return (
-      <div className="flex items-center gap-3 text-error">
-        <div className="w-10 h-10 rounded-full flex items-center justify-center bg-error/10 shrink-0">
+      <div className="flex items-center gap-3 text-danger">
+        <div className="w-10 h-10 rounded-full flex items-center justify-center bg-danger/10 shrink-0">
           <Icon path={ICON_PATHS.alertCircle} size="md" />
         </div>
         <span className="font-semibold">Payout failed</span>
@@ -109,8 +111,8 @@ function StepIndicator({ status }: { status: PayoutStatus }): React.JSX.Element 
                 className={cn(
                   "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold bg-background",
                   isReached
-                    ? "text-primary shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]"
-                    : "text-text-secondary shadow-[inset_3px_3px_6px_#d1d5db,inset_-3px_-3px_6px_#ffffff]"
+                    ? "text-primary shadow-small"
+                    : "text-text-secondary shadow-inset"
                 )}
               >
                 {isPassed ? (
@@ -270,33 +272,33 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
 
   if (state.kind === "loading" || state.kind === "waiting") {
     return (
-      <div className={cn(NEUMORPHIC_CARD, className)}>
+      <Card className={className}>
         <div role="status" className="flex items-center justify-center gap-2.5 py-6 text-sm text-text-secondary">
           <LoadingSpinner size="sm" />
           {state.kind === "loading" ? "Loading payout status..." : "Preparing your payout..."}
         </div>
-      </div>
+      </Card>
     );
   }
 
   if (state.kind === "error") {
     return (
-      <div className={cn(NEUMORPHIC_CARD, className)}>
+      <Card className={className}>
         <h2 className="text-lg font-semibold text-text-primary mb-2 flex items-center gap-2">
           <Icon path={ICON_PATHS.currency} size="md" className="text-primary" />
           Payout status
         </h2>
-        <p role="alert" className="text-sm text-error">
+        <p role="alert" className="text-sm text-danger">
           {state.message}
         </p>
-      </div>
+      </Card>
     );
   }
 
   const { payout } = state;
 
   return (
-    <div className={cn(NEUMORPHIC_CARD, className)}>
+    <Card className={className}>
       <h2 className="text-lg font-semibold text-text-primary mb-1 flex items-center gap-2">
         <Icon path={ICON_PATHS.currency} size="md" className="text-primary" />
         Payout status
@@ -329,30 +331,21 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
               </p>
             )}
             {retryError && (
-              <div role="alert" className="rounded-xl bg-error/10 p-3 text-xs text-error">
+              <div role="alert" className="rounded-xl bg-danger/10 p-3 text-xs text-danger">
                 {retryError}
               </div>
             )}
             <div className="flex flex-wrap items-center gap-4">
               {payout.retryable !== false && (
-                <button
+                <Button
                   type="button"
                   onClick={() => void handleRetryPayout()}
-                  disabled={isRetrying}
-                  className={cn(PRIMARY_BUTTON, "justify-center")}
+                  variant="secondary"
+                  loading={isRetrying}
+                  iconLeft={<Icon path={ICON_PATHS.refresh} size="sm" />}
                 >
-                  {isRetrying ? (
-                    <>
-                      <LoadingSpinner size="sm" className="text-white" />
-                      <span>Retrying...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Icon path={ICON_PATHS.refresh} size="sm" />
-                      <span>Retry Payout</span>
-                    </>
-                  )}
-                </button>
+                  {isRetrying ? "Retrying..." : "Retry Payout"}
+                </Button>
               )}
               <Link
                 href="/app/chat"
@@ -375,30 +368,21 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
               (for Mexico, the 18-digit CLABE), then retry.
             </p>
             {retryError && (
-              <div role="alert" className="rounded-xl bg-error/10 p-3 text-xs text-error">
+              <div role="alert" className="rounded-xl bg-danger/10 p-3 text-xs text-danger">
                 {retryError}
               </div>
             )}
             <div className="flex flex-wrap items-center gap-4">
               {payout.retryable !== false && (
-                <button
+                <Button
                   type="button"
                   onClick={() => void handleRetryPayout()}
-                  disabled={isRetrying}
-                  className={cn(PRIMARY_BUTTON, "justify-center")}
+                  variant="secondary"
+                  loading={isRetrying}
+                  iconLeft={<Icon path={ICON_PATHS.refresh} size="sm" />}
                 >
-                  {isRetrying ? (
-                    <>
-                      <LoadingSpinner size="sm" className="text-white" />
-                      <span>Retrying...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Icon path={ICON_PATHS.refresh} size="sm" />
-                      <span>Retry Payout</span>
-                    </>
-                  )}
-                </button>
+                  {isRetrying ? "Retrying..." : "Retry Payout"}
+                </Button>
               )}
               <Link
                 href="/app/settings"
@@ -433,10 +417,14 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
                 Quote valid for {formatCountdown(signing.prepared.expiresAt)}
               </p>
             )}
-            <button type="button" onClick={handleSignClick} className={cn(PRIMARY_BUTTON, "justify-center")}>
-              <Icon path={ICON_PATHS.creditCard} size="sm" />
-              <span>Sign & Send</span>
-            </button>
+            <Button
+              type="button"
+              onClick={handleSignClick}
+              variant="secondary"
+              iconLeft={<Icon path={ICON_PATHS.creditCard} size="sm" />}
+            >
+              Sign & Send
+            </Button>
           </div>
         ) : payout.status === "ON_HOLD" ? (
           <p className="text-sm text-text-secondary">
@@ -484,6 +472,6 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
         }}
         liveAddress={connectedWalletAddress}
       />
-    </div>
+    </Card>
   );
 }

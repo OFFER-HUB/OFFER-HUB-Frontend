@@ -6,10 +6,11 @@ import { revokeOtherSessions } from "@/lib/api/sessions";
 import { SettingsHeader } from "@/components/settings/SettingsHeader";
 import { cn } from "@/lib/cn";
 import { getPasswordChecks, getPasswordStrength, isPasswordValid } from "@/lib/validation";
-import { NEUMORPHIC_CARD, PRIMARY_BUTTON } from "@/lib/styles";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { useAuthStore } from "@/stores/auth-store";
 import { Toast } from "@/components/ui/Toast";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { PasswordInput } from "@/components/settings/PasswordInput";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -31,8 +32,8 @@ interface FormErrors {
 const STRENGTH_STYLES = {
   weak: {
     label: "Weak",
-    bar: "bg-error",
-    text: "text-error",
+    bar: "bg-danger",
+    text: "text-danger",
     width: "w-1/3",
   },
   medium: {
@@ -184,7 +185,7 @@ export function ChangePasswordForm(): React.JSX.Element {
           description="Update your password and keep your account access secure."
         />
 
-        <section className={NEUMORPHIC_CARD}>
+        <Card as="section">
           <div className="mb-6 flex items-start gap-4">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Icon path={ICON_PATHS.lock} size="md" />
@@ -223,7 +224,7 @@ export function ChangePasswordForm(): React.JSX.Element {
                       {STRENGTH_STYLES[passwordStrength].label}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-background shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]">
+                  <div className="h-2 rounded-full bg-background shadow-inset">
                     <div
                       className={cn(
                         "h-full rounded-full transition-all duration-300",
@@ -248,7 +249,7 @@ export function ChangePasswordForm(): React.JSX.Element {
               <div
                 className={cn(
                   "rounded-2xl p-4",
-                  "bg-background shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
+                  "bg-background shadow-inset"
                 )}
               >
                 <p className="mb-3 text-sm font-medium text-text-primary">Requirements</p>
@@ -271,7 +272,7 @@ export function ChangePasswordForm(): React.JSX.Element {
               <label
                 className={cn(
                   "flex cursor-pointer gap-3 rounded-2xl p-4",
-                  "bg-background shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
+                  "bg-background shadow-inset"
                 )}
               >
                 <input
@@ -290,30 +291,23 @@ export function ChangePasswordForm(): React.JSX.Element {
             </div>
 
             {errors.general ? (
-              <div className="rounded-xl bg-error/10 p-3 text-sm text-error">{errors.general}</div>
+              <div className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{errors.general}</div>
             ) : null}
 
             <div className="flex justify-end">
-              <button
+              <Button
                 type="submit"
                 disabled={isSubmitDisabled}
-                className={cn(PRIMARY_BUTTON, "min-w-[200px] justify-center")}
+                variant="secondary"
+                loading={isSubmitting}
+                iconLeft={<Icon path={ICON_PATHS.lock} size="sm" />}
+                className="min-w-[200px]"
               >
-                {isSubmitting ? (
-                  <>
-                    <LoadingSpinner size="sm" />
-                    <span>Updating...</span>
-                  </>
-                ) : (
-                  <>
-                    <Icon path={ICON_PATHS.lock} size="sm" />
-                    <span>Change password</span>
-                  </>
-                )}
-              </button>
+                {isSubmitting ? "Updating..." : "Change password"}
+              </Button>
             </div>
           </form>
-        </section>
+        </Card>
       </div>
 
       {toast ? (

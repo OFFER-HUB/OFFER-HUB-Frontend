@@ -1,17 +1,10 @@
 "use client";
 
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD } from "@/lib/styles";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { formatUsdc } from "@/lib/money";
-
-const MODAL_BUTTON_BASE = cn(
-  "flex-1 px-4 py-2 rounded-lg font-medium transition-all text-sm",
-  "bg-background",
-  "shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]",
-  "hover:shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-  "active:shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
-);
 
 interface ReleaseFundsModalProps {
   isOpen: boolean;
@@ -50,7 +43,7 @@ export function ReleaseFundsModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className={cn(NEUMORPHIC_CARD, "max-w-md w-full")}>
+      <Card className="max-w-md w-full">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center">
             <Icon path={ICON_PATHS.check} size="md" className="text-success" />
@@ -66,7 +59,7 @@ export function ReleaseFundsModal({
           <div
             className={cn(
               "mb-6 rounded-xl p-4 flex gap-3",
-              "bg-background shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
+              "bg-background shadow-inset"
             )}
           >
             <Icon
@@ -84,43 +77,32 @@ export function ReleaseFundsModal({
           </div>
         )}
         {error && (
-          <div role="alert" className="mb-4 rounded-xl bg-error/10 p-3 text-sm text-error">
+          <div role="alert" className="mb-4 rounded-xl bg-danger/10 p-3 text-sm text-danger">
             {error}
           </div>
         )}
         <div className="flex gap-3">
-          <button
+          <Button
             type="button"
             onClick={onCancel}
             disabled={isProcessing}
-            className={cn(MODAL_BUTTON_BASE, "text-text-secondary")}
+            variant="secondary"
+            className="flex-1 text-text-secondary hover:text-text-secondary"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={onConfirm}
-            disabled={isProcessing}
-            className={cn(
-              MODAL_BUTTON_BASE,
-              "text-success",
-              "flex items-center justify-center gap-2"
-            )}
+            variant="secondary"
+            loading={isProcessing}
+            iconLeft={<Icon path={ICON_PATHS.check} size="sm" />}
+            className="flex-1 text-success-fg hover:text-success-fg"
           >
-            {isProcessing ? (
-              <>
-                <LoadingSpinner size="sm" />
-                <span>Processing...</span>
-              </>
-            ) : (
-              <>
-                <Icon path={ICON_PATHS.check} size="sm" />
-                <span>Confirm</span>
-              </>
-            )}
-          </button>
+            {isProcessing ? "Processing..." : "Confirm"}
+          </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

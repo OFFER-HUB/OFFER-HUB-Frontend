@@ -1,7 +1,7 @@
 import { formatDistanceToNow } from "date-fns";
-import { cn } from "@/lib/cn";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
-import { NEUMORPHIC_CARD } from "@/lib/styles";
+import { Button } from "@/components/ui/Button";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
+import { Card } from "@/components/ui/Card";
 import type { Session } from "@/lib/api/sessions";
 
 interface SessionCardProps {
@@ -32,11 +32,8 @@ export function SessionCard({
     : "Unknown";
 
   return (
-    <div
-      className={cn(
-        NEUMORPHIC_CARD,
-        "flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5"
-      )}
+    <Card
+      className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5"
     >
       <div className="flex items-start gap-4">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -62,20 +59,17 @@ export function SessionCard({
       </div>
 
       {!session.isCurrent && (
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={() => onRevoke(session.id)}
-          disabled={isRevoking}
-          className={cn(
-            "rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 min-w-[100px]",
-            isRevoking
-              ? "opacity-70 cursor-not-allowed bg-background shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff] text-text-secondary"
-              : "text-error hover:bg-error/10 hover:shadow-none bg-background shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]"
-          )}
+          loading={isRevoking}
+          className="min-w-[100px] text-danger hover:text-danger-hover"
         >
-          {isRevoking ? <LoadingSpinner size="sm" /> : "Sign out"}
-        </button>
+          Sign out
+        </Button>
       )}
-    </div>
+    </Card>
   );
 }

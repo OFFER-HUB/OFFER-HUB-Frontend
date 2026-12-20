@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { cn } from "@/lib/cn";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { NEUMORPHIC_INPUT, INPUT_ERROR_STYLES } from "@/lib/styles";
 
 interface DeleteAccountModalProps {
@@ -117,16 +118,16 @@ export function DeleteAccountModal({
         aria-describedby="delete-account-desc"
         className={cn(
           "relative z-10 w-full max-w-lg",
-          "bg-white rounded-2xl",
-          "shadow-[20px_20px_60px_rgba(0,0,0,0.12),-10px_-10px_40px_#ffffff]",
+          "bg-surface rounded-2xl",
+          "shadow-raised",
           "animate-scale-in"
         )}
       >
         {/* Header */}
         <div className="flex items-start justify-between p-6 pb-4 border-b border-border-light">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-error/10 flex items-center justify-center flex-shrink-0">
-              <Icon path={ICON_PATHS.trash} size="md" className="text-error" />
+            <div className="w-10 h-10 rounded-xl bg-danger/10 flex items-center justify-center flex-shrink-0">
+              <Icon path={ICON_PATHS.trash} size="md" className="text-danger" />
             </div>
             <div>
               <h2
@@ -146,7 +147,7 @@ export function DeleteAccountModal({
             aria-label="Close"
             className={cn(
               "p-1.5 rounded-lg text-text-secondary",
-              "hover:text-error hover:bg-error/5",
+              "hover:text-danger hover:bg-danger/5",
               "transition-colors duration-150"
             )}
           >
@@ -162,15 +163,15 @@ export function DeleteAccountModal({
               id="delete-account-desc"
               className={cn(
                 "flex gap-3 p-4 rounded-xl",
-                "bg-error/5 border border-error/20"
+                "bg-danger/5 border border-danger/20"
               )}
             >
               <Icon
                 path={ICON_PATHS.alertCircle}
                 size="md"
-                className="text-error flex-shrink-0 mt-0.5"
+                className="text-danger flex-shrink-0 mt-0.5"
               />
-              <p className="text-sm text-error font-medium leading-relaxed">
+              <p className="text-sm text-danger font-medium leading-relaxed">
                 This action is <strong>permanent and irreversible.</strong> Once deleted, your
                 account cannot be recovered. Please read carefully before continuing.
               </p>
@@ -184,7 +185,7 @@ export function DeleteAccountModal({
               <ul className="space-y-1.5">
                 {WILL_BE_DELETED.map((item) => (
                   <li key={item} className="flex items-center gap-2 text-sm text-text-secondary">
-                    <span className="w-1.5 h-1.5 rounded-full bg-error flex-shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-danger flex-shrink-0" />
                     {item}
                   </li>
                 ))}
@@ -214,30 +215,24 @@ export function DeleteAccountModal({
 
             {/* Actions */}
             <div className="flex gap-3 pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={onClose}
-                className={cn(
-                  "flex-1 px-4 py-2.5 rounded-xl text-sm font-medium",
-                  "bg-background text-text-secondary",
-                  "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]",
-                  "hover:shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-                  "transition-all duration-200"
-                )}
+                variant="secondary"
+                size="sm"
+                className="flex-1 text-text-secondary hover:text-text-primary"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => setStep(2)}
-                className={cn(
-                  "flex-1 px-4 py-2.5 rounded-xl text-sm font-medium",
-                  "bg-error/10 text-error border border-error/20",
-                  "hover:bg-error/20 transition-colors duration-150"
-                )}
+                variant="secondary"
+                size="sm"
+                className="flex-1 text-danger hover:text-danger-hover"
               >
                 I understand, continue
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -247,13 +242,13 @@ export function DeleteAccountModal({
           <form onSubmit={handleSubmit} className="p-6 space-y-5">
             {/* Server-side error (active orders, balance, etc.) */}
             {serverError && (
-              <div className="flex gap-3 p-3 rounded-xl bg-error/5 border border-error/20">
+              <div className="flex gap-3 p-3 rounded-xl bg-danger/5 border border-danger/20">
                 <Icon
                   path={ICON_PATHS.alertCircle}
                   size="sm"
-                  className="text-error flex-shrink-0 mt-0.5"
+                  className="text-danger flex-shrink-0 mt-0.5"
                 />
-                <p className="text-sm text-error">{serverError}</p>
+                <p className="text-sm text-danger">{serverError}</p>
               </div>
             )}
 
@@ -295,7 +290,7 @@ export function DeleteAccountModal({
                 </button>
               </div>
               {passwordError && (
-                <p role="alert" className="mt-1 text-xs text-error">
+                <p role="alert" className="mt-1 text-xs text-danger">
                   {passwordError}
                 </p>
               )}
@@ -316,9 +311,9 @@ export function DeleteAccountModal({
                     "w-5 h-5 rounded-md border-2 flex items-center justify-center",
                     "transition-colors duration-150",
                     understood
-                      ? "bg-error border-error"
-                      : "bg-background border-border-light group-hover:border-error/50",
-                    "shadow-[inset_1px_1px_2px_#d1d5db,inset_-1px_-1px_2px_#ffffff]"
+                      ? "bg-danger border-danger"
+                      : "bg-background border-border-light group-hover:border-danger/50",
+                    "shadow-inset"
                   )}
                 >
                   {understood && (
@@ -335,43 +330,27 @@ export function DeleteAccountModal({
 
             {/* Actions */}
             <div className="flex gap-3 pt-1">
-              <button
+              <Button
                 type="button"
                 onClick={() => setStep(1)}
                 disabled={isSubmitting}
-                className={cn(
-                  "flex-1 px-4 py-2.5 rounded-xl text-sm font-medium",
-                  "bg-background text-text-secondary",
-                  "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]",
-                  "hover:shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-                  "transition-all duration-200 disabled:opacity-50"
-                )}
+                variant="secondary"
+                size="sm"
+                className="flex-1 text-text-secondary hover:text-text-primary"
               >
                 Back
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
+                variant="danger"
+                size="sm"
                 disabled={!canSubmit}
-                className={cn(
-                  "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold",
-                  "transition-all duration-200",
-                  canSubmit
-                    ? "bg-error text-white shadow-[4px_4px_8px_#fca5a5,-2px_-2px_6px_#ffffff] hover:bg-error/90"
-                    : "bg-error/20 text-error/50 cursor-not-allowed"
-                )}
+                loading={isSubmitting}
+                iconLeft={<Icon path={ICON_PATHS.trash} size="sm" />}
+                className="flex-1"
               >
-                {isSubmitting ? (
-                  <>
-                    <LoadingSpinner size="sm" />
-                    Deleting…
-                  </>
-                ) : (
-                  <>
-                    <Icon path={ICON_PATHS.trash} size="sm" />
-                    Delete My Account
-                  </>
-                )}
-              </button>
+                {isSubmitting ? "Deleting…" : "Delete My Account"}
+              </Button>
             </div>
           </form>
         )}

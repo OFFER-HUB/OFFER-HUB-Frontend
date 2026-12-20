@@ -2,14 +2,9 @@
 
 import { useId } from "react";
 import { cn } from "@/lib/cn";
-import {
-  NEUMORPHIC_INPUT,
-  PRIMARY_BUTTON,
-  ACTION_BUTTON_SUBTLE,
-  ACTION_BUTTON_DEFAULT,
-  NEUMORPHIC_INSET,
-} from "@/lib/styles";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { NEUMORPHIC_INPUT, NEUMORPHIC_INSET } from "@/lib/styles";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { useBankAccountForm } from "@/hooks/useBankAccountForm";
 import type { BankAccount } from "@/lib/api/bank-accounts";
 
@@ -150,7 +145,7 @@ export function BankAccountForm({
               className={cn(
                 "w-7 h-7 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center justify-center",
                 step === 1
-                  ? "bg-primary text-white shadow-[0_2px_8px_rgba(20,154,155,0.35)]"
+                  ? "bg-primary text-white shadow-small"
                   : "bg-success/15 text-success hover:bg-success/25 cursor-pointer"
               )}
             >
@@ -162,7 +157,7 @@ export function BankAccountForm({
               className={cn(
                 "w-7 h-7 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center justify-center",
                 step === 2
-                  ? "bg-primary text-white shadow-[0_2px_8px_rgba(20,154,155,0.35)]"
+                  ? "bg-primary text-white shadow-small"
                   : "bg-background text-text-secondary opacity-60"
               )}
             >
@@ -197,8 +192,8 @@ export function BankAccountForm({
                     className={cn(
                       "p-3 rounded-xl text-left border transition-all duration-200 flex flex-col justify-between",
                       isSelected
-                        ? "border-primary bg-primary/5 shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
-                        : "border-transparent bg-white shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff] hover:border-border"
+                        ? "border-primary bg-primary/5 shadow-inset"
+                        : "border-transparent bg-surface shadow-small hover:border-border"
                     )}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -230,7 +225,7 @@ export function BankAccountForm({
               ))}
             </select>
 
-            {errors.country && <p className="mt-1 text-xs text-error">{errors.country}</p>}
+            {errors.country && <p className="mt-1 text-xs text-danger">{errors.country}</p>}
           </div>
 
           <div>
@@ -276,8 +271,8 @@ export function BankAccountForm({
                       className={cn(
                         "w-full p-3 rounded-xl text-left border transition-all duration-200 flex items-center justify-between gap-3",
                         isSelected
-                          ? "border-primary bg-primary/5 shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
-                          : "border-transparent bg-white shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff] hover:border-border"
+                          ? "border-primary bg-primary/5 shadow-inset"
+                          : "border-transparent bg-surface shadow-small hover:border-border"
                       )}
                     >
                       <div>
@@ -297,7 +292,7 @@ export function BankAccountForm({
                           isSelected ? "border-primary bg-primary" : "border-border"
                         )}
                       >
-                        {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-surface" />}
                       </div>
                     </button>
                   );
@@ -320,7 +315,7 @@ export function BankAccountForm({
               ))}
             </select>
 
-            {errors.rail && <p className="mt-1 text-xs text-error">{errors.rail}</p>}
+            {errors.rail && <p className="mt-1 text-xs text-danger">{errors.rail}</p>}
           </div>
         </div>
       )}
@@ -382,12 +377,12 @@ export function BankAccountForm({
                       ? "22-digit CBU or CVU"
                       : "Bank account number"
               }
-              className={cn(NEUMORPHIC_INPUT, errors.accountNumber && "ring-2 ring-error/50")}
+              className={cn(NEUMORPHIC_INPUT, errors.accountNumber && "ring-2 ring-danger/50")}
               aria-invalid={Boolean(errors.accountNumber)}
               aria-label={isPix ? "Pix Key" : rail === "SPEI_BITSO" ? "CLABE" : "Account number"}
             />
             {errors.accountNumber && (
-              <p className="mt-1.5 text-xs text-error">{errors.accountNumber}</p>
+              <p className="mt-1.5 text-xs text-danger">{errors.accountNumber}</p>
             )}
           </div>
 
@@ -415,11 +410,11 @@ export function BankAccountForm({
                         ? "e.g. Banco Galicia"
                         : "e.g. Bancolombia"
                 }
-                className={cn(NEUMORPHIC_INPUT, errors.bankName && "ring-2 ring-error/50")}
+                className={cn(NEUMORPHIC_INPUT, errors.bankName && "ring-2 ring-danger/50")}
                 aria-invalid={Boolean(errors.bankName)}
               />
               {errors.bankName && (
-                <p className="mt-1.5 text-xs text-error">{errors.bankName}</p>
+                <p className="mt-1.5 text-xs text-danger">{errors.bankName}</p>
               )}
             </div>
 
@@ -437,11 +432,11 @@ export function BankAccountForm({
                 maxLength={120}
                 onChange={(e) => setHolderName(e.target.value)}
                 placeholder="Full legal name of recipient"
-                className={cn(NEUMORPHIC_INPUT, errors.holderName && "ring-2 ring-error/50")}
+                className={cn(NEUMORPHIC_INPUT, errors.holderName && "ring-2 ring-danger/50")}
                 aria-invalid={Boolean(errors.holderName)}
               />
               {errors.holderName && (
-                <p className="mt-1.5 text-xs text-error">{errors.holderName}</p>
+                <p className="mt-1.5 text-xs text-danger">{errors.holderName}</p>
               )}
             </div>
           </div>
@@ -472,7 +467,7 @@ export function BankAccountForm({
                             onChange={(e) => handleDetailChange(key, e.target.value)}
                             className={cn(
                               SELECT_STYLES,
-                              detailError && "ring-2 ring-error/50"
+                              detailError && "ring-2 ring-danger/50"
                             )}
                             aria-invalid={Boolean(detailError)}
                           >
@@ -487,7 +482,7 @@ export function BankAccountForm({
                           />
                         </div>
                         {detailError && (
-                          <p className="mt-1.5 text-xs text-error">{detailError}</p>
+                          <p className="mt-1.5 text-xs text-danger">{detailError}</p>
                         )}
                       </div>
                     );
@@ -539,7 +534,7 @@ export function BankAccountForm({
                             onChange={(e) => handleDetailChange(key, e.target.value)}
                             className={cn(
                               SELECT_STYLES,
-                              detailError && "ring-2 ring-error/50"
+                              detailError && "ring-2 ring-danger/50"
                             )}
                             aria-invalid={Boolean(detailError)}
                           >
@@ -557,7 +552,7 @@ export function BankAccountForm({
                           />
                         </div>
                         {detailError && (
-                          <p className="mt-1.5 text-xs text-error">{detailError}</p>
+                          <p className="mt-1.5 text-xs text-danger">{detailError}</p>
                         )}
                       </div>
                     );
@@ -617,11 +612,11 @@ export function BankAccountForm({
                                   ? "e.g. 007 (Bancolombia)"
                                   : `Enter ${humanLabel.toLowerCase()}`
                         }
-                        className={cn(NEUMORPHIC_INPUT, detailError && "ring-2 ring-error/50")}
+                        className={cn(NEUMORPHIC_INPUT, detailError && "ring-2 ring-danger/50")}
                         aria-invalid={Boolean(detailError)}
                       />
                       {detailError && (
-                        <p className="mt-1.5 text-xs text-error">{detailError}</p>
+                        <p className="mt-1.5 text-xs text-danger">{detailError}</p>
                       )}
                     </div>
                   );
@@ -651,7 +646,7 @@ export function BankAccountForm({
       {submitError && (
         <div
           role="alert"
-          className="p-3 rounded-xl bg-error/10 border border-error/20 flex items-center gap-2 text-xs text-error"
+          className="p-3 rounded-xl bg-danger/10 border border-danger/20 flex items-center gap-2 text-xs text-danger"
         >
           <Icon path={ICON_PATHS.alertCircle} size="sm" className="shrink-0" />
           <span>{submitError}</span>
@@ -662,57 +657,51 @@ export function BankAccountForm({
       <div className="flex items-center justify-between gap-3 pt-2 border-t border-border/30">
         <div>
           {step === 2 ? (
-            <button
+            <Button
               type="button"
               onClick={handleBack}
               disabled={isSubmitting}
-              className={cn(ACTION_BUTTON_DEFAULT, "w-auto px-4 py-2.5 text-xs")}
+              variant="secondary"
+              size="sm"
+              iconLeft={<Icon path={ICON_PATHS.chevronLeft} size="sm" />}
             >
-              <Icon path={ICON_PATHS.chevronLeft} size="sm" />
               Previous
-            </button>
+            </Button>
           ) : onCancel ? (
-            <button
+            <Button
               type="button"
               onClick={onCancel}
               disabled={isSubmitting}
-              className={cn(ACTION_BUTTON_SUBTLE, "w-auto text-xs px-4 py-2.5")}
+              variant="secondary"
+              size="sm"
+              className="text-text-secondary hover:text-text-primary"
             >
               Cancel
-            </button>
+            </Button>
           ) : null}
         </div>
 
         <div>
           {step === 1 ? (
-            <button
+            <Button
               key="continue-button"
               type="button"
               onClick={handleContinue}
-              className={cn(PRIMARY_BUTTON, "py-2.5 px-6 text-xs justify-center")}
+              variant="secondary"
+              iconRight={<Icon path={ICON_PATHS.chevronRight} size="sm" />}
             >
               Continue to Details
-              <Icon path={ICON_PATHS.chevronRight} size="sm" />
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               key="submit-button"
               type="submit"
-              disabled={isSubmitting}
-              className={cn(PRIMARY_BUTTON, "py-2.5 px-6 text-xs justify-center font-bold")}
+              variant="secondary"
+              loading={isSubmitting}
+              iconLeft={<Icon path={ICON_PATHS.plus} size="sm" />}
             >
-              {isSubmitting ? (
-                <>
-                  <LoadingSpinner size="sm" />
-                  Adding account...
-                </>
-              ) : (
-                <>
-                  <Icon path={ICON_PATHS.plus} size="sm" />
-                  Add bank account
-                </>
-              )}
-            </button>
+              {isSubmitting ? "Adding account..." : "Add bank account"}
+            </Button>
           )}
         </div>
       </div>

@@ -15,7 +15,7 @@ const TONE_STYLES: Record<OrderCalloutTone, ToneStyles> = {
   primary: { border: "border-primary", bubble: "bg-primary/10", icon: "text-primary" },
   success: { border: "border-success", bubble: "bg-success/10", icon: "text-success" },
   warning: { border: "border-warning", bubble: "bg-warning/10", icon: "text-warning" },
-  error: { border: "border-error", bubble: "bg-error/10", icon: "text-error" },
+  error: { border: "border-danger", bubble: "bg-danger/10", icon: "text-danger" },
 };
 
 interface OrderStatusCalloutProps {

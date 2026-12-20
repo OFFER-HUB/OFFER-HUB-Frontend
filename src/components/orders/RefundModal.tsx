@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, PRIMARY_BUTTON, DANGER_BUTTON } from "@/lib/styles";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { computeRefundBreakdown, hasMilestoneBreakdown } from "@/lib/orders/refund-breakdown";
 import type { Milestone } from "@/types/order.types";
 import { formatUsdc } from "@/lib/money";
@@ -74,10 +76,10 @@ function RefundModalDialog({
   if (step === "breakdown") {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-        <div className={cn(NEUMORPHIC_CARD, "max-w-md w-full")}>
+        <Card className="max-w-md w-full">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 rounded-full bg-error/10 flex items-center justify-center">
-              <Icon path={ICON_PATHS.currency} size="md" className="text-error" />
+            <div className="w-12 h-12 rounded-full bg-danger/10 flex items-center justify-center">
+              <Icon path={ICON_PATHS.currency} size="md" className="text-danger" />
             </div>
             <h3 className="text-xl font-bold text-text-primary">Request Refund</h3>
           </div>
@@ -99,7 +101,7 @@ function RefundModalDialog({
               </span>
               <span className="font-semibold text-text-primary">{formatUsdc(-breakdown.earned)}</span>
             </div>
-            <div className="h-px bg-black/5 my-1" />
+            <div className="h-px bg-border-light my-1" />
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-text-primary">Refundable to you</span>
               <span className="text-lg font-bold text-primary">{formatUsdc(breakdown.refundable)}</span>
@@ -107,34 +109,36 @@ function RefundModalDialog({
           </div>
 
           <div className="flex gap-3">
-            <button
+            <Button
               type="button"
               onClick={onCancel}
               disabled={isProcessing}
-              className={cn(DANGER_BUTTON, "flex-1 justify-center")}
+              variant="secondary"
+              className="text-danger hover:text-danger-hover flex-1"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => setStep("reason")}
               disabled={isProcessing}
-              className={cn(PRIMARY_BUTTON, "flex-1 justify-center")}
+              variant="secondary"
+              className="flex-1"
             >
               Continue
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       </div>
     );
   }
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className={cn(NEUMORPHIC_CARD, "max-w-md w-full")}>
+      <Card className="max-w-md w-full">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-full bg-error/10 flex items-center justify-center">
-            <Icon path={ICON_PATHS.currency} size="md" className="text-error" />
+          <div className="w-12 h-12 rounded-full bg-danger/10 flex items-center justify-center">
+            <Icon path={ICON_PATHS.currency} size="md" className="text-danger" />
           </div>
           <h3 className="text-xl font-bold text-text-primary">Request Refund</h3>
         </div>
@@ -164,37 +168,32 @@ function RefundModalDialog({
           </div>
 
           {(validationError || error) && (
-            <div role="alert" className="rounded-xl bg-error/10 p-3 text-sm text-error">
+            <div role="alert" className="rounded-xl bg-danger/10 p-3 text-sm text-danger">
               {validationError ?? error}
             </div>
           )}
 
           <div className="flex gap-3">
-            <button
+            <Button
               type="button"
               onClick={showBreakdown ? () => setStep("breakdown") : onCancel}
               disabled={isProcessing}
-              className={cn(DANGER_BUTTON, "flex-1 justify-center")}
+              variant="secondary"
+              className="text-danger hover:text-danger-hover flex-1"
             >
               {showBreakdown ? "Back" : "Cancel"}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              disabled={isProcessing}
-              className={cn(PRIMARY_BUTTON, "flex-1 justify-center")}
+              variant="secondary"
+              loading={isProcessing}
+              className="flex-1"
             >
-              {isProcessing ? (
-                <>
-                  <LoadingSpinner size="sm" />
-                  <span>Processing...</span>
-                </>
-              ) : (
-                <span>Request Refund</span>
-              )}
-            </button>
+              {isProcessing ? "Processing..." : "Request Refund"}
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
     </div>
   );
 }

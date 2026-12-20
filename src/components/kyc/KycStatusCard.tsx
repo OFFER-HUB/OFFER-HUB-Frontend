@@ -3,7 +3,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, ACTION_BUTTON_DEFAULT } from "@/lib/styles";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { Toast } from "@/components/ui/Toast";
 import { useAuthStore } from "@/stores/auth-store";
@@ -48,13 +50,13 @@ function KycFormModal({ isOpen, existingProfile, onClose, onSaved }: KycFormModa
         aria-label="Close"
       />
 
-      <div
+      <Card
         ref={dialogRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={cn(NEUMORPHIC_CARD, "relative w-full max-w-2xl my-8 outline-none bg-white animate-scale-in")}
+        className="relative w-full max-w-2xl my-8 outline-none animate-scale-in"
       >
         <div className="flex items-start justify-between mb-5">
           <h2 id={titleId} className="text-lg font-bold text-text-primary">
@@ -66,10 +68,10 @@ function KycFormModal({ isOpen, existingProfile, onClose, onSaved }: KycFormModa
             aria-label="Close"
             className={cn(
               "w-9 h-9 flex items-center justify-center rounded-xl shrink-0 ml-3",
-              "text-text-secondary bg-white",
-              "shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]",
+              "text-text-secondary bg-surface",
+              "shadow-small",
               "hover:text-text-primary",
-              "active:shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]",
+              "active:shadow-inset",
               "transition-all duration-150"
             )}
           >
@@ -78,7 +80,7 @@ function KycFormModal({ isOpen, existingProfile, onClose, onSaved }: KycFormModa
         </div>
 
         <KycForm existingProfile={existingProfile} onSuccess={onSaved} onCancel={onClose} />
-      </div>
+      </Card>
     </div>,
     document.body
   );
@@ -146,7 +148,7 @@ export function KycStatusCard({ className }: KycStatusCardProps): React.JSX.Elem
   const isComplete = Boolean(profile?.blindpayTosId);
 
   return (
-    <div className={cn(NEUMORPHIC_CARD, className)}>
+    <Card className={className}>
       <div className="flex items-center justify-between mb-1 gap-3 flex-wrap">
         <h2 className="text-lg font-semibold text-text-primary flex items-center gap-2">
           <Icon path={ICON_PATHS.shield} size="md" className="text-primary" />
@@ -164,7 +166,7 @@ export function KycStatusCard({ className }: KycStatusCardProps): React.JSX.Elem
       </p>
 
       {loadError !== null ? (
-        <p role="alert" className="text-sm text-error">
+        <p role="alert" className="text-sm text-danger">
           {loadError}
         </p>
       ) : profile === undefined ? (
@@ -179,25 +181,28 @@ export function KycStatusCard({ className }: KycStatusCardProps): React.JSX.Elem
           <p className="mt-1 mb-4 text-sm text-text-secondary">
             Submit your information so BlindPay can verify your identity.
           </p>
-          <button
+          <Button
             type="button"
             onClick={() => setIsFormOpen(true)}
-            className={cn(ACTION_BUTTON_DEFAULT, "w-auto mx-auto px-4 py-2 text-xs cursor-pointer")}
+            variant="secondary"
+            size="sm"
+            iconLeft={<Icon path={ICON_PATHS.file} size="sm" />}
+            className="mx-auto"
           >
-            <Icon path={ICON_PATHS.file} size="sm" />
             Complete KYC
-          </button>
+          </Button>
         </div>
       ) : isComplete ? (
         <div className={cn(NEUMORPHIC_INSET, "rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap")}>
           <p className="text-sm text-text-primary">Your identity has been verified with BlindPay.</p>
-          <button
+          <Button
             type="button"
             onClick={() => setIsFormOpen(true)}
-            className={cn(ACTION_BUTTON_DEFAULT, "w-auto px-4 py-2 text-xs cursor-pointer")}
+            variant="secondary"
+            size="sm"
           >
             Edit information
-          </button>
+          </Button>
         </div>
       ) : (
         <div className={cn(NEUMORPHIC_INSET, "rounded-2xl p-4 flex flex-col gap-3")}>
@@ -206,29 +211,27 @@ export function KycStatusCard({ className }: KycStatusCardProps): React.JSX.Elem
             tab and brings you back here automatically once you accept.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
               type="button"
-              disabled={isStartingTos}
               onClick={handleAcceptTerms}
-              className={cn(ACTION_BUTTON_DEFAULT, "w-auto px-4 py-2 text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed")}
+              variant="secondary"
+              size="sm"
+              loading={isStartingTos}
+              iconLeft={<Icon path={ICON_PATHS.externalLink} size="sm" />}
             >
-              {isStartingTos ? (
-                <LoadingSpinner size="sm" />
-              ) : (
-                <Icon path={ICON_PATHS.externalLink} size="sm" />
-              )}
               Accept BlindPay&apos;s terms
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => setIsFormOpen(true)}
-              className={cn(ACTION_BUTTON_DEFAULT, "w-auto px-4 py-2 text-xs cursor-pointer")}
+              variant="secondary"
+              size="sm"
             >
               Edit information
-            </button>
+            </Button>
           </div>
           {tosError && (
-            <p role="alert" className="text-xs text-error">
+            <p role="alert" className="text-xs text-danger">
               {tosError}
             </p>
           )}
@@ -243,6 +246,6 @@ export function KycStatusCard({ className }: KycStatusCardProps): React.JSX.Elem
       />
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
-    </div>
+    </Card>
   );
 }

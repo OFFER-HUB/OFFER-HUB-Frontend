@@ -14,7 +14,8 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Toast } from "@/components/ui/Toast";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD, DANGER_BUTTON } from "@/lib/styles";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 
 export function SessionsManager(): React.JSX.Element {
   const token = useAuthStore((state) => state.token);
@@ -82,7 +83,7 @@ export function SessionsManager(): React.JSX.Element {
 
   return (
     <div className="space-y-6">
-      <div className={NEUMORPHIC_CARD}>
+      <Card>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div className="flex gap-2">
             {(["all", "desktop", "mobile", "tablet"] as const).map((type) => (
@@ -93,8 +94,8 @@ export function SessionsManager(): React.JSX.Element {
                 className={cn(
                   "px-3 py-1.5 text-sm font-medium rounded-xl transition-all duration-200 capitalize",
                   filter === type
-                    ? "bg-primary text-white shadow-[inset_2px_2px_4px_rgba(0,0,0,0.1)]"
-                    : "bg-background text-text-secondary shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff] hover:shadow-none"
+                    ? "bg-primary text-white shadow-small"
+                    : "bg-background text-text-secondary shadow-small"
                 )}
               >
                 {type}
@@ -103,13 +104,14 @@ export function SessionsManager(): React.JSX.Element {
           </div>
 
           {otherSessionsExist && (
-            <button
+            <Button
               type="button"
               onClick={() => setShowRevokeAllModal(true)}
-              className={cn(DANGER_BUTTON, "py-2 px-4 whitespace-nowrap")}
+              variant="secondary"
+              className="text-danger hover:text-danger-hover whitespace-nowrap"
             >
               Sign out all other sessions
-            </button>
+            </Button>
           )}
         </div>
 
@@ -129,7 +131,7 @@ export function SessionsManager(): React.JSX.Element {
             </p>
           )}
         </div>
-      </div>
+      </Card>
 
       <ConfirmationModal
         isOpen={showRevokeAllModal}

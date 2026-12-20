@@ -2,7 +2,8 @@
 
 import { useState, useCallback } from "react";
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET } from "@/lib/styles";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { STELLAR_EXPLORER_URL } from "@/config/wallet";
 import { ORDER_CLIPBOARD_MESSAGES } from "@/constants/order-messages";
@@ -53,12 +54,8 @@ export function EscrowDetailsCard({
   }, [contractId, onNotifyError, onNotifySuccess]);
 
   return (
-    <div
-      className={cn(
-        NEUMORPHIC_CARD,
-        "p-5 space-y-3.5 transition-all duration-200",
-        className
-      )}
+    <Card
+      className={cn("p-5 space-y-3.5 transition-all duration-200", className)}
       data-testid="escrow-details-card"
     >
       {/* Header Row: Title & Status Badge */}
@@ -67,7 +64,7 @@ export function EscrowDetailsCard({
           <div
             className={cn(
               "w-8 h-8 rounded-xl flex items-center justify-center text-primary shrink-0",
-              "bg-background shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff] dark:shadow-[inset_2px_2px_4px_#0a0f1a,inset_-2px_-2px_4px_#1e2a4a]"
+              "bg-background shadow-inset"
             )}
           >
             <Icon path={ICON_PATHS.lock} size="sm" className="text-primary" />
@@ -84,7 +81,7 @@ export function EscrowDetailsCard({
         <div
           className={cn(
             "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold shrink-0",
-            "bg-background shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff] dark:shadow-[inset_2px_2px_4px_#0a0f1a,inset_-2px_-2px_4px_#1e2a4a]",
+            "bg-background shadow-inset",
             isSettled
               ? "text-success"
               : displayStatus === "DISPUTED"
@@ -114,7 +111,7 @@ export function EscrowDetailsCard({
             className={cn(
               "p-2.5 rounded-xl transition-all",
               NEUMORPHIC_INSET,
-              "hover:shadow-[inset_3px_3px_6px_#cbd5e1,inset_-3px_-3px_6px_#ffffff]"
+              "active:shadow-inset"
             )}
           >
             <p
@@ -134,8 +131,8 @@ export function EscrowDetailsCard({
                 "flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all duration-200",
                 "bg-background text-text-primary",
                 copied
-                  ? "text-success shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
-                  : "shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff] hover:shadow-[1px_1px_2px_#d1d5db,-1px_-1px_2px_#ffffff] active:shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
+                  ? "text-success shadow-inset"
+                  : "shadow-small active:shadow-inset"
               )}
               title="Copy Smart Contract ID"
               aria-label="Copy smart contract address"
@@ -155,8 +152,8 @@ export function EscrowDetailsCard({
               className={cn(
                 "flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all duration-200",
                 "bg-background text-primary",
-                "shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff] hover:shadow-[1px_1px_2px_#d1d5db,-1px_-1px_2px_#ffffff]",
-                "active:shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
+                "shadow-small",
+                "active:shadow-inset"
               )}
               title="Inspect on Stellar Explorer"
             >
@@ -181,6 +178,6 @@ export function EscrowDetailsCard({
         </span>
         <span className="font-mono text-text-secondary/80">Automated settlement</span>
       </div>
-    </div>
+    </Card>
   );
 }

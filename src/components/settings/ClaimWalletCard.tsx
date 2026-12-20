@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { StellarWalletsKit } from "@creit.tech/stellar-wallets-kit";
 import { cn } from "@/lib/cn";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, PRIMARY_BUTTON } from "@/lib/styles";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { WalletAddress } from "@/components/ui/WalletAddress";
 import { WalletConnectModal } from "@/components/wallet/WalletConnectModal";
 import { useWalletKit } from "@/hooks/use-wallet-kit";
@@ -91,7 +93,7 @@ export function ClaimWalletCard(): React.JSX.Element {
   }
 
   return (
-    <div className={NEUMORPHIC_CARD}>
+    <Card>
       <h2 className="text-lg font-semibold text-text-primary mb-1 flex items-center gap-2">
         <Icon path={ICON_PATHS.shield} size="md" className="text-primary" />
         Claim Your Wallet
@@ -139,13 +141,14 @@ export function ClaimWalletCard(): React.JSX.Element {
                 <p className="text-sm text-text-secondary mb-3">
                   Choose the Stellar wallet that will hold the signing key from now on.
                 </p>
-                <button
+                <Button
                   type="button"
                   onClick={() => setIsModalOpen(true)}
-                  className={cn(PRIMARY_BUTTON, "w-full sm:w-auto")}
+                  variant="secondary"
+                  className="w-full sm:w-auto"
                 >
                   Connect wallet
-                </button>
+                </Button>
               </>
             ) : (
               <>
@@ -164,22 +167,22 @@ export function ClaimWalletCard(): React.JSX.Element {
               Approve a one-time signature proving the wallet is yours. OfferHub then submits the
               transfer to Stellar.
             </p>
-            <button
+            <Button
               type="button"
               onClick={handleClaim}
               disabled={address === null || token === null || isBusy}
-              aria-busy={isBusy}
-              className={cn(PRIMARY_BUTTON, "w-full flex items-center justify-center gap-2")}
+              variant="secondary"
+              fullWidth
+              loading={isBusy}
             >
-              {isBusy && <LoadingSpinner size="sm" />}
               {step === "idle" ? "Sign and transfer authority" : STEP_LABEL[step]}
-            </button>
+            </Button>
           </div>
 
           {blockingEscrows !== null && <EscrowBlocker escrows={blockingEscrows} />}
 
           {error !== null && (
-            <p role="alert" className="text-sm text-error px-1">
+            <p role="alert" className="text-sm text-danger px-1">
               {error}
             </p>
           )}
@@ -187,6 +190,6 @@ export function ClaimWalletCard(): React.JSX.Element {
       )}
 
       <WalletConnectModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
-    </div>
+    </Card>
   );
 }

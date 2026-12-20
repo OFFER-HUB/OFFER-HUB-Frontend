@@ -1,7 +1,9 @@
 "use client";
 
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, PRIMARY_BUTTON } from "@/lib/styles";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { StarRating } from "@/components/ui/StarRating";
 import { ReviewResponse, ReviewResponseForm } from "@/components/rating";
@@ -58,7 +60,7 @@ export function OrderReviewSection({
   onSubmitResponse,
 }: OrderReviewSectionProps): React.JSX.Element {
   return (
-    <section className={NEUMORPHIC_CARD}>
+    <Card as="section">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-text-primary">Review</h2>
@@ -68,14 +70,14 @@ export function OrderReviewSection({
         </div>
 
         {canLeaveReview ? (
-          <button
+          <Button
             type="button"
             onClick={onLeaveReview}
-            className={cn(PRIMARY_BUTTON, "justify-center")}
+            variant="secondary"
+            iconLeft={<Icon path={ICON_PATHS.star} size="sm" />}
           >
-            <Icon path={ICON_PATHS.star} size="sm" />
-            <span>Leave review</span>
-          </button>
+            Leave review
+          </Button>
         ) : null}
       </div>
 
@@ -100,7 +102,7 @@ export function OrderReviewSection({
             </div>
           </div>
 
-          <div className="mt-4 rounded-2xl bg-white/70 p-4">
+          <div className="mt-4 rounded-2xl bg-surface p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
               Order context
             </p>
@@ -127,6 +129,6 @@ export function OrderReviewSection({
           </p>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

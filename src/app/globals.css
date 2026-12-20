@@ -28,6 +28,13 @@
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-error: #ff0000;
+  --color-success-fg: #15803d;
+  --color-warning-fg: #b45309;
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+
+  /* Cards, panels and raised controls */
+  --color-surface: #ffffff;
 
   /* Status tones (docs/ui-states.md). Mixed so the text keeps 4.5:1 on its background */
   --color-tone-neutral-fg: color-mix(in srgb, var(--color-text-secondary) 70%, black);
@@ -44,11 +51,32 @@
   --color-tone-success-bg: color-mix(in srgb, var(--color-success) 12%, white);
 }
 
+/* The three elevations. raised: cards and panels. small: buttons and chips.
+   inset: inputs, list wells and the pressed state. */
+@utility shadow-raised {
+  --tw-shadow: var(--shadow-raised);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+@utility shadow-small {
+  --tw-shadow: var(--shadow-small);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+@utility shadow-inset {
+  --tw-shadow: var(--shadow-inset);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+
 /* Neumorphism shadows and custom properties */
 :root {
+  --shadow-raised: 6px 6px 12px #d1d5db, -6px -6px 12px #ffffff;
+  --shadow-small: 3px 3px 6px #d1d5db, -3px -3px 6px #ffffff;
+  --shadow-inset: inset 4px 4px 8px #d1d5db, inset -4px -4px 8px #ffffff;
+
   /* Light mode neumorphism */
-  --shadow-neumorphic-light: 6px 6px 12px #d1d5db, -6px -6px 12px #ffffff;
-  --shadow-neumorphic-inset-light: inset 4px 4px 8px #d1d5db, inset -4px -4px 8px #ffffff;
+  --shadow-neumorphic-light: var(--shadow-raised);
+  --shadow-neumorphic-inset-light: var(--shadow-inset);
 
   /* Dark mode neumorphism */
   --shadow-neumorphic-dark: 6px 6px 12px #0a0f1a, -6px -6px 12px #1e2a4a;
@@ -182,8 +210,16 @@ html:has(.app-no-scroll) body {
   --color-border-light: #1e293b;
   --color-background: #0f172a;
   --color-input: #162033;
-  --shadow-neumorphic-light: 6px 6px 12px #0b1220, -6px -6px 12px #182235;
-  --shadow-neumorphic-inset-light: inset 4px 4px 8px #0b1220, inset -4px -4px 8px #182235;
+  --color-surface: #162033;
+  --color-success-fg: #4ade80;
+  --color-warning-fg: #fbbf24;
+  --color-danger: #ef4444;
+  --color-danger-hover: #dc2626;
+  --shadow-raised: 6px 6px 12px #0b1220, -6px -6px 12px #182235;
+  --shadow-small: 3px 3px 6px #0b1220, -3px -3px 6px #182235;
+  --shadow-inset: inset 4px 4px 8px #0b1220, inset -4px -4px 8px #182235;
+  --shadow-neumorphic-light: var(--shadow-raised);
+  --shadow-neumorphic-inset-light: var(--shadow-inset);
   --color-tone-neutral-fg: color-mix(in srgb, var(--color-text-secondary) 65%, white);
   --color-tone-neutral-bg: color-mix(in srgb, var(--color-text-secondary) 20%, var(--color-background));
   --color-tone-warning-fg: color-mix(in srgb, var(--color-warning) 65%, white);

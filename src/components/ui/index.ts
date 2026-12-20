@@ -1,5 +1,5 @@
 export { AnimatedSection } from "./AnimatedSection";
-export { Button } from "./Button";
+export { Button, ButtonLink } from "./Button";
 export { Card } from "./Card";
 export { Container } from "./Container";
 export { FormInput, type FormInputProps } from "./FormInput";

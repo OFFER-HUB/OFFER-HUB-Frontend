@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD } from "@/lib/styles";
+import { Card } from "@/components/ui/Card";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { toDisplayStatus } from "@/constants/status-map";
@@ -47,7 +47,7 @@ export function OrderSummaryHeader({
   };
 
   return (
-    <div className={cn(NEUMORPHIC_CARD, "p-6 sm:p-8")}>
+    <Card className="sm:p-8">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -60,7 +60,7 @@ export function OrderSummaryHeader({
               onClick={handleCopyId}
               className={cn(
                 "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono text-text-secondary",
-                "bg-background shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
+                "bg-background shadow-small",
                 "hover:text-text-primary transition-colors"
               )}
               title="Copy Order ID"
@@ -81,7 +81,7 @@ export function OrderSummaryHeader({
                 disabled={isRefreshing}
                 className={cn(
                   "inline-flex items-center justify-center w-6 h-6 rounded-full text-text-secondary",
-                  "bg-background shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
+                  "bg-background shadow-small",
                   "hover:text-text-primary transition-colors disabled:opacity-60"
                 )}
                 title="Refresh order"
@@ -95,12 +95,12 @@ export function OrderSummaryHeader({
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight leading-snug">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight leading-snug">
             {order.title}
           </h1>
         </div>
 
-        <div className="flex items-center justify-between md:justify-end gap-6 pt-4 md:pt-0 border-t md:border-t-0 border-black/5">
+        <div className="flex items-center justify-between md:justify-end gap-6 pt-4 md:pt-0 border-t md:border-t-0 border-border-light">
           <div className="text-left md:text-right">
             <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">Order Amount</p>
             <p className="text-2xl sm:text-3xl font-extrabold text-primary font-mono tracking-tight whitespace-nowrap">
@@ -113,6 +113,6 @@ export function OrderSummaryHeader({
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
