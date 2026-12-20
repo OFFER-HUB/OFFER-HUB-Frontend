@@ -29,10 +29,6 @@ function order(overrides: Partial<Order> = {}): Order {
   };
 }
 
-function setVisibility(state: DocumentVisibilityState) {
-  Object.defineProperty(document, "visibilityState", { value: state, configurable: true });
-}
-
 /** Flushes pending microtasks (the resolved-promise chains inside the hook's effects). */
 async function flush() {
   await act(async () => {
@@ -41,10 +37,9 @@ async function flush() {
   });
 }
 
-describe("useOrderData — background polling and manual refresh", () => {
+describe("useOrderData — refetch", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    setVisibility("visible");
     useAuthStore.setState({ token: "tok", isAuthenticated: true, hasHydrated: true } as any);
     (getOrderById as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(order());
   });
@@ -54,60 +49,58 @@ describe("useOrderData — background polling and manual refresh", () => {
     vi.clearAllMocks();
   });
 
-  it("polls again after the interval elapses, so the other party's changes show up without a page reload", async () => {
+  it("never reads the order twice at once: calls during a read share one more read after it", async () => {
     const { result } = renderHook(() => useOrderData("ord_1"));
     await flush();
-
-    expect(result.current.order).not.toBeNull();
     expect(getOrderById).toHaveBeenCalledTimes(1);
 
-    (getOrderById as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(
-      order({ status: "DELIVERED" }),
-    );
-
-    await act(async () => {
-      vi.advanceTimersByTime(15_000);
-    });
-    await flush();
-
-    expect(getOrderById).toHaveBeenCalledTimes(2);
-    expect(result.current.order?.status).toBe("DELIVERED");
-  });
-
-  it("does not poll while the tab is hidden", async () => {
-    const { result } = renderHook(() => useOrderData("ord_1"));
-    await flush();
-    expect(result.current.order).not.toBeNull();
-    expect(getOrderById).toHaveBeenCalledTimes(1);
-
-    setVisibility("hidden");
+    let finish!: (value: Order) => void;
+    vi.mocked(getOrderById).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    vi.mocked(getOrderById).mockResolvedValueOnce(order({ status: "DELIVERED" }));
+    let all!: Promise<unknown>;
     act(() => {
-      document.dispatchEvent(new Event("visibilitychange"));
+      all = Promise.all([result.current.refetch(), result.current.refetch(), result.current.refetch()]);
     });
+    expect(getOrderById).toHaveBeenCalledTimes(2);
 
     await act(async () => {
-      vi.advanceTimersByTime(60_000);
+      finish(order());
+      await all;
     });
-    await flush();
-
-    // The interval itself is torn down on hide — no calls should have landed.
-    expect(getOrderById).toHaveBeenCalledTimes(1);
+    expect(getOrderById).toHaveBeenCalledTimes(3);
+    expect(result.current.order?.status).toBe("DELIVERED");
+    expect(result.current.isRefetching).toBe(false);
   });
 
-  it("stops polling once the order is CLOSED — nothing left to refresh", async () => {
-    (getOrderById as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(order({ status: "CLOSED" }));
+  it("a read that started before an action doesn't undo its result", async () => {
     const { result } = renderHook(() => useOrderData("ord_1"));
     await flush();
 
-    expect(result.current.order?.status).toBe("CLOSED");
-    expect(getOrderById).toHaveBeenCalledTimes(1);
-
-    await act(async () => {
-      vi.advanceTimersByTime(60_000);
+    let finish!: (value: Order) => void;
+    vi.mocked(getOrderById).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.refetch();
     });
+    act(() => result.current.setOrder(order({ status: "CANCELLED" })));
+    await act(async () => {
+      finish(order());
+      await pending;
+    });
+    expect(result.current.order?.status).toBe("CANCELLED");
+  });
+
+  it("a failed refetch rejects, keeps the order and lets the next one through", async () => {
+    const { result } = renderHook(() => useOrderData("ord_1"));
     await flush();
 
-    expect(getOrderById).toHaveBeenCalledTimes(1);
+    vi.mocked(getOrderById).mockRejectedValueOnce(new Error("offline"));
+    await act(async () => {
+      await expect(result.current.refetch()).rejects.toThrow("offline");
+    });
+    expect(result.current.order).not.toBeNull();
+    await act(async () => result.current.refetch());
+    expect(result.current.isRefetching).toBe(false);
   });
 
   it("refetch() flips isRefetching on and back off, for the manual refresh button's spinner", async () => {

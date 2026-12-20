@@ -5,8 +5,11 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { WorkspaceHeader } from "@/components/workspace";
 import { MODE_LABEL } from "@/constants/glossary";
 import { toDisplayStatus } from "@/constants/status-map";
+import type { LiveMode } from "@/hooks/useOrderLiveUpdates";
 import type { ViewerRole } from "@/lib/orders/next-step";
 import type { Order } from "@/types/order.types";
+import { OrderHeaderMenu } from "./OrderHeaderMenu";
+import { OrderLiveIndicator } from "./OrderLiveIndicator";
 
 const COPIED_MS = 2000;
 
@@ -45,9 +48,21 @@ interface OrderWorkspaceHeaderProps {
   order: Order;
   viewer: ViewerRole | null;
   counterpartName: string;
+  liveMode: LiveMode;
+  lastUpdatedAt: Date | null;
+  onRefresh: () => void;
+  isRefreshing: boolean;
 }
 
-export function OrderWorkspaceHeader({ order, viewer, counterpartName }: OrderWorkspaceHeaderProps): React.JSX.Element {
+export function OrderWorkspaceHeader({
+  order,
+  viewer,
+  counterpartName,
+  liveMode,
+  lastUpdatedAt,
+  onRefresh,
+  isRefreshing,
+}: OrderWorkspaceHeaderProps): React.JSX.Element {
   const mode = MODE_LABEL[viewer === "seller" ? "freelancer" : "client"].toLowerCase();
   return (
     <WorkspaceHeader
@@ -61,6 +76,17 @@ export function OrderWorkspaceHeader({ order, viewer, counterpartName }: OrderWo
         </>
       }
       badge={<StatusBadge kind="order" status={toDisplayStatus(order)} />}
+      actions={
+        lastUpdatedAt && (
+          <OrderLiveIndicator
+            mode={liveMode}
+            lastUpdatedAt={lastUpdatedAt}
+            version={`${order.status} ${order.updatedAt}`}
+            isRefreshing={isRefreshing}
+          />
+        )
+      }
+      menu={<OrderHeaderMenu onRefresh={onRefresh} isRefreshing={isRefreshing} />}
     />
   );
 }

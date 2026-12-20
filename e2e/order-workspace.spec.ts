@@ -61,3 +61,35 @@ test.describe("order workspace at 390px", () => {
     await expect(page.getByText("Nothing was charged.")).toBeVisible();
   });
 });
+
+/** The other side acts: an event of the order's stream, and no click. */
+test("the page shows a delivery as soon as the stream announces it", async ({ page }) => {
+  await openOrder(page, "buyer", { status: "IN_PROGRESS", deliveryDueAt: inDays(3) });
+  await expect(page.getByText(/^Updated just now/)).toBeVisible();
+
+  await page.route(`**/api/v1/orders/${ORDER_ID}`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ data: buildOrder({ metadata: {}, status: "DELIVERED", revisionsUsed: 0, reviewEndsAt: inDays(4) }) }),
+    })
+  );
+  await page.route(`**/api/v1/orders/${ORDER_ID}/stream?*`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/event-stream",
+      body: `event: order\ndata: ${JSON.stringify({ type: "delivery.submitted", orderId: ORDER_ID, status: "DELIVERED" })}\n\n`,
+    })
+  );
+  // Coming back to the tab opens the stream again
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByRole("heading", { name: "Your move: review Delivery #1" })).toBeVisible();
+});
+
+test("the order can still be refreshed by hand, from the menu", async ({ page }) => {
+  await openOrder(page, "buyer", { status: "IN_PROGRESS", deliveryDueAt: inDays(3) });
+  await page.getByRole("button", { name: "Order options" }).click();
+  await page.route(`**/api/v1/orders/${ORDER_ID}`, (route) => route.abort());
+  await page.getByRole("menuitem", { name: "Refresh now" }).click();
+  await expect(page.getByText("Could not refresh the order. Try again.")).toBeVisible();
+});
