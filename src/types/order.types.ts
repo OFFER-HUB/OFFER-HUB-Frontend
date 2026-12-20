@@ -39,6 +39,32 @@ export const COMPLETED_ORDER_STATUSES: ReadonlySet<OrderStatus> = new Set<OrderS
   'CLOSED',
 ]);
 
+/** The side of the order that has to act, as the API names it. */
+export type OrderNextActor = 'BUYER' | 'SELLER' | 'NONE';
+
+/** What that side has to do. */
+export type OrderNextAction =
+  | 'PAY'
+  | 'FINISH_FUNDING'
+  | 'DELIVER'
+  | 'REVIEW_DELIVERY'
+  | 'CLAIM_PAYMENT'
+  | 'REQUEST_LATE_REFUND'
+  | 'SUBMIT_REVISION'
+  | 'RESPOND_DISPUTE'
+  | 'AWAIT_ARBITER'
+  | 'SIGN_PAYOUT'
+  | 'NONE';
+
+/** The dispute of an order, as the order itself carries it. */
+export interface OrderDisputeSummary {
+  id: string;
+  status: string;
+  openedBy: 'BUYER' | 'SELLER';
+  responseDueAt?: string | null;
+  respondentFirstActivityAt?: string | null;
+}
+
 export type OrderSource = 'DIRECT' | 'SERVICE' | 'APPLICATION';
 
 /** Either side of an order, as embedded in the order payload. */
@@ -82,6 +108,16 @@ export interface Order {
   claimable?: boolean;
   /** When an unpaid order expires. Null once it is paid or cancelled; missing on older API versions. */
   paymentDueAt?: string | null;
+  deliveryDueAt?: string | null;
+  reviewEndsAt?: string | null;
+  revisionDueAt?: string | null;
+  /** Who acts next, what they do and until when. Missing on older API versions: see `resolveNextStep`. */
+  nextActor?: OrderNextActor;
+  nextAction?: OrderNextAction;
+  nextActionDueAt?: string | null;
+  /** Rounds of changes the client already asked for. */
+  revisionsUsed?: number;
+  dispute?: OrderDisputeSummary | null;
   createdAt: string;
   updatedAt: string;
   buyer?: OrderParticipant;

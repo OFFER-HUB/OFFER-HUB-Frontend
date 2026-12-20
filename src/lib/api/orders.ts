@@ -70,8 +70,10 @@ export async function getOrderById(token: string, orderId: string): Promise<Orde
   });
 
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error?.message || "Failed to fetch order");
+    const body = await response.json().catch(() => null);
+    const error: Error & { status?: number } = new Error(body?.error?.message || "Failed to fetch order");
+    error.status = response.status;
+    throw error;
   }
 
   const data = await response.json();
