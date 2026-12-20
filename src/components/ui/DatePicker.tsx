@@ -13,6 +13,9 @@ interface DatePickerProps {
   className?: string;
   placeholder?: string;
   "aria-label"?: string;
+  /** Focus left the picker, calendar included. */
+  onBlur?: () => void;
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -29,6 +32,8 @@ export function DatePicker({
   className,
   placeholder = "Select a date",
   "aria-label": ariaLabel,
+  onBlur,
+  ref,
 }: DatePickerProps): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(() => {
@@ -136,8 +141,15 @@ export function DatePicker({
   const days = getDaysInMonth(currentMonth);
 
   return (
-    <div ref={containerRef} className="relative">
+    <div
+      ref={containerRef}
+      className="relative"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) onBlur?.();
+      }}
+    >
       <button
+        ref={ref}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label={ariaLabel && `${ariaLabel}: ${value ? formatDisplayDate(value) : placeholder}`}

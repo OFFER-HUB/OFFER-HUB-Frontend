@@ -12,34 +12,10 @@ export type OfferStatus =
   | "COMPLETED"
   | "EXPIRED";
 
-export interface Attachment {
-  id: string;
-  file: File;
-  preview?: string;
-  type: "image" | "document";
-  displaySize?: number;
-}
-
 export interface OfferAttachmentData {
   name: string;
   size: number;
   type: "image" | "document";
-}
-
-export interface OfferFormData {
-  title: string;
-  description: string;
-  budget: string;
-  category: string;
-  deadline: string;
-}
-
-export interface FormErrors {
-  title?: string;
-  description?: string;
-  budget?: string;
-  category?: string;
-  deadline?: string;
 }
 
 export interface Applicant {

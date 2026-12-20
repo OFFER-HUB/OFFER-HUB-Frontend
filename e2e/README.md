@@ -10,6 +10,7 @@ npm run test:e2e        # starts its own dev server on port 3100
 |------|----------------------|
 | `full-flow.spec.ts` | Wallet sign-in (1), escrow create + fund (2), seller delivery (3), buyer opens a dispute (4), admin split resolution (5) |
 | `escrow-signing.spec.ts` | Release signing: approve, reject, expired XDR, wallet not connected |
+| `post-job.spec.ts` | Posting a job with its scope at 390px, the budget minimum, and the locked edit form |
 
 CI runs it on every pull request (`.github/workflows/e2e.yml`) and publishes a summary plus the HTML report as the `playwright-report` artifact.
 

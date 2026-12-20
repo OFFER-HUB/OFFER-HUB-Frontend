@@ -51,7 +51,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: [
-      "src/components/{orders,escrow,payout,kyc,bank-accounts,settings,workspace,service-requests}/**/*.{ts,tsx}",
+      "src/components/{orders,escrow,payout,kyc,bank-accounts,settings,workspace,service-requests,jobs}/**/*.{ts,tsx}",
       "src/app/app/orders/**/*.{ts,tsx}",
       "src/app/labs/workspace/**/*.{ts,tsx}",
     ],
@@ -61,7 +61,7 @@ export default tseslint.config(
   },
   {
     files: [
-      "src/components/{orders,escrow,payout,kyc,bank-accounts,workspace,service-requests}/**/*.{ts,tsx}",
+      "src/components/{orders,escrow,payout,kyc,bank-accounts,workspace,service-requests,jobs}/**/*.{ts,tsx}",
       "src/app/app/orders/**/*.{ts,tsx}",
       "src/app/labs/workspace/**/*.{ts,tsx}",
     ],
