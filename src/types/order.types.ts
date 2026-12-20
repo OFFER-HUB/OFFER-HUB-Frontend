@@ -92,6 +92,17 @@ export interface OrderEscrow {
   fundedAt?: string | null;
   /** Set when the escrow paid the seller, including dispute and milestone splits. */
   releasedAt?: string | null;
+  refundedAt?: string | null;
+}
+
+/** What both sides agreed on when the order was created. It never changes. */
+export interface OrderScope {
+  deliverables: string[];
+  acceptanceCriteria: { id: string; text: string }[];
+  revisionsIncluded: number;
+  reviewDays: number;
+  deliveryDays: number;
+  createdAt: string;
 }
 
 export interface Order {
@@ -121,8 +132,8 @@ export interface Order {
   deliveredAt?: string | null;
   /** Rounds of changes the client already asked for. */
   revisionsUsed?: number;
-  /** What was agreed. Only the part this app reads. */
-  scope?: { revisionsIncluded?: number } | null;
+  /** Null on orders from before scopes were recorded. */
+  scope?: OrderScope | null;
   /** The contract was created but the payment never arrived. Missing on older API versions. */
   fundingStalled?: boolean;
   dispute?: OrderDisputeSummary | null;

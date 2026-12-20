@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ClampedText } from "@/components/ui/ClampedText";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ANSWER_COPY } from "@/constants/service-requests-copy";
-import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { formatUsdc } from "@/lib/money";
@@ -22,25 +21,10 @@ interface ServiceRequestCardProps {
 
 /** One request, as the freelancer sees it. */
 export function ServiceRequestCard({ request, onAccept, onDecline }: ServiceRequestCardProps): React.JSX.Element {
-  const [isOpen, setIsOpen] = useState(false);
   const { service, client, requirements } = request;
   const clientName = getMarketplaceUserDisplayName(client, "Client");
   const status = requestStatus(request);
   const isWaiting = status === "REQUESTED";
-  const textRef = useRef<HTMLParagraphElement>(null);
-  const [isCut, setIsCut] = useState(false);
-
-  // How many lines the text takes depends on the width, so it is measured
-  useEffect(() => {
-    if (isOpen) return undefined;
-    const measure = (): void => {
-      const text = textRef.current;
-      if (text) setIsCut(text.scrollHeight > text.clientHeight + 1);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [isOpen, requirements]);
 
   return (
     <Card as="article" aria-label={`${clientName}: ${service.title}`} className="space-y-4">
@@ -55,21 +39,7 @@ export function ServiceRequestCard({ request, onAccept, onDecline }: ServiceRequ
         {isWaiting ? <RequestCountdown expiresAt={request.expiresAt} /> : <StatusBadge kind="request" status={status} />}
       </div>
 
-      <div>
-        <p ref={textRef} className={cn("whitespace-pre-wrap break-words text-body text-text-primary", !isOpen && "line-clamp-3")}>
-          {requirements}
-        </p>
-        {isCut && (
-          <button
-            type="button"
-            aria-expanded={isOpen}
-            onClick={() => setIsOpen(!isOpen)}
-            className="inline-flex min-h-11 cursor-pointer items-center text-helper font-semibold text-primary hover:underline"
-          >
-            {isOpen ? "Read less" : "Read more"}
-          </button>
-        )}
-      </div>
+      <ClampedText lines={3}>{requirements}</ClampedText>
 
       {request.proposedDeadline && (
         <p className="text-helper text-text-secondary">{ANSWER_COPY.wantedBy(formatDate(request.proposedDeadline))}</p>

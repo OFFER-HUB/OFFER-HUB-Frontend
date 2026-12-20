@@ -5,6 +5,7 @@ import { ORDER_PANELS, type ActionCode, type PanelViewer } from "@/constants/ord
 import type { PanelState } from "@/lib/orders/panel-state";
 import type { Order, OrderStatus } from "@/types/order.types";
 
+const SCOPE = { deliverables: [], acceptanceCriteria: [], revisionsIncluded: 2, reviewDays: 5, deliveryDays: 7, createdAt: "2026-01-01T00:00:00.000Z" };
 const NOW = new Date("2026-11-25T10:00:00Z");
 const at = (hours: number) => new Date(NOW.getTime() + hours * 3_600_000).toISOString();
 
@@ -23,7 +24,7 @@ const BASE: Partial<Order> = {
   feeBreakdown: { payoutAmount: "285.00" } as Order["feeBreakdown"],
 };
 
-const DELIVERED = { revisionsUsed: 1, scope: { revisionsIncluded: 2 }, reviewEndsAt: at(102) };
+const DELIVERED = { revisionsUsed: 1, scope: SCOPE, reviewEndsAt: at(102) };
 
 /** One order for every state. */
 const ORDERS: Record<PanelState, Partial<Order>> = {

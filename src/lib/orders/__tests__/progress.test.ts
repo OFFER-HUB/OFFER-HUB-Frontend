@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { resolveOrderProgress } from "@/lib/orders/progress";
 import type { Order, OrderStatus } from "@/types/order.types";
 
+const SCOPE = { deliverables: [], acceptanceCriteria: [], revisionsIncluded: 2, reviewDays: 5, deliveryDays: 7, createdAt: "2026-01-01T00:00:00.000Z" };
 const order = (status: OrderStatus, rest: Partial<Order> = {}): Order => ({ status, ...rest }) as Order;
 const funded = { escrow: { id: "e", status: "FUNDED", fundedAt: "d" } };
 const delivered = { ...funded, reviewEndsAt: "d" };
-const inRevision = { ...funded, reviewEndsAt: null, revisionsUsed: 1, scope: { revisionsIncluded: 2 } };
+const inRevision = { ...funded, reviewEndsAt: null, revisionsUsed: 1, scope: SCOPE };
 
 const FUNDING = [order("ORDER_CREATED"), order("ESCROW_CREATING"), order("ESCROW_FUNDING"), order("ESCROW_FUNDED", funded), order("IN_PROGRESS", funded)];
 const DELIVERY = order("DELIVERED", delivered);

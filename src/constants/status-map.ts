@@ -1,3 +1,4 @@
+import type { DeliveryStatus } from "@/types/delivery.types";
 import type { ApplicationStatus } from "@/types/application.types";
 import type { OfferStatus } from "@/types/client-offer.types";
 import type { Order, OrderStatus } from "@/types/order.types";
@@ -8,7 +9,7 @@ import type { ServiceRequestStatus } from "@/types/service.types";
  * Spec: docs/ui-states.md. Change both in the same pull request.
  */
 export type Tone = "neutral" | "warning" | "info" | "primary" | "danger" | "success";
-export type StatusKind = "order" | "job" | "proposal" | "request";
+export type StatusKind = "order" | "job" | "proposal" | "request" | "delivery";
 export type StatusRole = "client" | "freelancer";
 
 export interface StatusEntry {
@@ -252,11 +253,40 @@ export const REQUEST_STATUS: Record<ServiceRequestStatus, StatusEntry> = {
 /** What a status this build does not know looks like. The raw value never reaches the screen. */
 export const UNKNOWN_STATUS: StatusEntry = entry("Updating…", "neutral", "", "");
 
+export const DELIVERY_STATUS: Record<DeliveryStatus, StatusEntry> = {
+  SUBMITTED: entry(
+    "Awaiting review",
+    "warning",
+    "Review this delivery before the review time ends.",
+    "Waiting for the client to review this delivery."
+  ),
+  CHANGES_REQUESTED: entry(
+    "Changes requested",
+    "info",
+    "You asked for changes. They come in the next delivery.",
+    "Read the changes the client asked for and deliver again."
+  ),
+  APPROVED: entry("Approved", "success", "You approved this delivery.", "The client approved this delivery."),
+  AUTO_APPROVED: entry(
+    "Claimed after review window",
+    "success",
+    "The review time ended without an answer, so the freelancer claimed the payment.",
+    "The review time ended without an answer and you claimed the payment."
+  ),
+  DISPUTED: entry(
+    "In dispute",
+    "danger",
+    "This delivery is part of an open dispute.",
+    "This delivery is part of an open dispute."
+  ),
+};
+
 const STATUS_MAPS: Record<StatusKind, Readonly<Record<string, StatusEntry>>> = {
   order: ORDER_STATUS,
   job: JOB_STATUS,
   proposal: PROPOSAL_STATUS,
   request: REQUEST_STATUS,
+  delivery: DELIVERY_STATUS,
 };
 
 const warned = new Set<string>();

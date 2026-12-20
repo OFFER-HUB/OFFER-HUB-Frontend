@@ -48,3 +48,22 @@ export function attachmentProblem(file: { name: string; size: number }): string 
   }
   return null;
 }
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ["KB", "MB", "GB"];
+  let size = bytes / 1024;
+  let unit = 0;
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024;
+    unit += 1;
+  }
+  return `${parseFloat(size.toFixed(1))} ${units[unit]}`;
+}
+
+/** "brand-kit-for-the-…al-version.zip": the start and the end, where names differ. */
+export function truncateMiddle(name: string, max: number): string {
+  if (name.length <= max) return name;
+  const tail = Math.floor((max - 1) / 2);
+  return `${name.slice(0, max - 1 - tail)}…${name.slice(-tail)}`;
+}
