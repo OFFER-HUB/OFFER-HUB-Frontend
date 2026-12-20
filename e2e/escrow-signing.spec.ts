@@ -13,7 +13,7 @@ const FAKE_XDR = "AAAAAgAAAABTest...";
 
 async function openReleaseFundsModal(page: import("@playwright/test").Page) {
   await page.goto(`/app/orders/${ORDER_ID}`);
-  await page.getByRole("button", { name: "Release Funds" }).click();
+  await page.getByRole("button", { name: /^Approve & release \$/ }).click();
   await page.getByRole("button", { name: "Confirm" }).click();
 }
 

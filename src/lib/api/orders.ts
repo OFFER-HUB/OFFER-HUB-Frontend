@@ -80,21 +80,6 @@ export async function getOrderById(token: string, orderId: string): Promise<Orde
   return data.data || data;
 }
 
-export async function reserveFunds(token: string, orderId: string): Promise<Order> {
-  const response = await fetch(`${API_URL}/orders/${orderId}/reserve`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error?.message || "Failed to reserve funds");
-  }
-
-  const data = await response.json();
-  return data.data || data;
-}
-
 export async function cancelOrder(token: string, orderId: string): Promise<Order> {
   const response = await fetch(`${API_URL}/orders/${orderId}/cancel`, {
     method: "POST",

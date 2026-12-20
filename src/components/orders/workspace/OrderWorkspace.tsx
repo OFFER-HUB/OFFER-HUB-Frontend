@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ORDER_CONFIRM_PROMPTS } from "@/constants/order-messages";
+import type { ActionCode } from "@/constants/order-panels";
 import { resolveOrderStep } from "@/constants/order-steps";
 import { ROLE_LABEL } from "@/constants/glossary";
-import { BuyerActionPanel } from "@/components/orders/BuyerActionPanel";
 import { MilestonePaymentStatusCard } from "@/components/orders/MilestonePaymentStatusCard";
 import { OrderDeliverablesCard } from "@/components/orders/OrderDeliverablesCard";
 import { OrderDescriptionCard } from "@/components/orders/OrderDescriptionCard";
@@ -14,9 +15,9 @@ import { OrderNotFoundCard } from "@/components/orders/OrderNotFoundCard";
 import { OrderProgressStepper } from "@/components/orders/OrderProgressStepper";
 import { OrderReviewSection } from "@/components/orders/OrderReviewSection";
 import { OrderStatusBanner } from "@/components/orders/OrderStatusBanner";
-import { SellerStatusPanel } from "@/components/orders/SellerStatusPanel";
 import { PayoutStatusCard } from "@/components/payout/PayoutStatusCard";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { WorkspaceLayout } from "@/components/workspace";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useOrderActions } from "@/hooks/useOrderActions";
@@ -27,6 +28,7 @@ import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { resolveNextStep, type ViewerRole } from "@/lib/orders/next-step";
 import { useAuthStore } from "@/stores/auth-store";
 import { OrderActionBanner, type OrderActionHandlers } from "./OrderActionBanner";
+import { OrderActionPanel } from "./OrderActionPanel";
 import { OrderAsideSummary } from "./OrderAsideSummary";
 import { OrderDeadlineCard } from "./OrderDeadlineCard";
 import { OrderMoneyCard } from "./OrderMoneyCard";
@@ -56,7 +58,9 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
     onRefundRequested: modals.closeRefundModal,
     onReviewSubmitted: modals.holdReviewModalOpen,
   });
-  const isExternalWallet = useAuthStore((s) => s.user?.wallet?.type === "EXTERNAL") && roles.isBuyer;
+  const needsWallet = useAuthStore((s) => s.user?.wallet?.type !== "EXTERNAL");
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
+  const [lastAction, setLastAction] = useState<ActionCode | null>(null);
 
   const viewer: ViewerRole | null = roles.isBuyer ? "buyer" : roles.isSeller ? "seller" : null;
   const step = order ? resolveNextStep(order, viewer) : null;
@@ -93,21 +97,40 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
   );
   const disputeId = order.dispute?.id;
 
+  const openDispute = disputeId
+    ? () => router.push(`${roles.isSeller ? "/app/freelancer/disputes" : "/app/disputes"}/${disputeId}`)
+    : undefined;
+  const lockPayment = (): void =>
+    void (order.status === "ESCROW_FUNDING" ? actions.handleFundEscrow() : actions.handleCreateEscrow());
+  const getWallet = (): void => router.push("/app/settings");
+  const counterpartyId = roles.counterparty?.id;
+
+  // REQUEST_CHANGES, CLAIM_PAYMENT, WITHDRAW and VIEW_RECEIPT have no flow yet, so the panel leaves them out
+  const panelHandlers: Partial<Record<ActionCode, () => void>> = {
+    LOCK_PAYMENT: lockPayment,
+    RETRY_FUNDING: lockPayment,
+    CANCEL_ORDER: () => setIsCancelOpen(true),
+    // Delivering again after changes needs its own flow: the contract takes this signature once
+    SUBMIT_DELIVERY:
+      order.status === "REVISION_REQUESTED" ? undefined : () => void actions.handleMarkCompleted(),
+    APPROVE_RELEASE: modals.openReleaseModal,
+    REQUEST_REFUND: modals.openRefundModal,
+    CANCEL_LATE: modals.openRefundModal,
+    OPEN_DISPUTE: modals.openDisputeModal,
+    RESPOND_DISPUTE: openDispute,
+    MESSAGE: counterpartyId ? () => router.push(`/app/chat?userId=${counterpartyId}`) : undefined,
+    LEAVE_REVIEW: roles.canLeaveReview ? modals.openReviewModal : undefined,
+    CLAIM_WALLET: getWallet,
+  };
+  const available = new Set((Object.keys(panelHandlers) as ActionCode[]).filter((code) => panelHandlers[code]));
+
   const handlers: OrderActionHandlers = {
-    PAY:
-      order.status === "ORDER_CREATED" && !isExternalWallet
-        ? () => void actions.handleReserveFunds()
-        : () => void actions.handleCreateEscrow(),
-    FINISH_FUNDING:
-      order.status === "ESCROW_FUNDING"
-        ? () => void actions.handleFundEscrow()
-        : () => void actions.handleCreateEscrow(),
+    PAY: lockPayment,
+    FINISH_FUNDING: lockPayment,
     DELIVER: () => void actions.handleMarkCompleted(),
     REVIEW_DELIVERY: modals.openReleaseModal,
     REQUEST_LATE_REFUND: modals.openRefundModal,
-    RESPOND_DISPUTE: disputeId
-      ? () => router.push(`${roles.isSeller ? "/app/freelancer/disputes" : "/app/disputes"}/${disputeId}`)
-      : undefined,
+    RESPOND_DISPUTE: openDispute,
     SIGN_PAYOUT: () => document.getElementById(PAYOUT_ANCHOR)?.scrollIntoView({ block: "center" }),
   };
 
@@ -126,13 +149,31 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
               counterpartName={counterpartName}
               handlers={handlers}
               isProcessing={actions.isProcessing}
+              onGetWallet={needsWallet ? getWallet : undefined}
             />
           </>
         }
         asideSummary={<OrderAsideSummary order={order} step={step} />}
-        progress={<OrderProgressStepper currentStep={resolveOrderStep(order.status).step} />}
         main={
           <div className="space-y-6">
+            {viewer && (
+              <OrderActionPanel
+                order={order}
+                viewer={roles.isBuyer ? "client" : "freelancer"}
+                counterpartName={counterpartName}
+                onAction={(code) => {
+                  setLastAction(code);
+                  panelHandlers[code]?.();
+                }}
+                available={available}
+                isProcessing={actions.isProcessing}
+                processingAction={lastAction}
+                needsWallet={needsWallet}
+                hasError={actions.error !== null}
+                onRefresh={() => void refetch().catch(() => {})}
+              />
+            )}
+            <OrderProgressStepper currentStep={resolveOrderStep(order.status).step} />
             <OrderDescriptionCard description={order.description} />
             <OrderDeliverablesCard
               orderId={order.id}
@@ -165,33 +206,6 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
                 <OrderDeadlineCard step={step} />
               </div>
             )}
-            {roles.isBuyer && (
-              <BuyerActionPanel
-                status={order.status}
-                amount={order.amount}
-                isWorkCompleted={roles.isWorkCompleted}
-                refundRequiresDispute={roles.refundRequiresDispute}
-                isProcessing={actions.isProcessing}
-                isExternalWallet={isExternalWallet}
-                onConfirmOrder={actions.handleReserveFunds}
-                onCancelOrder={actions.handleCancel}
-                onStartSecurePayment={actions.handleCreateEscrow}
-                onSignFundEscrow={actions.handleFundEscrow}
-                onRequestRelease={modals.openReleaseModal}
-                onRequestDispute={modals.openDisputeModal}
-                onRequestRefund={modals.openRefundModal}
-              />
-            )}
-            {roles.isSeller && (
-              <SellerStatusPanel
-                status={order.status}
-                escrowStatus={order.escrow?.status}
-                isWorkCompleted={roles.isWorkCompleted}
-                isProcessing={actions.isProcessing}
-                onMarkCompleted={actions.handleMarkCompleted}
-                onRequestDispute={modals.openDisputeModal}
-              />
-            )}
             {roles.isSeller && roles.isPayoutExpected && (
               <div id={PAYOUT_ANCHOR}>
                 <PayoutStatusCard orderId={order.id} />
@@ -206,6 +220,18 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
             </Link>
           </div>
         }
+      />
+      <ConfirmationModal
+        isOpen={isCancelOpen}
+        onClose={() => setIsCancelOpen(false)}
+        onConfirm={async () => {
+          await actions.handleCancel();
+          setIsCancelOpen(false);
+        }}
+        title="Cancel this order?"
+        message={ORDER_CONFIRM_PROMPTS.cancelOrder}
+        confirmText="Cancel order"
+        cancelText="Keep order"
       />
       <OrderDialogs order={order} roles={roles} modals={modals} actions={actions} />
     </>

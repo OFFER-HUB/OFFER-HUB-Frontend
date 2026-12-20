@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { ActionBanner } from "@/components/workspace";
 import { COMING_SOON, STATUS_COPY, WAITING_COPY, YOUR_TURN_COPY, type BannerContext } from "@/constants/order-banner-copy";
+import { WALLET_ACTION_LABEL } from "@/constants/order-panels";
 import { getStatusEntry } from "@/constants/status-map";
 import { useCountdown } from "@/hooks/useCountdown";
 import { cn } from "@/lib/cn";
@@ -21,7 +22,12 @@ interface OrderActionBannerProps {
   /** What the main button does. An action without a handler shows as "Coming soon". */
   handlers: OrderActionHandlers;
   isProcessing: boolean;
+  /** Set for a user without their own wallet: they get one before they can sign. */
+  onGetWallet?: () => void;
 }
+
+/** These open a page or a card instead of asking for a signature. */
+const UNSIGNED_ACTIONS: ReadonlySet<OrderNextAction> = new Set<OrderNextAction>(["RESPOND_DISPUTE", "SIGN_PAYOUT"]);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -37,6 +43,7 @@ export function OrderActionBanner({
   counterpartName,
   handlers,
   isProcessing,
+  onGetWallet,
 }: OrderActionBannerProps): React.JSX.Element {
   const { banner, actionCode, deadlineAt } = resolveNextStep(order, viewer);
   const { msLeft, label, isUrgent, isPast } = useCountdown(deadlineAt);
@@ -63,7 +70,8 @@ export function OrderActionBanner({
     fromJob: order.source === "APPLICATION",
   };
   const timed = deadlineAt && copy.timed && (isPast ? `Overdue since ${context.date}.` : copy.timed(context));
-  const handler = handlers[actionCode];
+  const needsWallet = onGetWallet !== undefined && !UNSIGNED_ACTIONS.has(actionCode) && handlers[actionCode] !== undefined;
+  const handler = needsWallet ? onGetWallet : handlers[actionCode];
 
   return (
     <ActionBanner
@@ -97,7 +105,7 @@ export function OrderActionBanner({
             loading={isProcessing}
             title={handler ? undefined : COMING_SOON}
           >
-            {copy.button}
+            {needsWallet ? WALLET_ACTION_LABEL : copy.button}
           </Button>
         )
       }

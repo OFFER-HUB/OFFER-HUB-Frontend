@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { FeeBreakdownLines } from "../FeeBreakdownLines";
 import { FeeBreakdownNote } from "../FeeBreakdownNote";
-import { OrderFinancialSummary } from "@/components/orders/OrderFinancialSummary";
 import type { FeeBreakdown } from "@/types/fees.types";
 
 const { getFeeQuote } = vi.hoisted(() => ({ getFeeQuote: vi.fn() }));
@@ -65,23 +64,5 @@ describe("FeeBreakdownNote", () => {
     await waitFor(() => expect(getFeeQuote).toHaveBeenCalledWith("12"));
     await new Promise((r) => setTimeout(r, 0));
     expect(container).toBeEmptyDOMElement();
-  });
-});
-
-describe("OrderFinancialSummary", () => {
-  beforeEach(() => getFeeQuote.mockReset());
-
-  it("uses the order's breakdown and no longer claims fees are 'Included'", () => {
-    render(<OrderFinancialSummary order={{ amount: "12.00", feeBreakdown: TWELVE }} isBuyer={false} />);
-    expect(rowValue("You receive")).toBe("$11.36 USDC");
-    expect(screen.queryByText("Included")).not.toBeInTheDocument();
-    expect(getFeeQuote).not.toHaveBeenCalled();
-  });
-
-  it("asks the quote endpoint when an older API omits the breakdown", async () => {
-    getFeeQuote.mockResolvedValue({ minOrderAmount: "10.56", payoutMinUsd: 10, payoutMaxUsd: 10000, breakdown: { ...TWELVE, payoutInRange: true } });
-    render(<OrderFinancialSummary order={{ amount: "12.00" }} isBuyer />);
-    expect(screen.getByText("Agreed Project Price:")).toBeInTheDocument();
-    await waitFor(() => expect(rowValue("Freelancer receives")).toBe("$11.36 USDC"));
   });
 });

@@ -8,6 +8,8 @@ export interface FormatUsdcOptions {
   compact?: boolean;
   /** "+$5.00 USDC" / "−$5.00 USDC", for money in and out. */
   sign?: boolean;
+  /** "$300", or "$300.50" when there are cents. For buttons. */
+  short?: boolean;
 }
 
 const UNIT = "USDC";
@@ -22,7 +24,7 @@ const CENTS = new Intl.NumberFormat("en-US", {
 type Amount = string | number | null | undefined;
 
 /** "$1,250.00 USDC". An amount that is missing or not a number shows as "—". */
-export function formatUsdc(amount: Amount, { compact = false, sign = false }: FormatUsdcOptions = {}): string {
+export function formatUsdc(amount: Amount, { compact = false, sign = false, short = false }: FormatUsdcOptions = {}): string {
   const text = String(amount ?? "").trim();
   const value = Number(text);
   if (text === "" || !Number.isFinite(value)) return NO_AMOUNT;
@@ -31,6 +33,7 @@ export function formatUsdc(amount: Amount, { compact = false, sign = false }: Fo
   const cents = CENTS.format(text as unknown as number);
   const isZero = cents === "0.00";
   const prefix = isZero ? "" : value < 0 ? "−" : sign ? "+" : "";
+  if (short) return `${prefix}$${cents.replace(/\.00$/, "")}`;
   return `${prefix}${compact ? "" : "$"}${cents} ${UNIT}`;
 }
 

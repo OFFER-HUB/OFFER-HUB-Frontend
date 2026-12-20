@@ -75,7 +75,7 @@ test.describe("Create and fund the escrow (scenario 2)", () => {
 
     let status: OrderStatus = "ORDER_CREATED";
     const submitted: string[] = [];
-    const current = (): Order => buildOrder({ status, metadata: {} });
+    const current = (): Order => buildOrder({ status, metadata: {}, updatedAt: new Date().toISOString() });
 
     await page.route(`**/api/v1/orders/${ORDER_ID}`, (route) => json(route, current()));
     await page.route("**/api/v1/orders/**/escrow/prepare", (route) =>
@@ -93,12 +93,12 @@ test.describe("Create and fund the escrow (scenario 2)", () => {
 
     await page.goto(`/app/orders/${ORDER_ID}`);
 
-    await page.getByRole("button", { name: "Lock Funds in Escrow" }).click();
+    await page.getByRole("region", { name: "Lock the payment to start", exact: true }).getByRole("button", { name: "Lock payment" }).click();
     const created = page.getByRole("dialog", { name: "Transaction confirmed" });
     await expect(created).toBeVisible();
     await created.getByRole("button", { name: "Done" }).click();
 
-    await page.getByRole("button", { name: "Sign Fund Transaction" }).click();
+    await page.getByRole("region", { name: "Securing your payment", exact: true }).getByRole("button", { name: "Continue" }).click();
     const funded = page.getByRole("dialog", { name: "Transaction confirmed" });
     await expect(funded).toBeVisible();
     await funded.getByRole("button", { name: "Done" }).click();
@@ -138,7 +138,7 @@ test.describe("Delivery (scenario 3)", () => {
     });
 
     await page.goto(`/app/orders/${ORDER_ID}`);
-    await page.getByRole("button", { name: "Mark as Completed" }).click();
+    await page.getByRole("region", { name: "Submit the delivery", exact: true }).getByRole("button", { name: "Submit delivery" }).click();
 
     await expect.poll(() => sellerSigned).toBe(true);
     await expect.poll(() => completed).toBe(true);
@@ -175,7 +175,7 @@ test.describe("Dispute and split resolution (scenarios 4 and 5)", () => {
     });
 
     await page.goto(`/app/orders/${ORDER_ID}`);
-    await page.getByRole("button", { name: "Open Dispute" }).first().click();
+    await page.getByRole("button", { name: "Open a dispute" }).click();
     await page.getByRole("combobox").selectOption("NOT_DELIVERED");
     await page.getByPlaceholder(/describe the issue in detail/i).fill("The landing page files were never delivered.");
     await page.getByRole("button", { name: "Continue" }).click();

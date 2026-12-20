@@ -308,7 +308,7 @@ export function EscrowSigningModal({
                 </div>
 
                 <p className="text-body text-text-primary">
-                  Delivery has been approved on-chain. On Stellar, releasing escrow payment requires two separate cryptographic signatures for client security. Once you close this modal, click <strong className="text-text-primary">&ldquo;Release Funds&rdquo;</strong> again to finalize the payment transfer to the freelancer.
+                  Delivery has been approved on-chain. On Stellar, releasing escrow payment requires two separate cryptographic signatures for client security. Once you close this modal, click <strong className="text-text-primary">&ldquo;Approve &amp; release&rdquo;</strong> again to finalize the payment transfer to the freelancer.
                 </p>
 
                 <div className="grid grid-cols-2 gap-2 pt-1">

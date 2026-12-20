@@ -36,7 +36,7 @@ export const STEP_INFO: Partial<
     approve_milestone: {
       position: "Step 1 of 2 — Approve delivery",
       confirmedMessage:
-        "Delivery approved. Click \u201cRelease Funds\u201d again to send the payment \u2014 that\u2019s a second, separate signature.",
+        "Delivery approved. Click \u201cApprove & release\u201d again to send the payment \u2014 that\u2019s a second, separate signature.",
       actionTitle: "Approve Delivery (Milestone Review)",
       actionExplanation:
         "You are signing on-chain approval of the delivered work. This verifies milestone satisfaction before releasing payment.",

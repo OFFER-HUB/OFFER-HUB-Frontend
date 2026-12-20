@@ -13,10 +13,6 @@ export interface OrderActionMessages {
 }
 
 export const ORDER_ACTION_MESSAGES = {
-  reserveFunds: {
-    success: "Order confirmed! Next, lock the payment in escrow.",
-    failure: "Failed to confirm order",
-  },
   createEscrow: {
     success: "Secure payment started successfully!",
     failure: "Failed to start secure payment",
@@ -55,9 +51,9 @@ export const ORDER_ACTION_MESSAGES = {
   },
 } as const satisfies Record<string, OrderActionMessages>;
 
-/** Native `confirm()` prompts guarding irreversible actions. */
+/** What the confirmation dialogs say before an action that can't be undone. */
 export const ORDER_CONFIRM_PROMPTS = {
-  cancelOrder: "Are you sure you want to cancel this order?",
+  cancelOrder: "The freelancer will be told. You can't undo this.",
 } as const;
 
 /** Fallbacks for the two fetches behind the page. */
@@ -74,12 +70,6 @@ export const ORDER_REVIEW_GUARDS = {
   signedOut: "You must be signed in to leave a review",
   unknownReviewee: "Unable to identify the review recipient for this order",
   responseUnavailable: "Unable to submit a response right now",
-} as const;
-
-/** Clipboard feedback for the escrow contract address. */
-export const ORDER_CLIPBOARD_MESSAGES = {
-  copied: "Address copied to clipboard!",
-  failed: "Could not copy the address. Copy it manually instead.",
 } as const;
 
 /** Name shown in the review modal when the seller has no name or username. */

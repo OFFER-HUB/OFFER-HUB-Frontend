@@ -85,6 +85,24 @@ describe("OrderActionBanner", () => {
     expect(button).toHaveAttribute("title", "Coming soon");
   });
 
+  it("sends a user without their own wallet to get one, instead of failing to sign", () => {
+    const onGetWallet = vi.fn();
+    const onPay = vi.fn();
+    render(
+      <OrderActionBanner
+        order={{ source: "SERVICE", status: "ORDER_CREATED" } as Order}
+        viewer="buyer"
+        counterpartName="Laura"
+        handlers={{ PAY: onPay }}
+        isProcessing={false}
+        onGetWallet={onGetWallet}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Claim your wallet" }));
+    expect(onGetWallet).toHaveBeenCalledTimes(1);
+    expect(onPay).not.toHaveBeenCalled();
+  });
+
   it("explains a finished order, and shows an outsider only the status", () => {
     const { unmount } = show({ status: "EXPIRED" }, "buyer", "Laura");
     expect(screen.getByRole("heading")).toHaveTextContent("Order expired");

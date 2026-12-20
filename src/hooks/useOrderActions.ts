@@ -6,7 +6,6 @@ import {
   cancelOrder,
   markOrderCompleted,
   openDispute,
-  reserveFunds,
   type OpenDisputePayload,
 } from "@/lib/api/orders";
 import { submitOrderReview, submitReviewResponse } from "@/lib/api/reviews";
@@ -17,7 +16,6 @@ import {
 } from "@/hooks/useEscrowSigningAction";
 import {
   ORDER_ACTION_MESSAGES,
-  ORDER_CONFIRM_PROMPTS,
   ORDER_REVIEW_GUARDS,
   REVIEWEE_NAME_FALLBACK,
   type OrderActionMessages,
@@ -59,8 +57,6 @@ export interface UseOrderActionsResult {
   showSuccess: (message: string) => void;
   dismissError: () => void;
   dismissSuccess: () => void;
-  /** Client confirms the order, before locking the payment (legacy custodial wallets only). */
-  handleReserveFunds: () => Promise<void>;
   /**
    * Buyer starts the escrow contract. For an EXTERNAL wallet, walks through
    * client-side signing (see `createSigning`) instead of the server-signed call.
@@ -71,7 +67,7 @@ export interface UseOrderActionsResult {
    * client-side signing (see `fundSigning`) instead of the server-signed call.
    */
   handleFundEscrow: () => Promise<void>;
-  /** Buyer cancels the order, after a native confirmation prompt. */
+  /** Buyer cancels the order. The page asks for confirmation first. */
   handleCancel: () => Promise<void>;
   /**
    * Buyer releases escrowed funds to the freelancer. For an EXTERNAL wallet,
@@ -163,7 +159,7 @@ export function useOrderActions({
   const dismissSuccess = useCallback(() => setSuccess(null), []);
 
   /**
-   * Shared shape of the six status transitions: flag as processing, clear the
+   * Shared shape of the status transitions: flag as processing, clear the
    * previous error, swap in the order the API returns, report the outcome.
    */
   const runOrderMutation = useCallback(
@@ -189,15 +185,6 @@ export function useOrderActions({
       }
     },
     [onOrderChange, token]
-  );
-
-  const handleReserveFunds = useCallback(
-    () =>
-      runOrderMutation(
-        (authToken) => reserveFunds(authToken, orderId),
-        ORDER_ACTION_MESSAGES.reserveFunds
-      ),
-    [orderId, runOrderMutation]
   );
 
   // ---- D2.1: create escrow -------------------------------------------------
@@ -242,8 +229,6 @@ export function useOrderActions({
   }, [fundSigning]);
 
   const handleCancel = useCallback(async (): Promise<void> => {
-    if (!window.confirm(ORDER_CONFIRM_PROMPTS.cancelOrder)) return;
-
     await runOrderMutation(
       (authToken) => cancelOrder(authToken, orderId),
       ORDER_ACTION_MESSAGES.cancelOrder
@@ -441,7 +426,6 @@ export function useOrderActions({
     showSuccess,
     dismissError,
     dismissSuccess,
-    handleReserveFunds,
     handleCreateEscrow,
     handleFundEscrow,
     handleCancel,

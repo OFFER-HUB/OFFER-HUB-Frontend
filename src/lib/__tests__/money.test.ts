@@ -34,6 +34,12 @@ describe("formatUsdc", () => {
   });
 });
 
+it("short, for buttons, drops the unit and empty cents", () => {
+  expect(formatUsdc("300.00", { short: true })).toBe("$300");
+  expect(formatUsdc("1250.5", { short: true })).toBe("$1,250.50");
+  expect(formatUsdc(null, { short: true })).toBe("—");
+});
+
 describe("splitUsdc", () => {
   it("separates the unit", () => {
     expect(splitUsdc("300")).toEqual({ value: "$300.00", unit: "USDC" });
