@@ -10,6 +10,7 @@ import type { Application } from "@/types/application.types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
+import { formatUsdc } from "@/lib/money";
 
 export interface ApplicationCardProps {
   application: Application;
@@ -81,7 +82,7 @@ export function ApplicationCard({
             <div className="flex items-center gap-4 text-sm text-text-secondary mb-3">
               {application.offer?.budget && (
                 <>
-                  <span>Budget: ${application.offer.budget}</span>
+                  <span>Budget: {formatUsdc(application.offer.budget, { compact: true })}</span>
                   <span>•</span>
                 </>
               )}
@@ -89,7 +90,7 @@ export function ApplicationCard({
               {application.proposedRate && (
                 <>
                   <span>•</span>
-                  <span className="text-primary font-medium">Your rate: ${application.proposedRate}</span>
+                  <span className="text-primary font-medium">Your rate: {formatUsdc(application.proposedRate, { compact: true })}</span>
                 </>
               )}
             </div>
@@ -175,7 +176,7 @@ export function ApplicationCard({
 
             {application.proposedRate && (
               <p className="text-sm text-primary font-medium mt-1">
-                Proposed Rate: ${application.proposedRate}
+                Proposed Rate: {formatUsdc(application.proposedRate, { compact: true })}
               </p>
             )}
 

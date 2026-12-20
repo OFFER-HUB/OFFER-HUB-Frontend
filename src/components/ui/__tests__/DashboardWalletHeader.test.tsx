@@ -28,7 +28,7 @@ describe("DashboardWalletHeader", () => {
       />
     );
     expect(screen.getByText("On-chain USDC")).toBeInTheDocument();
-    expect(screen.getByText("1,234.50")).toBeInTheDocument();
+    expect(screen.getByText("1,234.50 USDC")).toBeInTheDocument();
   });
 
   it("does not render the on-chain pill when no wallet is connected", () => {

@@ -7,6 +7,7 @@ import type { MarketplaceOffer } from "@/lib/api/marketplace";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { useFavoritesStore } from "@/stores/favorites-store";
 import { getInitials, getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
+import { splitUsdc } from "@/lib/money";
 
 interface OfferCardProps {
   offer: MarketplaceOffer;
@@ -131,11 +132,12 @@ export function OfferCard({ offer, className }: OfferCardProps): React.JSX.Eleme
 
         {/* Footer: budget and action */}
         <div className="mt-auto pt-5">
-          <div className="pt-4 border-t border-border-light flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-border-light flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[11px] uppercase tracking-wider text-text-secondary font-semibold">Budget</p>
               <p className="text-2xl font-black text-text-primary tracking-tight whitespace-nowrap">
-                ${budget.toLocaleString()}
+                {splitUsdc(budget).value}{" "}
+                <span className="text-[13px] font-semibold text-text-secondary">{splitUsdc(budget).unit}</span>
               </p>
             </div>
 

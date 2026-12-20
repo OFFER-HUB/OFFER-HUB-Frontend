@@ -131,7 +131,7 @@ Say "identity verification" in UI text, not "KYC".
 - **Never "balance" for money on the platform.** OfferHub holds none. Say where the money is: "in your wallet", "in escrow", "available to withdraw".
 - **Fees**, always by name: "platform fee 5%", "network fee 0.3%", "BlindPay fee".
 
-[`formatUsdc`](../../src/lib/fees.ts) returns the two decimals only (`1250.50`). It adds no dollar sign, thousands separator or currency, so it does not produce the full format by itself.
+In code, every amount goes through [`formatUsdc`](../../src/lib/money.ts): `$300.00 USDC`, or `300.00 USDC` with `compact` for rows, chips and tight cards. A missing amount shows as "—". Only a bank withdrawal quote shows local currency.
 
 ## 6. Time and deadlines
 
@@ -183,6 +183,7 @@ Lower-case "offer", "order" and "application" are not listed, because they are o
 
 | Date | Change | Issue |
 |---|---|---|
+| 2026-12-19 | Amounts: one formatter, and a compact format | [#637](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/637) |
 | 2026-12-19 | "your balance" and "platform balance" are forbidden | [#636](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/636) |
 | 2026-12-19 | Withdrawal labels now match the [status map](../ui-states.md#7-payouts) | [#634](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/634) |
 | 2026-12-19 | First version | [#632](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/632) |

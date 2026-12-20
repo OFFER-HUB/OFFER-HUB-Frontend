@@ -63,7 +63,7 @@ describe("Freelancer Services Page", () => {
       expect(screen.getByText("Total Services")).toBeInTheDocument();
       expect(screen.getByText("Active Listings")).toBeInTheDocument();
       expect(screen.getByText("Full Stack Next.js Development")).toBeInTheDocument();
-      expect(screen.getByText("$150.00")).toBeInTheDocument();
+      expect(screen.getByText("150.00 USDC")).toBeInTheDocument();
     });
   });
 

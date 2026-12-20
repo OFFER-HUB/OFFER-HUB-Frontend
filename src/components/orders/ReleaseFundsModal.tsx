@@ -3,6 +3,7 @@
 import { cn } from "@/lib/cn";
 import { NEUMORPHIC_CARD } from "@/lib/styles";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { formatUsdc } from "@/lib/money";
 
 const MODAL_BUTTON_BASE = cn(
   "flex-1 px-4 py-2 rounded-lg font-medium transition-all text-sm",
@@ -47,8 +48,6 @@ export function ReleaseFundsModal({
 }: ReleaseFundsModalProps): React.JSX.Element | null {
   if (!isOpen) return null;
 
-  const payout = parseFloat(amount);
-
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className={cn(NEUMORPHIC_CARD, "max-w-md w-full")}>
@@ -60,7 +59,7 @@ export function ReleaseFundsModal({
         </div>
         <p className="text-text-secondary mb-6">
           Are you satisfied with the work? This will release{" "}
-          <span className="font-semibold text-primary">${payout.toFixed(2)}</span> to the
+          <span className="font-semibold text-primary">{formatUsdc(amount)}</span> to the
           freelancer. This action cannot be undone.
         </p>
         {isEarlyRelease && (

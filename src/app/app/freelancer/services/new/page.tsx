@@ -28,6 +28,7 @@ import {
 import type { ServiceCategory, ServiceFormData, ServiceFormErrors } from "@/types/service.types";
 import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
 import { MIN_ORDER_AMOUNT_LABEL } from "@/lib/fees";
+import { formatUsdc } from "@/lib/money";
 
 const INITIAL_FORM_DATA: ServiceFormData = {
   title: "",
@@ -292,7 +293,7 @@ export default function CreateServicePage(): React.JSX.Element {
                 <div className="space-y-3">
                   <FormField
                     id="service-price"
-                    label="Fixed Price (USD)"
+                    label="Fixed Price (USDC)"
                     required
                     error={errors.price}
                   >
@@ -438,7 +439,7 @@ export default function CreateServicePage(): React.JSX.Element {
                       Starting at
                     </span>
                     <span className="text-base font-black text-primary">
-                      ${formData.price ? Number(formData.price).toFixed(2) : "0.00"}
+                      {formatUsdc(formData.price || 0)}
                     </span>
                   </div>
                   <div className="text-right">

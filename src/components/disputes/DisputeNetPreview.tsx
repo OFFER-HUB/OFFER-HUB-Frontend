@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/cn";
-import { formatUsdc } from "@/lib/fees";
+import { formatUsdc } from "@/lib/money";
 import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { useFeeQuote } from "@/hooks/use-fee-quote";
 import type { ResolutionDecision } from "@/types/admin.types";
@@ -40,13 +40,13 @@ export function DisputeNetPreview({
       {buyer && (
         <div className="flex items-center justify-between text-text-secondary">
           <span>Client receives</span>
-          <span className="font-mono font-bold text-text-primary">${formatUsdc(buyer.payoutAmount)}</span>
+          <span className="font-mono font-bold text-text-primary">{formatUsdc(buyer.payoutAmount)}</span>
         </div>
       )}
       {seller && (
         <div className="flex items-center justify-between text-text-secondary">
           <span>Freelancer receives</span>
-          <span className="font-mono font-bold text-text-primary">${formatUsdc(seller.payoutAmount)}</span>
+          <span className="font-mono font-bold text-text-primary">{formatUsdc(seller.payoutAmount)}</span>
         </div>
       )}
       {sellerTooSmall && (

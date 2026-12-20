@@ -6,6 +6,7 @@ import {
   WalletAssetBalances,
   type WalletAssetBalancesProps,
 } from "@/components/wallet/WalletAssetBalances";
+import { formatUsdc } from "@/lib/money";
 
 /**
  * Live on-chain balances for a connected external wallet. Everything the
@@ -16,7 +17,6 @@ export type BalanceCardExternalWallet = Omit<WalletAssetBalancesProps, "classNam
 interface BalanceCardProps {
   available: string;
   reserved: string;
-  currency: string;
   className?: string;
   /**
    * On-chain XLM and USDC of the connected `WalletType.EXTERNAL` wallet.
@@ -27,22 +27,11 @@ interface BalanceCardProps {
 }
 
 /**
- * Formats the platform ledger balance, which is a fiat currency. Not reusable
- * for XLM or USDC: `style: "currency"` requires an ISO 4217 code.
- */
-function formatMoney(value: string, currency: string): string {
-  const n = parseFloat(value);
-  if (Number.isNaN(n)) return value;
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(n);
-}
-
-/**
  * Shows available vs reserved balance in a neumorphic card.
  */
 export function BalanceCard({
   available,
   reserved,
-  currency,
   className,
   externalWallet,
 }: BalanceCardProps): React.JSX.Element {
@@ -50,9 +39,7 @@ export function BalanceCard({
   const resN = parseFloat(reserved);
   const totalN =
     !Number.isNaN(availN) && !Number.isNaN(resN) ? availN + resN : Number.NaN;
-  const totalDisplay = Number.isNaN(totalN)
-    ? formatMoney(available, currency)
-    : new Intl.NumberFormat("en-US", { style: "currency", currency }).format(totalN);
+  const totalDisplay = formatUsdc(Number.isNaN(totalN) ? available : totalN);
 
   return (
     <div
@@ -94,7 +81,7 @@ export function BalanceCard({
             <span className="h-2 w-2 rounded-full bg-success" />
             Available for Payout
           </p>
-          <p className="text-xl sm:text-2xl font-bold text-success tracking-tight">{formatMoney(available, currency)}</p>
+          <p className="text-xl sm:text-2xl font-bold text-success tracking-tight">{formatUsdc(available)}</p>
           <p className="text-[11px] text-text-secondary mt-0.5">Available to spend</p>
         </div>
         <div className="flex flex-col justify-between">
@@ -102,7 +89,7 @@ export function BalanceCard({
             <span className="h-2 w-2 rounded-full bg-warning" />
             Locked in Escrow
           </p>
-          <p className="text-xl sm:text-2xl font-bold text-warning tracking-tight">{formatMoney(reserved, currency)}</p>
+          <p className="text-xl sm:text-2xl font-bold text-warning tracking-tight">{formatUsdc(reserved)}</p>
           <p className="text-[11px] text-text-secondary mt-0.5">Released upon milestone approval</p>
         </div>
       </div>

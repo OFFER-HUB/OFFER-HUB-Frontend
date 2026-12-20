@@ -16,6 +16,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import type { Service, ServiceOrder, ServiceStatus } from "@/types/service.types";
 import { OrderCard, ServiceActions } from "@/components/services";
 import { formatDate } from "@/lib/date-formatters";
+import { formatUsdc } from "@/lib/money";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -257,7 +258,7 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-border-light">
                 <div>
                   <p className="text-text-secondary text-sm mb-1">Price</p>
-                  <p className="text-xl font-bold text-primary">${parseFloat(service.price).toFixed(2)}</p>
+                  <p className="text-xl font-bold text-primary">{formatUsdc(service.price)}</p>
                 </div>
                 <div>
                   <p className="text-text-secondary text-sm mb-1">Delivery</p>
@@ -330,7 +331,7 @@ export default function ServiceDetailsPage({ params }: PageProps): React.JSX.Ele
               <div className="flex justify-between items-center">
                 <span className="text-text-secondary">Service Revenue</span>
                 <span className="font-semibold text-text-primary">
-                  ${(service.totalOrders * parseFloat(service.price)).toFixed(2)}
+                  {formatUsdc(service.totalOrders * parseFloat(service.price))}
                 </span>
               </div>
               <div className="flex justify-between items-center">

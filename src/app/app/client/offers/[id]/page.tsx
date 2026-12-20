@@ -31,6 +31,7 @@ import { isOfferEligibleForDispute } from "@/lib/disputes/helpers";
 import { getRatingByOfferId, addRating } from "@/data/rating.data";
 import type { ClientOfferDetail } from "@/types/client-offer.types";
 import type { FreelancerRating } from "@/types/rating.types";
+import { formatUsdc } from "@/lib/money";
 
 function formatDate(dateString: string): string {
   return new Date(dateString).toLocaleDateString("en-US", {
@@ -369,7 +370,7 @@ export default function OfferPanelPage(): React.JSX.Element {
                 icon={ICON_PATHS.currency}
                 iconBgColor="bg-primary"
                 label="Budget"
-                value={`$${offer.budget.toLocaleString()}`}
+                value={formatUsdc(offer.budget)}
               />
               <DetailItem
                 icon={ICON_PATHS.clock}

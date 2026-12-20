@@ -24,7 +24,7 @@ describe("ServiceCard", () => {
     render(<ServiceCard service={mockService} onDelete={onDelete} />);
 
     expect(screen.getByText("Fullstack Web App Development")).toBeInTheDocument();
-    expect(screen.getByText("$150.00")).toBeInTheDocument();
+    expect(screen.getByText("150.00 USDC")).toBeInTheDocument();
     expect(screen.getByText("5d")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
   });

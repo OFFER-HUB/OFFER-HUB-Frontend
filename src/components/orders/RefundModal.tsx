@@ -6,6 +6,7 @@ import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, PRIMARY_BUTTON, DANGER_BUTTON } from
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { computeRefundBreakdown, hasMilestoneBreakdown } from "@/lib/orders/refund-breakdown";
 import type { Milestone } from "@/types/order.types";
+import { formatUsdc } from "@/lib/money";
 
 export interface RefundModalProps {
   isOpen: boolean;
@@ -26,7 +27,6 @@ export interface RefundModalProps {
 }
 
 const MIN_REASON_LENGTH = 10;
-const money = (value: number) => `$${value.toFixed(2)}`;
 
 /**
  * Buyer-initiated refund request — the direct path (dispute + platform
@@ -90,19 +90,19 @@ function RefundModalDialog({
           <div className={cn(NEUMORPHIC_INSET, "rounded-2xl p-4 space-y-2 mb-4")}>
             <div className="flex items-center justify-between text-sm">
               <span className="text-text-secondary">Order total</span>
-              <span className="font-semibold text-text-primary">{money(breakdown.total)}</span>
+              <span className="font-semibold text-text-primary">{formatUsdc(breakdown.total)}</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-text-secondary flex items-center gap-1.5">
                 <Icon path={ICON_PATHS.check} size="sm" className="text-success" />
                 Already earned by the freelancer
               </span>
-              <span className="font-semibold text-text-primary">−{money(breakdown.earned)}</span>
+              <span className="font-semibold text-text-primary">{formatUsdc(-breakdown.earned)}</span>
             </div>
             <div className="h-px bg-black/5 my-1" />
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-text-primary">Refundable to you</span>
-              <span className="text-lg font-bold text-primary">{money(breakdown.refundable)}</span>
+              <span className="text-lg font-bold text-primary">{formatUsdc(breakdown.refundable)}</span>
             </div>
           </div>
 
@@ -141,7 +141,7 @@ function RefundModalDialog({
 
         <p className="text-text-secondary mb-4">
           This asks for{" "}
-          <span className="font-semibold text-primary">{money(breakdown.refundable)}</span>{" "}
+          <span className="font-semibold text-primary">{formatUsdc(breakdown.refundable)}</span>{" "}
           back. The freelancer will not be paid for {showBreakdown ? "the remaining, unearned part of" : ""} this order.
         </p>
 

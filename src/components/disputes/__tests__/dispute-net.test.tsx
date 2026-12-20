@@ -39,14 +39,14 @@ describe("DisputeNetPreview", () => {
 
   it("shows what the client really gets back from a full refund (the real 5.00 case: 4.73)", async () => {
     render(<DisputeNetPreview decision="FULL_REFUND" orderAmount="5.00" />);
-    await waitFor(() => expect(value("Client receives")).toBe("$4.73"));
+    await waitFor(() => expect(value("Client receives")).toBe("$4.73 USDC"));
     expect(screen.queryByText("Freelancer receives")).not.toBeInTheDocument();
   });
 
   it("shows both shares of a split after fees", async () => {
     render(<DisputeNetPreview decision="SPLIT" orderAmount="100.00" releaseAmount="60.00" refundAmount="40.00" />);
-    await waitFor(() => expect(value("Freelancer receives")).toBe("$56.82"));
-    expect(value("Client receives")).toBe("$37.88");
+    await waitFor(() => expect(value("Freelancer receives")).toBe("$56.82 USDC"));
+    expect(value("Client receives")).toBe("$37.88 USDC");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -64,7 +64,7 @@ describe("DisputeFeeNotice", () => {
 
   it("says a full refund returns the order minus the contract fees", async () => {
     render(<DisputeFeeNotice orderAmount="12.00" />);
-    await waitFor(() => expect(screen.getByTestId("dispute-fee-notice")).toHaveTextContent("a full refund returns $11.36"));
+    await waitFor(() => expect(screen.getByTestId("dispute-fee-notice")).toHaveTextContent("a full refund returns $11.36 USDC"));
     expect(screen.getByTestId("dispute-fee-notice")).toHaveTextContent("keeps its fees (5.3%)");
   });
 

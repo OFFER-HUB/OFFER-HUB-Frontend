@@ -4,20 +4,12 @@ import { Card } from "@/components/ui/Card";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import type { EarningsCategoryRow, EarningsClientRow } from "@/types/earnings.types";
+import { formatUsdc } from "@/lib/money";
 
 interface EarningsBreakdownProps {
   byClient: EarningsClientRow[];
   byCategory: EarningsCategoryRow[];
-  currency?: string;
   className?: string;
-}
-
-function formatMoney(amount: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(amount);
 }
 
 interface BreakdownListProps {
@@ -26,7 +18,6 @@ interface BreakdownListProps {
   iconPath: string;
   rows: { id: string; label: string; earnings: number; orderCount: number }[];
   maxEarnings: number;
-  currency: string;
 }
 
 function BreakdownList({
@@ -35,7 +26,6 @@ function BreakdownList({
   iconPath,
   rows,
   maxEarnings,
-  currency,
 }: BreakdownListProps): React.JSX.Element {
   return (
     <Card variant="neumorphic" padding="md">
@@ -68,7 +58,7 @@ function BreakdownList({
                   </div>
                   <div className="text-right shrink-0">
                     <span className="text-sm font-bold text-primary tabular-nums">
-                      {formatMoney(row.earnings, currency)}
+                      {formatUsdc(row.earnings, { compact: true })}
                     </span>
                   </div>
                 </div>
@@ -98,7 +88,6 @@ function BreakdownList({
 export function EarningsBreakdown({
   byClient,
   byCategory,
-  currency = "USD",
   className,
 }: EarningsBreakdownProps): React.JSX.Element {
   const clientRows = byClient.map((c) => ({
@@ -125,7 +114,6 @@ export function EarningsBreakdown({
         iconPath={ICON_PATHS.users}
         rows={clientRows}
         maxEarnings={maxClient}
-        currency={currency}
       />
       <BreakdownList
         title="By Service Category"
@@ -133,7 +121,6 @@ export function EarningsBreakdown({
         iconPath={ICON_PATHS.grid}
         rows={categoryRows}
         maxEarnings={maxCat}
-        currency={currency}
       />
     </div>
   );

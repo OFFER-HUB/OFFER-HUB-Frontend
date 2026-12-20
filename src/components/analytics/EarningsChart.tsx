@@ -17,14 +17,12 @@ const EarningsChartInner = dynamic(
 
 interface EarningsChartProps {
   data: EarningsMonthlyPoint[];
-  currency?: string;
   monthlyGoal?: string;
   className?: string;
 }
 
 export function EarningsChart({
   data,
-  currency = "USD",
   monthlyGoal,
   className,
 }: EarningsChartProps): React.JSX.Element {
@@ -57,7 +55,7 @@ export function EarningsChart({
           </p>
         </div>
       ) : (
-        <EarningsChartInner data={data} goalValue={goalValue} currency={currency} />
+        <EarningsChartInner data={data} goalValue={goalValue} />
       )}
     </Card>
   );

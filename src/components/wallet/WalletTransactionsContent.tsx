@@ -149,7 +149,6 @@ export function WalletTransactionsContent({
 
       <TransactionList
         transactions={transactions.paginatedTransactions}
-        currency={data.currency}
         showRunningBalance={data.runningBalanceAvailable}
         currentPage={transactions.currentPage}
         totalPages={transactions.totalPages}

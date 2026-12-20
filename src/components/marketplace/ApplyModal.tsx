@@ -131,7 +131,7 @@ export function ApplyModal({
           <FormField
             label="Proposed Rate (Optional)"
             error={errors.proposedRate}
-            hint={`Your proposed project rate (USD), at least ${MIN_ORDER_AMOUNT_LABEL}`}
+            hint={`Your proposed project rate in USDC, at least ${MIN_ORDER_AMOUNT_LABEL}`}
             optional
           >
             <div className="relative">

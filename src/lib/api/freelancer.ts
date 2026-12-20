@@ -1,14 +1,13 @@
 import { API_URL } from "@/config/api";
 import { getFreelancerEarningsAnalytics } from "@/lib/api/earnings";
+import { formatUsdc } from "@/lib/money";
 import type { DashboardStats } from "@/types/freelancer-dashboard.types";
 
 const API_BASE_URL = API_URL;
 
 function formatCurrencyValue(value: unknown): string {
-  if (typeof value === "string" && value.includes("$")) return value;
-  const numeric = typeof value === "number" ? value : Number.parseFloat(String(value ?? 0));
-  const safe = Number.isFinite(numeric) ? numeric : 0;
-  return `$${safe.toFixed(2)}`;
+  const numeric = Number.parseFloat(String(value ?? 0).replace(/[$,]/g, ""));
+  return formatUsdc(Number.isFinite(numeric) ? numeric : 0);
 }
 
 function pad2(n: number): string {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import type { WalletTransactionRow } from "@/lib/api/wallet";
+import { formatUsdc } from "@/lib/money";
 
 interface RecentTransactionsProps {
   transactions: WalletTransactionRow[];
@@ -30,12 +31,6 @@ const TYPE_STYLES = {
     prefix: "−",
   },
 } as const;
-
-function formatMoney(value: string): string {
-  const n = parseFloat(value);
-  if (Number.isNaN(n)) return value;
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
-}
 
 function formatTime(iso: string): string {
   const d = new Date(iso);
@@ -107,7 +102,7 @@ export function RecentTransactions({ transactions, className }: RecentTransactio
                   )}
                 >
                   {typeStyle.prefix}
-                  {formatMoney(tx.amount)}
+                  {formatUsdc(tx.amount, { compact: true })}
                 </span>
               </li>
             );

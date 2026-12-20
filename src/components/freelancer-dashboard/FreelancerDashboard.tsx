@@ -17,6 +17,7 @@ import { QuickActionButton } from "@/components/ui/QuickActionButton";
 import { StatsCard } from "./StatsCard";
 import { ProfileCompleteness } from "./ProfileCompleteness";
 import { RecommendedOffers } from "./RecommendedOffers";
+import { formatUsdc } from "@/lib/money";
 import { pageTitle } from "@/lib/page-title";
 
 const ACTIVITY_ICON_PATHS: Record<FreelancerActivity["type"], string> = {
@@ -170,7 +171,7 @@ export function FreelancerDashboard(): React.JSX.Element {
         />
         <StatsCard
           label="Total Earnings"
-          value={stats?.totalEarnings ?? "$0.00"}
+          value={stats?.totalEarnings ?? formatUsdc(0)}
           iconPath={ICON_PATHS.currency}
           accentColor="bg-success"
           trend={stats?.earningsTrend}

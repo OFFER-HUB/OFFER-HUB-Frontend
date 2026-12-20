@@ -5,6 +5,7 @@ import { NEUMORPHIC_CARD } from "@/lib/styles";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { OrderStatusCallout } from "@/components/orders/OrderStatusCallout";
 import type { OrderStatus } from "@/types/order.types";
+import { formatUsdc } from "@/lib/money";
 
 const SOLID_PRIMARY_BUTTON = cn(
   "w-full py-3 px-5 rounded-xl font-bold text-sm text-white",
@@ -70,7 +71,7 @@ export function BuyerActionPanel({
   onRequestDispute,
   onRequestRefund,
 }: BuyerActionPanelProps): React.JSX.Element {
-  const formattedAmount = amount ? `$${Number(amount).toFixed(2)} USD` : null;
+  const formattedAmount = amount ? formatUsdc(amount) : null;
   const isDelivered = status === "DELIVERED" || isWorkCompleted;
   const refundGoesThroughDispute = status === "DELIVERED" || refundRequiresDispute;
   // With an external wallet the release is signed on-chain, and the contract only

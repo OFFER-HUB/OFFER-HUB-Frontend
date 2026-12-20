@@ -8,6 +8,7 @@ import {
   getFreelancerActivities,
   type FreelancerActivity,
 } from "@/lib/api/freelancer";
+import { formatUsdc } from "@/lib/money";
 import { getWalletBalance, type WalletBalanceSummary } from "@/lib/api/wallet";
 import type { DashboardStats } from "@/types/freelancer-dashboard.types";
 
@@ -70,7 +71,7 @@ export function useFreelancerDashboardData(): UseFreelancerDashboardDataResult {
           return {
             activeApplications: legacy.pendingProposals,
             activeOrders: 0,
-            totalEarnings: legacy.totalEarnings,
+            totalEarnings: formatUsdc(legacy.totalEarnings),
             rating: null,
             ratingCount: 0,
             activeApplicationsTrend: null,

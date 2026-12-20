@@ -2,12 +2,12 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import type { WalletTransactionRow, WalletTransactionType } from "@/lib/api/wallet";
+import { formatUsdc } from "@/lib/money";
 
 type TransactionItemVariant = "table" | "card";
 
 interface TransactionItemProps {
   transaction: WalletTransactionRow;
-  currency: string;
   showRunningBalance: boolean;
   variant: TransactionItemVariant;
 }
@@ -44,15 +44,6 @@ const TYPE_CONFIG: Record<
     prefix: "−",
   },
 };
-
-function formatMoney(amount: string, currency: string): string {
-  const value = Number.parseFloat(amount);
-  if (Number.isNaN(value)) return amount;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-  }).format(value);
-}
 
 function formatDateTime(value: string): string {
   const date = new Date(value);
@@ -93,12 +84,11 @@ export function getTransactionGroupLabel(value: string): string {
 
 export function TransactionItem({
   transaction,
-  currency,
   showRunningBalance,
   variant,
 }: TransactionItemProps): React.JSX.Element {
   const config = TYPE_CONFIG[transaction.type];
-  const amount = `${config.prefix}${formatMoney(transaction.amount, currency)}`;
+  const amount = `${config.prefix}${formatUsdc(transaction.amount, { compact: true })}`;
   const orderLink = renderOrderLink(transaction.orderId);
 
   if (variant === "table") {
@@ -129,7 +119,7 @@ export function TransactionItem({
         </td>
         {showRunningBalance ? (
           <td className="px-4 py-4 whitespace-nowrap text-sm text-text-secondary">
-            {transaction.balanceAfter ? formatMoney(transaction.balanceAfter, currency) : "—"}
+            {transaction.balanceAfter ? formatUsdc(transaction.balanceAfter, { compact: true }) : "—"}
           </td>
         ) : null}
       </tr>
@@ -172,7 +162,7 @@ export function TransactionItem({
         </span>
         {showRunningBalance && transaction.balanceAfter ? (
           <span className="text-xs text-text-secondary">
-            Balance: {formatMoney(transaction.balanceAfter, currency)}
+            Balance: {formatUsdc(transaction.balanceAfter, { compact: true })}
           </span>
         ) : null}
       </div>

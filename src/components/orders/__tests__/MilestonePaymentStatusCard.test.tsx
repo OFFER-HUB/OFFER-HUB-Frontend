@@ -62,7 +62,7 @@ describe("MilestonePaymentStatusCard", () => {
         ]}
       />
     );
-    expect(screen.getByText("$40.00 USD")).toBeInTheDocument();
-    expect(screen.getByText("$60.00 USD")).toBeInTheDocument();
+    expect(screen.getByText("40.00 USDC")).toBeInTheDocument();
+    expect(screen.getByText("60.00 USDC")).toBeInTheDocument();
   });
 });

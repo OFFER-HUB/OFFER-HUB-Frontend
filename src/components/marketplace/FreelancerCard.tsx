@@ -11,6 +11,7 @@ import { useModeStore } from "@/stores/mode-store";
 import { useFavoritesStore } from "@/stores/favorites-store";
 import { Toast } from "@/components/ui/Toast";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
+import { formatUsdc } from "@/lib/money";
 
 interface FreelancerCardProps {
   freelancer: Freelancer;
@@ -120,7 +121,7 @@ export function FreelancerCard({ freelancer }: FreelancerCardProps) {
         {/* Footer */}
         <div className="flex items-center justify-between mt-auto pt-4 border-t border-border-light">
           <div>
-            <span className="text-xl font-bold text-text-primary">${freelancer.hourlyRate}</span>
+            <span className="text-xl font-bold text-text-primary">{formatUsdc(freelancer.hourlyRate, { compact: true })}</span>
             <span className="text-sm text-text-secondary">/hr</span>
           </div>
           {isAuthenticated ? (

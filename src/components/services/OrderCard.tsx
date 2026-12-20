@@ -8,6 +8,7 @@ import { getChatIdByOrderId } from "@/data/chat.data";
 import { hasClientRating } from "@/data/rating.data";
 import type { ServiceOrder } from "@/types/service.types";
 import { formatDate } from "@/lib/date-formatters";
+import { formatUsdc } from "@/lib/money";
 
 
 export interface OrderCardProps {
@@ -38,7 +39,7 @@ export function OrderCard({ order, onRateClient }: OrderCardProps): React.JSX.El
 
       <div className="flex items-center gap-4">
         <div className="text-right hidden sm:block">
-          <p className="font-semibold text-text-primary">${order.price}</p>
+          <p className="font-semibold text-text-primary">{formatUsdc(order.price, { compact: true })}</p>
           <p className="text-xs text-text-secondary">Due {formatDate(order.deliveryDate)}</p>
         </div>
 

@@ -1,10 +1,6 @@
 import { cn } from "@/lib/cn";
 import { NEUMORPHIC_INSET } from "@/lib/styles";
-
-function formatUsdc(amount: string): string {
-  const value = Number(amount);
-  return Number.isFinite(value) ? value.toFixed(2) : amount;
-}
+import { formatUsdc } from "@/lib/money";
 
 interface PayoutEstimateProps {
   usdcAmount: string;
@@ -36,9 +32,9 @@ export function PayoutEstimate({
   blindpayFeeUsd,
 }: PayoutEstimateProps): React.JSX.Element {
   const rows: { label: string; value: string; strong?: boolean }[] = [
-    { label: "You send", value: `${formatUsdc(usdcAmount)} USDC` },
+    { label: "You send", value: formatUsdc(usdcAmount) },
   ];
-  if (blindpayFeeUsd) rows.push({ label: "BlindPay fee", value: `$${formatUsdc(blindpayFeeUsd)}` });
+  if (blindpayFeeUsd) rows.push({ label: "BlindPay fee", value: formatUsdc(blindpayFeeUsd) });
   if (exchangeRate) rows.push({ label: "Exchange rate", value: `1 USDC = ${Number(exchangeRate).toFixed(2)} ${fiatCurrency}` });
   if (fiatAmount) rows.push({ label: "Arrives at your bank (est.)", value: formatMoney(fiatAmount, fiatCurrency), strong: true });
 

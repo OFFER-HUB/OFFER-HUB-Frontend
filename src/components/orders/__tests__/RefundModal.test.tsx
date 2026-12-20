@@ -39,7 +39,7 @@ describe("RefundModal — visibility", () => {
 
   it("shows the requested amount", () => {
     setup({ amount: "150.00" });
-    expect(screen.getByText("$150.00")).toBeInTheDocument();
+    expect(screen.getByText("$150.00 USDC")).toBeInTheDocument();
   });
 });
 
@@ -74,9 +74,9 @@ describe("RefundModal — milestone breakdown (#446)", () => {
     setup({ amount: "150.00", milestones: MILESTONES });
 
     expect(screen.getByText("Order total")).toBeInTheDocument();
-    expect(screen.getByText("$150.00")).toBeInTheDocument();
-    expect(screen.getByText("−$50.00")).toBeInTheDocument();
-    expect(screen.getByText("$100.00")).toBeInTheDocument();
+    expect(screen.getByText("$150.00 USDC")).toBeInTheDocument();
+    expect(screen.getByText("−$50.00 USDC")).toBeInTheDocument();
+    expect(screen.getByText("$100.00 USDC")).toBeInTheDocument();
     expect(screen.getByText(/1 of 2 already completed/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/reason for refund/i)).not.toBeInTheDocument();
   });
@@ -87,8 +87,8 @@ describe("RefundModal — milestone breakdown (#446)", () => {
     await userEvent.click(screen.getByRole("button", { name: /continue/i }));
 
     expect(screen.getByLabelText(/reason for refund/i)).toBeInTheDocument();
-    expect(screen.getByText("$100.00")).toBeInTheDocument();
-    expect(screen.queryByText("$150.00")).not.toBeInTheDocument();
+    expect(screen.getByText("$100.00 USDC")).toBeInTheDocument();
+    expect(screen.queryByText("$150.00 USDC")).not.toBeInTheDocument();
   });
 
   it("can be cancelled from the breakdown step without submitting anything", async () => {
@@ -105,7 +105,7 @@ describe("RefundModal — milestone breakdown (#446)", () => {
 
     expect(screen.queryByText("Order total")).not.toBeInTheDocument();
     expect(screen.getByLabelText(/reason for refund/i)).toBeInTheDocument();
-    expect(screen.getByText("$150.00")).toBeInTheDocument();
+    expect(screen.getByText("$150.00 USDC")).toBeInTheDocument();
   });
 
   it("skips the breakdown when milestones is not passed at all", () => {
@@ -134,8 +134,8 @@ describe("RefundModal — milestone breakdown (#446)", () => {
     setup({ amount: "200.00", milestones: ALL_OPEN });
 
     expect(screen.getByText("Order total")).toBeInTheDocument();
-    expect(screen.getAllByText("$200.00")).toHaveLength(2); // Order total and Refundable to you
-    expect(screen.getByText("−$0.00")).toBeInTheDocument();
+    expect(screen.getAllByText("$200.00 USDC")).toHaveLength(2); // Order total and Refundable to you
+    expect(screen.getByText("$0.00 USDC")).toBeInTheDocument();
     expect(screen.getByText(/0 of 2 already completed/)).toBeInTheDocument();
   });
 });

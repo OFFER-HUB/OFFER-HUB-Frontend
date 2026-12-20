@@ -3,6 +3,7 @@ import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { WalletAddress } from "@/components/ui/WalletAddress";
 import type { WalletBalanceSummary, OnChainUsdcBalance } from "@/types/wallet.types";
+import { formatUsdc } from "@/lib/money";
 
 const DEFAULT_WALLET_HREF = "/app/wallet";
 
@@ -19,20 +20,6 @@ interface DashboardWalletHeaderProps {
   /** Route both the balance pill and the connect CTA point at. */
   walletHref?: string;
   className?: string;
-}
-
-function formatUsdc(amount: string): string {
-  const n = parseFloat(amount);
-  return Number.isNaN(n)
-    ? amount
-    : new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
-}
-
-function formatAvailableBalance(balance: WalletBalanceSummary): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: balance.currency,
-  }).format(parseFloat(balance.availableBalance));
 }
 
 /**
@@ -109,7 +96,7 @@ export function DashboardWalletHeader({
               Balance
             </span>
             <span className="text-xs font-bold text-text-primary mt-0.5 group-hover:text-primary transition-colors">
-              {formatAvailableBalance(balance)}
+              {formatUsdc(balance.availableBalance, { compact: true })}
             </span>
           </div>
           <Icon
@@ -145,7 +132,7 @@ export function DashboardWalletHeader({
               On-chain USDC
             </span>
             <span className="text-xs font-bold text-text-primary mt-0.5 group-hover:text-primary transition-colors">
-              {formatUsdc(onChainUsdc.amount)}
+              {formatUsdc(onChainUsdc.amount, { compact: true })}
             </span>
           </div>
         </Link>

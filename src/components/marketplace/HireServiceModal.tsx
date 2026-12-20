@@ -6,6 +6,7 @@ import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import type { MarketplaceService } from "@/lib/api/marketplace";
 import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
+import { formatUsdc } from "@/lib/money";
 
 export interface HireServiceModalProps {
   isOpen: boolean;
@@ -140,7 +141,7 @@ export function HireServiceModal({
                 Total Price
               </span>
               <span className="text-sm font-extrabold text-primary font-mono">
-                ${price.toLocaleString()} USD
+                {formatUsdc(price)}
               </span>
             </div>
 
@@ -256,7 +257,7 @@ export function HireServiceModal({
                 </>
               ) : (
                 <>
-                  <span>Confirm Order • ${price.toLocaleString()} USD</span>
+                  <span>Confirm Order • {formatUsdc(price, { compact: true })}</span>
                   <Icon path={ICON_PATHS.chevronRight} size="sm" />
                 </>
               )}

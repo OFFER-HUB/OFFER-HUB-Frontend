@@ -5,6 +5,7 @@ import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { parseMoney, pctChange, formatPct } from "@/lib/earnings-utils";
 import type { FreelancerEarningsAnalytics } from "@/types/earnings.types";
 import { cn } from "@/lib/cn";
+import { formatUsdc } from "@/lib/money";
 
 interface EarningsSummaryCardsProps {
   data: FreelancerEarningsAnalytics;
@@ -23,11 +24,7 @@ export function EarningsSummaryCards({ data }: EarningsSummaryCardsProps): React
   const thisMonthNum = parseMoney(data.totals.thisMonth);
   const goalPct = goal > 0 ? Math.min(100, Math.round((thisMonthNum / goal) * 100)) : null;
 
-  const fmt = (amount: string) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: data.currency,
-    }).format(parseMoney(amount));
+  const fmt = (amount: string) => formatUsdc(parseMoney(amount));
 
   const hasPriorPeriodComparison = totalDelta !== null && prevTotal > 0;
 

@@ -28,16 +28,16 @@ function rowValue(label: string): string | null | undefined {
 describe("FeeBreakdownLines", () => {
   it("tells the client what they pay and what reaches the freelancer", () => {
     render(<FeeBreakdownLines breakdown={TWELVE} audience="client" />);
-    expect(rowValue("You pay")).toBe("$12.00");
-    expect(rowValue("Platform fee (5%)")).toBe("$− 0.60");
-    expect(rowValue("Escrow network fee (0.3%)")).toBe("$− 0.04");
-    expect(rowValue("Freelancer receives")).toBe("$11.36");
+    expect(rowValue("You pay")).toBe("$12.00 USDC");
+    expect(rowValue("Platform fee (5%)")).toBe("−$0.60 USDC");
+    expect(rowValue("Escrow network fee (0.3%)")).toBe("−$0.04 USDC");
+    expect(rowValue("Freelancer receives")).toBe("$11.36 USDC");
   });
 
   it("tells the freelancer what they receive", () => {
     render(<FeeBreakdownLines breakdown={TWELVE} audience="freelancer" />);
-    expect(rowValue("Order price")).toBe("$12.00");
-    expect(rowValue("You receive")).toBe("$11.36");
+    expect(rowValue("Order price")).toBe("$12.00 USDC");
+    expect(rowValue("You receive")).toBe("$11.36 USDC");
   });
 });
 
@@ -73,7 +73,7 @@ describe("OrderFinancialSummary", () => {
 
   it("uses the order's breakdown and no longer claims fees are 'Included'", () => {
     render(<OrderFinancialSummary order={{ amount: "12.00", feeBreakdown: TWELVE }} isBuyer={false} />);
-    expect(rowValue("You receive")).toBe("$11.36");
+    expect(rowValue("You receive")).toBe("$11.36 USDC");
     expect(screen.queryByText("Included")).not.toBeInTheDocument();
     expect(getFeeQuote).not.toHaveBeenCalled();
   });
@@ -82,6 +82,6 @@ describe("OrderFinancialSummary", () => {
     getFeeQuote.mockResolvedValue({ minOrderAmount: "10.56", payoutMinUsd: 10, payoutMaxUsd: 10000, breakdown: { ...TWELVE, payoutInRange: true } });
     render(<OrderFinancialSummary order={{ amount: "12.00" }} isBuyer />);
     expect(screen.getByText("Agreed Project Price:")).toBeInTheDocument();
-    await waitFor(() => expect(rowValue("Freelancer receives")).toBe("$11.36"));
+    await waitFor(() => expect(rowValue("Freelancer receives")).toBe("$11.36 USDC"));
   });
 });
