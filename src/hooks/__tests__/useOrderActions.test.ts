@@ -4,6 +4,8 @@ import { useOrderActions } from "@/hooks/useOrderActions";
 import type { Order } from "@/types/order.types";
 
 const start = vi.hoisted(() => vi.fn());
+const submitOrderReview = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api/reviews", () => ({ submitOrderReview, submitReviewResponse: vi.fn() }));
 vi.mock("@/components/signing/SigningFlowProvider", () => ({ useSigningFlow: () => ({ start }) }));
 vi.mock("@/stores/auth-store", () => ({
   useAuthStore: (selector: (s: unknown) => unknown) => selector({ token: "jwt-token", user: { id: "usr_buyer" } }),
@@ -72,4 +74,21 @@ describe("on-chain actions", () => {
     await act(async () => result.current.handleReleaseFunds());
     expect(result.current.error).toBe("Claim your wallet first");
   });
+});
+
+it("submits a review with only what the API accepts", async () => {
+  submitOrderReview.mockResolvedValue({ id: "rev_1" });
+  const order = { ...ORDER, seller: { id: "usr_seller" } } as Order;
+  const onReviewChange = vi.fn();
+  const { result } = renderHook(() =>
+    useOrderActions({ orderId: "ord_1", order, review: null, isBuyer: true, onOrderChange: vi.fn(), onReviewChange, refetchOrder })
+  );
+  await act(() => result.current.handleSubmitReview(5, "Great work, on time."));
+  expect(submitOrderReview).toHaveBeenCalledWith("jwt-token", {
+    orderId: "ord_1",
+    rating: 5,
+    comment: "Great work, on time.",
+    revieweeId: "usr_seller",
+  });
+  expect(onReviewChange).toHaveBeenCalledWith({ id: "rev_1" });
 });

@@ -35,6 +35,8 @@ function resolveSubtitle(review: OrderReview | null, canLeaveReview: boolean): s
 
 interface OrderReviewSectionProps {
   review: OrderReview | null;
+  orderTitle: string;
+  serviceTitle?: string;
   isLoading: boolean;
   /** Buyer may still rate this order. */
   canLeaveReview: boolean;
@@ -53,6 +55,8 @@ interface OrderReviewSectionProps {
  */
 export function OrderReviewSection({
   review,
+  orderTitle,
+  serviceTitle,
   isLoading,
   canLeaveReview,
   canRespondToReview,
@@ -106,9 +110,9 @@ export function OrderReviewSection({
             <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
               Order context
             </p>
-            <p className="mt-2 font-medium text-text-primary">{review.orderTitle}</p>
-            {review.serviceTitle ? (
-              <p className="mt-1 text-sm text-text-secondary">Service: {review.serviceTitle}</p>
+            <p className="mt-2 font-medium text-text-primary">{orderTitle}</p>
+            {serviceTitle ? (
+              <p className="mt-1 text-sm text-text-secondary">Service: {serviceTitle}</p>
             ) : null}
           </div>
 
