@@ -83,4 +83,37 @@ describe("ApplicationCard", () => {
     render(<ApplicationCard application={{ ...mockApp, status }} />);
     expect(screen.getByText(label)).toBeInTheDocument();
   });
+
+  it("offers Choose only for proposals still open to an answer", () => {
+    const onChoose = vi.fn();
+    const { rerender } = render(<ApplicationCard application={mockApp} showActions onChoose={onChoose} />);
+    fireEvent.click(screen.getByRole("button", { name: "Choose" }));
+    expect(onChoose).toHaveBeenCalledWith(mockApp);
+
+    rerender(<ApplicationCard application={{ ...mockApp, status: "SHORTLISTED" }} showActions onChoose={onChoose} />);
+    expect(screen.getByRole("button", { name: "Choose" })).toBeInTheDocument();
+
+    rerender(<ApplicationCard application={{ ...mockApp, status: "ON_HOLD" }} showActions onChoose={onChoose} />);
+    expect(screen.queryByRole("button", { name: "Choose" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["ON_HOLD", /^On hold — the client chose another proposal and is paying\./],
+    ["CHOSEN", /Waiting for them to lock the payment/],
+    ["HIRED", /^You were hired/],
+  ] as const)("tells the freelancer what %s means", (status, text) => {
+    render(<ApplicationCard application={{ ...mockApp, status }} variant="freelancer" />);
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
+
+  it("links the freelancer to the order of a chosen proposal only", () => {
+    const { rerender } = render(
+      <ApplicationCard application={{ ...mockApp, status: "CHOSEN", orderId: "ord_1" }} variant="freelancer" />
+    );
+    expect(screen.getByRole("link", { name: "View order" })).toHaveAttribute("href", "/app/orders/ord_1");
+
+    // The order fell through: the proposal keeps its id, but the order is over
+    rerender(<ApplicationCard application={{ ...mockApp, status: "SHORTLISTED", orderId: "ord_1" }} variant="freelancer" />);
+    expect(screen.queryByRole("link", { name: "View order" })).not.toBeInTheDocument();
+  });
 });

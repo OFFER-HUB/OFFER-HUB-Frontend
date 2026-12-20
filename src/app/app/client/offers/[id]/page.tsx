@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
@@ -26,7 +26,9 @@ import {
 } from "@/lib/styles";
 import { getOfferById, deleteOffer, updateOfferStatus, type Offer, type OfferCategory, type OfferAttachment } from "@/lib/api/offers";
 import { getOfferApplications, updateApplicationStatus } from "@/lib/api/applications";
+import { JobHiringBanner } from "@/components/jobs/JobHiringBanner";
 import { ApplicationCard } from "@/components/offers/ApplicationCard";
+import { ChooseProposalDialog } from "@/components/proposals/ChooseProposalDialog";
 import type { Application } from "@/types/application.types";
 import { isOfferEligibleForDispute } from "@/lib/disputes/helpers";
 import type { ClientOfferDetail } from "@/types/client-offer.types";
@@ -83,6 +85,7 @@ function mapApiOfferToDetail(apiOffer: Offer): ClientOfferDetail & { apiAttachme
     deadline: apiOffer.deadline.split("T")[0],
     status: apiOffer.status,
     createdAt: apiOffer.createdAt.split("T")[0],
+    deliveryDays: apiOffer.deliveryDays,
     applicants: [], // TODO: Will be populated when applicants feature is added
     attachments: undefined,
     apiAttachments: apiOffer.attachments,
@@ -102,6 +105,7 @@ export default function OfferPanelPage(): React.JSX.Element {
   const [isClosing, setIsClosing] = useState(false);
   const [applications, setApplications] = useState<Application[]>([]);
   const [isLoadingApplications, setIsLoadingApplications] = useState(false);
+  const [choosing, setChoosing] = useState<Application | null>(null);
   const orderToReview = useOrderToReview(applications, token);
 
   useEffect(() => {
@@ -134,6 +138,18 @@ export default function OfferPanelPage(): React.JSX.Element {
     fetchOffer();
   }, [mounted, params.id, token]);
 
+  const closeChoose = useCallback(() => setChoosing(null), []);
+
+  // A new offer object also loads its proposals again
+  const reloadOffer = useCallback(async (): Promise<void> => {
+    if (!token) return;
+    try {
+      setOffer(mapApiOfferToDetail(await getOfferById(token, params.id as string)));
+    } catch (error) {
+      console.error("Failed to reload the job:", error);
+    }
+  }, [token, params.id]);
+
   // Fetch applications for this offer
   useEffect(() => {
     if (!token || !offer) return;
@@ -154,20 +170,6 @@ export default function OfferPanelPage(): React.JSX.Element {
 
     fetchApplications();
   }, [token, offer]);
-
-  async function handleAcceptApplication(applicationId: string): Promise<void> {
-    if (!token || !offer) return;
-
-    try {
-      await updateApplicationStatus(token, applicationId, { status: 'ACCEPTED' });
-      // Refresh applications
-      const apps = await getOfferApplications(token, offer.id);
-      setApplications(apps);
-    } catch (error) {
-      console.error('Failed to accept application:', error);
-      throw error;
-    }
-  }
 
   async function handleRejectApplication(applicationId: string): Promise<void> {
     if (!token || !offer) return;
@@ -250,6 +252,8 @@ export default function OfferPanelPage(): React.JSX.Element {
         </div>
       </div>
 
+      <JobHiringBanner offer={offer} applications={applications} token={token} />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <div className={NEUMORPHIC_CARD}>
@@ -328,7 +332,7 @@ export default function OfferPanelPage(): React.JSX.Element {
                   <ApplicationCard
                     key={application.id}
                     application={application}
-                    onAccept={handleAcceptApplication}
+                    onChoose={offer.status === "ACTIVE" ? setChoosing : undefined}
                     onReject={handleRejectApplication}
                     showActions
                   />
@@ -418,6 +422,16 @@ export default function OfferPanelPage(): React.JSX.Element {
           </div>
         </div>
       </div>
+
+      {choosing && (
+        <ChooseProposalDialog
+          proposal={choosing}
+          budget={offer.budget}
+          deliveryDays={offer.deliveryDays}
+          onClose={closeChoose}
+          onStale={reloadOffer}
+        />
+      )}
 
       <ConfirmationModal
         isOpen={isDeleteModalOpen}

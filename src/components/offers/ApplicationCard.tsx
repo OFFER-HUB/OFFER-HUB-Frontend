@@ -5,16 +5,22 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
-import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
-import type { Application } from "@/types/application.types";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import type { Application, ApplicationStatus } from "@/types/application.types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { formatUsdc } from "@/lib/money";
+import { getStatusHelper } from "@/constants/status-map";
+import { ORDER_PROPOSAL_STATUSES } from "@/types/application.types";
+
+/** Proposals the client can still answer. */
+const OPEN_STATUSES: ReadonlySet<ApplicationStatus> = new Set<ApplicationStatus>(["PENDING", "SHORTLISTED"]);
 
 export interface ApplicationCardProps {
   application: Application;
-  onAccept?: (applicationId: string) => Promise<void>;
+  /** Opens the confirmation. Leave it out when the job can't take a choice now. */
+  onChoose?: (application: Application) => void;
   onReject?: (applicationId: string) => Promise<void>;
   showActions?: boolean;
   variant?: "client" | "freelancer";
@@ -23,33 +29,18 @@ export interface ApplicationCardProps {
 
 export function ApplicationCard({
   application,
-  onAccept,
+  onChoose,
   onReject,
   showActions = false,
   variant = "client",
   onWithdraw,
 }: ApplicationCardProps): React.JSX.Element {
   const router = useRouter();
-  const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const freelancerName = getMarketplaceUserDisplayName(application.freelancer);
   const proposalDate = formatDate(application.createdAt);
-
-  async function handleAccept() {
-    if (!onAccept) return;
-    setIsProcessing(true);
-    try {
-      await onAccept(application.id);
-      setShowAcceptModal(false);
-      router.push("/app/orders");
-    } catch (error) {
-      console.error("Failed to accept application:", error);
-    } finally {
-      setIsProcessing(false);
-    }
-  }
 
   async function handleReject() {
     if (!onReject) return;
@@ -95,6 +86,10 @@ export function ApplicationCard({
               )}
             </div>
 
+            <p className="mb-3 text-body text-text-primary">
+              {getStatusHelper("proposal", application.status, "freelancer")}
+            </p>
+
             <div
               className={cn(
                 "p-3 rounded-lg bg-background",
@@ -117,6 +112,12 @@ export function ApplicationCard({
                 <Icon path={ICON_PATHS.eye} size="sm" />
                 View job
               </button>
+
+              {application.orderId && ORDER_PROPOSAL_STATUSES.has(application.status) && (
+                <ButtonLink href={`/app/orders/${application.orderId}`} variant="secondary" size="sm">
+                  View order
+                </ButtonLink>
+              )}
 
               {application.status === "PENDING" && onWithdraw && (
                 <button
@@ -187,38 +188,16 @@ export function ApplicationCard({
               <p className="text-sm text-text-secondary line-clamp-3">{application.coverLetter}</p>
             </div>
 
-            {showActions && application.status === "PENDING" && (
-              <div className="flex items-center gap-2 mt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowAcceptModal(true)}
-                  className={cn(
-                    "flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium",
-                    "bg-white text-success",
-                    "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]",
-                    "hover:shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-                    "active:shadow-[inset_3px_3px_6px_rgba(0,0,0,0.1)]",
-                    "transition-all duration-200"
-                  )}
-                >
-                  <Icon path={ICON_PATHS.check} size="sm" />
-                  Accept
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowRejectModal(true)}
-                  className={cn(
-                    "flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium",
-                    "bg-white text-error",
-                    "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]",
-                    "hover:shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-                    "active:shadow-[inset_3px_3px_6px_rgba(0,0,0,0.1)]",
-                    "transition-all duration-200"
-                  )}
-                >
-                  <Icon path={ICON_PATHS.close} size="sm" />
-                  Reject
-                </button>
+            {showActions && OPEN_STATUSES.has(application.status) && (
+              <div className="flex flex-wrap items-center gap-3 mt-4">
+                {onChoose && (
+                  <Button type="button" onClick={() => onChoose(application)}>
+                    Choose
+                  </Button>
+                )}
+                <Button type="button" variant="secondary" onClick={() => setShowRejectModal(true)}>
+                  Decline
+                </Button>
               </div>
             )}
           </div>
@@ -226,33 +205,12 @@ export function ApplicationCard({
       </div>
 
       <ConfirmationModal
-        isOpen={showAcceptModal}
-        onClose={() => setShowAcceptModal(false)}
-        onConfirm={handleAccept}
-        title="Accept proposal"
-        message={
-          <div className="space-y-3 text-left">
-            <p>{`Are you sure you want to accept ${freelancerName}'s proposal? This will notify the freelancer.`}</p>
-            {/* The order is created for the proposed rate, or the offer budget when there is none. */}
-            <FeeBreakdownNote
-              amount={application.proposedRate || application.offer?.budget}
-              audience="client"
-              showRefundNote
-            />
-          </div>
-        }
-        confirmText="Accept"
-        variant="info"
-        isLoading={isProcessing}
-      />
-
-      <ConfirmationModal
         isOpen={showRejectModal}
         onClose={() => setShowRejectModal(false)}
         onConfirm={handleReject}
-        title="Reject proposal"
-        message={`Are you sure you want to reject ${freelancerName}'s proposal? This action cannot be undone.`}
-        confirmText="Reject"
+        title="Decline proposal"
+        message={`Are you sure you want to decline ${freelancerName}'s proposal? This action cannot be undone.`}
+        confirmText="Decline"
         variant="danger"
         isLoading={isProcessing}
       />

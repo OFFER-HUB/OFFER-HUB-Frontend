@@ -7,7 +7,7 @@ import { getPublicOfferById, type MarketplaceOffer } from "@/lib/api/marketplace
 import { applyToOffer, getMyApplications } from "@/lib/api/applications";
 import { getStatusHelper } from "@/constants/status-map";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import type { ApplicationStatus } from "@/types/application.types";
+import { ORDER_PROPOSAL_STATUSES, type ApplicationStatus } from "@/types/application.types";
 import { useAuthStore } from "@/stores/auth-store";
 import { ApplyModal } from "@/components/marketplace/ApplyModal";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
@@ -18,13 +18,6 @@ import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { formatUsdc, splitUsdc } from "@/lib/money";
-
-/** Proposals that already have an order behind them. */
-const ORDER_PROPOSAL_STATUSES: ReadonlySet<ApplicationStatus> = new Set<ApplicationStatus>([
-  "CHOSEN",
-  "HIRED",
-  "ACCEPTED",
-]);
 
 const CATEGORY_MAP: Record<string, string> = {
   WEB_DEVELOPMENT: "Web Development",
@@ -52,7 +45,7 @@ const OFFER_FAQS: FAQItem[] = [
   {
     question: "How does payment protection work for freelancers?",
     answer:
-      "When a client accepts your proposal, they fund an escrow contract with the agreed project budget. You begin work knowing that the funds are reserved and will be released upon your approved delivery.",
+      "When a client chooses your proposal, they have 72 hours to lock the agreed amount in an escrow contract. You begin work knowing that the funds are reserved and will be released upon your approved delivery.",
   },
   {
     question: "Can I discuss the project before being hired?",
@@ -71,6 +64,7 @@ export default function OfferDetailPage(): React.JSX.Element {
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [hasApplied, setHasApplied] = useState(false);
   const [applicationStatus, setApplicationStatus] = useState<ApplicationStatus>("PENDING");
+  const [proposalOrderId, setProposalOrderId] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedOfferId, setCopiedOfferId] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -108,7 +102,10 @@ export default function OfferDetailPage(): React.JSX.Element {
         const myApplications = await getMyApplications(token);
         const mine = myApplications.find((app) => app.offerId === offerId);
         setHasApplied(Boolean(mine));
-        if (mine) setApplicationStatus(mine.status);
+        if (mine) {
+          setApplicationStatus(mine.status);
+          setProposalOrderId(mine.orderId ?? null);
+        }
       } catch (err) {
         console.error("Failed to check existing application:", err);
       }
@@ -682,7 +679,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                         <h4 className="font-bold text-sm text-[#111827]">Escrow Deposit</h4>
                       </div>
                       <p className="text-xs text-text-secondary leading-relaxed pl-10">
-                        When the client accepts your proposal, funds are reserved in an escrow contract before work commences.
+                        When the client chooses your proposal, they lock the payment in an escrow contract before work commences.
                       </p>
                     </div>
 
@@ -817,7 +814,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                       <Icon path={ICON_PATHS.shield} size="sm" className="text-primary" />
                       Escrow:
                     </span>
-                    <span className="font-bold text-text-primary">Funded on Acceptance</span>
+                    <span className="font-bold text-text-primary">Funded before work starts</span>
                   </div>
                 </div>
 
@@ -853,10 +850,10 @@ export default function OfferDetailPage(): React.JSX.Element {
                     </p>
                     {ORDER_PROPOSAL_STATUSES.has(applicationStatus) && (
                       <Link
-                        href="/app/orders"
+                        href={proposalOrderId ? `/app/orders/${proposalOrderId}` : "/app/orders"}
                         className="mt-3 inline-block text-xs font-bold text-primary hover:underline"
                       >
-                        Go to your order
+                        View order
                       </Link>
                     )}
                   </div>

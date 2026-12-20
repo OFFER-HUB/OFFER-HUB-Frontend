@@ -74,8 +74,8 @@ The API model is `Application`.
 |---|---|---|---|---|
 | `PENDING` | Sent | neutral | Read the proposal, then shortlist, choose or decline it. | Waiting for the client to answer. |
 | `SHORTLISTED` | Shortlisted | info | On your shortlist. Choose this freelancer or keep comparing. | You are on the client's shortlist. Waiting for their decision. |
-| `CHOSEN` | Chosen | warning | Waiting for your payment. Pay within 72 hours to confirm the hire. | The client chose you. The work starts when they pay. |
-| `ON_HOLD` | On hold | neutral | On hold while you pay the freelancer you chose. It comes back if that hire falls through. | The client chose another proposal for now. Yours comes back if that hire falls through. |
+| `CHOSEN` | Chosen | warning | Waiting for your payment. Pay within 72 hours to confirm the hire. | The client chose you. Waiting for them to lock the payment. |
+| `ON_HOLD` | On hold | warning | On hold while you pay the freelancer you chose. It comes back if that hire falls through. | On hold — the client chose another proposal and is paying. If they don't pay within 72 hours, your proposal becomes active again. |
 | `HIRED`, `ACCEPTED` (old value) | Hired | success | You hired this freelancer. Follow the work in your orders. | You were hired. Open the order to start. |
 | `REJECTED` | Declined | neutral | You declined this proposal, or hired someone else. | The client went with another option. Look for another open job. |
 | `WITHDRAWN` | Withdrawn | neutral | The freelancer withdrew this proposal. | You withdrew this proposal. |

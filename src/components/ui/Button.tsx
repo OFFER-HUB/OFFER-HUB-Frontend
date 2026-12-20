@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { LoadingSpinner } from "@/components/ui/Icon";
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, ReactNode, Ref } from "react";
 
 type ButtonVariant =
   | "primary"
@@ -42,6 +42,7 @@ export interface ButtonProps
     ButtonStyleOptions,
     Omit<ButtonContentProps, "children"> {
   children?: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 const SECONDARY =

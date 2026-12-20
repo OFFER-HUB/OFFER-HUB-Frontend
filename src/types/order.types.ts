@@ -80,6 +80,8 @@ export interface Order {
   late?: boolean;
   /** The review time ended and the freelancer can claim. Missing on older API versions. */
   claimable?: boolean;
+  /** When an unpaid order expires. Null once it is paid or cancelled; missing on older API versions. */
+  paymentDueAt?: string | null;
   createdAt: string;
   updatedAt: string;
   buyer?: OrderParticipant;

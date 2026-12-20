@@ -192,13 +192,13 @@ export const PROPOSAL_STATUS: Record<ApplicationStatus, StatusEntry> = {
     "Chosen",
     "warning",
     "Waiting for your payment. Pay within 72 hours to confirm the hire.",
-    "The client chose you. The work starts when they pay."
+    "The client chose you. Waiting for them to lock the payment."
   ),
   ON_HOLD: entry(
     "On hold",
-    "neutral",
+    "warning",
     "On hold while you pay the freelancer you chose. It comes back if that hire falls through.",
-    "The client chose another proposal for now. Yours comes back if that hire falls through."
+    "On hold — the client chose another proposal and is paying. If they don't pay within 72 hours, your proposal becomes active again."
   ),
   HIRED,
   ACCEPTED: HIRED,

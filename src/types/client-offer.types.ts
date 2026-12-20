@@ -66,6 +66,8 @@ export interface ClientOffer {
 
 export interface ClientOfferDetail extends Omit<ClientOffer, "applicants"> {
   description: string;
+  /** Days to deliver, when the job has a scope. */
+  deliveryDays?: number | null;
   applicants: Applicant[];
   attachments?: OfferAttachmentData[];
 }
