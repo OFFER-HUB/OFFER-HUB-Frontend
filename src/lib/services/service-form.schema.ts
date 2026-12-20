@@ -1,15 +1,13 @@
 import { z } from "zod";
 import { SERVICE_FORM_ERROR as ERROR, SERVICE_LIMITS as LIMITS } from "@/constants/service-form-copy";
 import { amountSchema, scopeFields } from "@/lib/scope/scope.schema";
-import { formatsToDeliverable } from "./formats";
 
 /** The same rules as the API's `CreateServiceDto`. */
 export const serviceFormSchema = z.object({
   ...scopeFields,
   formats: z
     .array(z.string().trim().min(1).max(LIMITS.formatLength, ERROR.format))
-    .max(LIMITS.formats)
-    .refine((formats) => formatsToDeliverable(formats).length <= LIMITS.line.max, ERROR.formatsTooLong),
+    .max(LIMITS.formats),
   price: amountSchema(ERROR.price),
   /** As it is typed, "5". */
   deliveryDays: z

@@ -50,6 +50,19 @@ export function OverviewTab({ order }: { order: Order }): React.JSX.Element {
         </section>
       )}
 
+      {scope?.formats && scope.formats.length > 0 && (
+        <section className="space-y-2">
+          <h3 className={HEADING}>File formats</h3>
+          <ul className="flex flex-wrap gap-2" aria-label="File formats">
+            {scope.formats.map((format) => (
+              <li key={format} className="rounded-lg bg-background px-3 py-1 text-helper font-medium text-text-primary shadow-inset">
+                {format}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {scope && scope.acceptanceCriteria.length > 0 && (
         <section className="space-y-2">
           <h3 className={HEADING}>Acceptance criteria</h3>

@@ -46,11 +46,11 @@ describe("service form rules", () => {
     expect(messages({ deliverables: [] })).toEqual([ERROR.noDeliverables]);
   });
 
-  it("limits the formats by length, by number and to what fits in one deliverable", () => {
+  it("limits the formats by length and by number", () => {
     expect(messages({ formats: ["x".repeat(20)] })).toEqual([]);
     expect(messages({ formats: ["x".repeat(21)] })).toEqual([ERROR.format]);
     expect(messages({ formats: Array.from({ length: 11 }, (_, i) => `F${i}`) })).toHaveLength(1);
-    expect(messages({ formats: Array.from({ length: 10 }, (_, i) => `${i}`.repeat(20)) })).toEqual([ERROR.formatsTooLong]);
+    expect(messages({ formats: Array.from({ length: 10 }, (_, i) => `${i}`.repeat(20)) })).toEqual([]);
   });
 });
 
@@ -58,23 +58,36 @@ describe("what is sent to the API", () => {
   const send = (changes: Partial<ServiceFormValues>): ReturnType<typeof toServicePayload> =>
     toServicePayload(serviceFormSchema.parse({ ...VALUES, ...changes }));
 
-  it("sends the scope, without the fields the API does not have", () => {
+  it("sends the scope with the formats in their own field, without the fields the API does not have", () => {
     expect(send({ formats: ["SVG", "PDF"] })).toEqual({
       title: VALUES.title,
       category: "WEB_DEVELOPMENT",
       description: VALUES.description,
       price: "280.00",
       deliveryDays: 5,
-      deliverables: ["Responsive landing page", "File formats: SVG, PDF"],
+      deliverables: ["Responsive landing page"],
       acceptanceCriteria: [{ text: "Works on mobile 390px" }],
       revisionsIncluded: 2,
+      formats: ["SVG", "PDF"],
     });
-    expect(send({}).deliverables).toEqual(["Responsive landing page"]);
+    expect(send({}).formats).toEqual([]);
   });
 
   it("an edited service gets its formats back as chips", () => {
     const service = { ...send({ formats: ["SVG", "PDF"] }), id: "srv_1" } as unknown as Service;
     expect(toServiceFormValues(service)).toEqual({ ...VALUES, price: "280.00", formats: ["SVG", "PDF"] });
+  });
+
+  it("a service saved with the old \"File formats:\" line gets them back as chips, and saving moves them to the field", () => {
+    const old = { ...send({}), deliverables: ["Responsive landing page", "File formats: SVG, PDF"], id: "srv_1" } as unknown as Service;
+    const values = toServiceFormValues(old);
+    expect(values).toEqual({ ...VALUES, price: "280.00", formats: ["SVG", "PDF"] });
+    expect(toServicePayload(serviceFormSchema.parse(values))).toMatchObject({ deliverables: ["Responsive landing page"], formats: ["SVG", "PDF"] });
+  });
+
+  it("the formats field wins over an old line", () => {
+    const both = { ...send({}), deliverables: ["File formats: GIF"], formats: ["SVG"], id: "srv_1" } as unknown as Service;
+    expect(toServiceFormValues(both)).toMatchObject({ formats: ["SVG"], deliverables: [{ text: "" }] });
   });
 
   it("a service from before scopes existed gets one empty line in each list", () => {

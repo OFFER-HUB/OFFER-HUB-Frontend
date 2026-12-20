@@ -12,7 +12,6 @@ export const SERVICE_FORM_ERROR = {
   price: `Price must be at least ${MIN_PRICE_LABEL}.`,
   deliveryDays: `Delivery time must be between ${MIN_DAYS} and ${MAX_DAYS} days.`,
   format: `Formats can have up to ${SERVICE_LIMITS.formatLength} characters each.`,
-  formatsTooLong: "These formats are too long together. Remove one.",
 } as const;
 
 export const SERVICE_FORM_COPY = {
@@ -54,7 +53,7 @@ export const SERVICE_FORM_COPY = {
   formats: {
     label: "File formats you deliver",
     placeholder: "e.g. SVG, PDF, Figma",
-    hint: "Press Enter to add each one. Optional. Clients see them as one more included item.",
+    hint: "Press Enter to add each one. Optional. They are part of what each order agrees to.",
     full: `Maximum ${SERVICE_LIMITS.formats} formats.`,
     add: "Add format",
     remove: (format: string) => `Remove ${format}`,

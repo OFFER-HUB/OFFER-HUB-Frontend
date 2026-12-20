@@ -48,8 +48,9 @@ test("a freelancer publishes a service with its package on a phone", async ({ pa
     description: DESCRIPTION,
     price: "280.00",
     deliveryDays: 5,
-    deliverables: ["Responsive landing page", "File formats: HTML, Figma"],
+    deliverables: ["Responsive landing page"],
     acceptanceCriteria: [{ text: "Works on mobile 390px" }],
     revisionsIncluded: 2,
+    formats: ["HTML", "Figma"],
   });
 });
