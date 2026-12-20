@@ -147,6 +147,7 @@ export function KycForm({
     stepTitles,
     isEnhanced,
     taxIdPlaceholder,
+    storedTaxId,
     postalPlaceholder,
     setField,
     handleNext,
@@ -362,10 +363,16 @@ export function KycForm({
               value={fields.taxId}
               maxLength={64}
               onChange={(e) => setField("taxId", e.target.value)}
-              placeholder={taxIdPlaceholder}
+              placeholder={storedTaxId ?? taxIdPlaceholder}
               className={cn(NEUMORPHIC_INPUT, errors.taxId && "ring-2 ring-error/50")}
               aria-invalid={Boolean(errors.taxId)}
+              aria-describedby={storedTaxId ? `${formId}-taxId-hint` : undefined}
             />
+            {storedTaxId && (
+              <p id={`${formId}-taxId-hint`} className="mt-1.5 text-xs text-text-secondary">
+                Leave it empty to keep the tax ID on file ({storedTaxId}).
+              </p>
+            )}
             {errors.taxId && <p className="mt-1.5 text-xs text-error">{errors.taxId}</p>}
           </div>
 
@@ -788,7 +795,7 @@ export function KycForm({
             <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary">
               <div>
                 <span className="text-text-primary font-medium">Tax ID:</span>{" "}
-                {fields.taxId}
+                {fields.taxId || storedTaxId}
               </div>
               <div>
                 <span className="text-text-primary font-medium">Postal Code:</span>{" "}

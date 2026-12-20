@@ -13,18 +13,17 @@ import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { Toast } from "@/components/ui/Toast";
 import { useBankAccounts } from "@/hooks/useBankAccounts";
-import { SUPPORTED_CORRIDORS, type BankAccount } from "@/lib/api/bank-accounts";
+import {
+  SUPPORTED_CORRIDORS,
+  displayAccountNumber,
+  type BankAccount,
+} from "@/lib/api/bank-accounts";
 import type { KycProfile } from "@/lib/api/kyc";
 import { BankAccountForm, COUNTRY_FLAGS } from "@/components/bank-accounts/BankAccountForm";
 
 const RAIL_LABELS: Record<string, string> = Object.fromEntries(
   SUPPORTED_CORRIDORS.map((corridor) => [corridor.rail, corridor.label])
 );
-
-function maskAccountNumber(accountNumber: string): string {
-  const last4 = accountNumber.slice(-4);
-  return last4.length === accountNumber.length ? last4 : `•••• ${last4}`;
-}
 
 // ─── AddBankAccountModal (portal) ─────────────────────────────────────────────
 
@@ -149,7 +148,7 @@ function BankAccountRow({
           <div className="min-w-0">
             <p className="text-sm font-medium text-text-primary truncate">{account.bankName}</p>
             <p className="text-xs text-text-secondary truncate">
-              {railLabel} · {maskAccountNumber(account.accountNumber)}
+              {railLabel} · {displayAccountNumber(account)}
             </p>
           </div>
         </div>
@@ -406,7 +405,7 @@ export function BankAccountSelector({
         title="Delete this bank account?"
         message={
           pendingDelete
-            ? `This removes ${pendingDelete.bankName} (${maskAccountNumber(pendingDelete.accountNumber)}) from your payout accounts.`
+            ? `This removes ${pendingDelete.bankName} (${displayAccountNumber(pendingDelete)}) from your payout accounts.`
             : ""
         }
         confirmText="Delete account"

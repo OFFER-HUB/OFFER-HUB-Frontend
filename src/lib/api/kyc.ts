@@ -53,7 +53,10 @@ export interface KycProfile {
   userId: string;
   /** ISO 3166-1 alpha-2 — the corridor this profile was submitted for. Decides kycTier. */
   country: string;
-  taxId: string;
+  /** e.g. `MAML•••••••X1`. The API never sends the full tax id back. */
+  taxIdMasked?: string;
+  /** @deprecated Only sent by API versions older than the masked responses. */
+  taxId?: string;
   addressLine1: string;
   addressLine2: string | null;
   city: string;
@@ -89,7 +92,8 @@ export interface SubmitKycData {
   dateOfBirth: string;
   /** ISO 3166-1 alpha-2 — same value a bank account's `country` uses. Decides STANDARD vs ENHANCED. */
   country: string;
-  taxId: string;
+  /** Left out, the API keeps the stored one. Required the first time and when `country` changes. */
+  taxId?: string;
   addressLine1: string;
   addressLine2?: string;
   city: string;
@@ -134,6 +138,15 @@ async function parseKycError(response: Response, fallback: string): Promise<KycA
 }
 
 /**
+ * The profile inside a KYC answer. The API wraps it with the review status
+ * (`{ status, profile, ... }`, profile null when nothing was submitted); older versions sent it bare.
+ */
+function profileOf(data: KycProfile | { profile: KycProfile | null } | null): KycProfile | null {
+  if (!data) return null;
+  return "profile" in data ? data.profile : data;
+}
+
+/**
  * The caller's own KYC profile, or `null` if they haven't submitted one yet —
  * that 404 is an expected first-time state, not an error to surface.
  * GET /users/me/kyc
@@ -149,7 +162,7 @@ export async function getMyKyc(token: string): Promise<KycProfile | null> {
   }
 
   const json = await response.json();
-  return json.data;
+  return profileOf(json.data);
 }
 
 /**
@@ -168,7 +181,7 @@ export async function submitKyc(token: string, data: SubmitKycData): Promise<Kyc
   }
 
   const json = await response.json();
-  return json.data;
+  return profileOf(json.data) as KycProfile;
 }
 
 /**

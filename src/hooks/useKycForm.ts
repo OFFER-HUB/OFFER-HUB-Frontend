@@ -6,6 +6,7 @@ import { getProfile } from "@/lib/api/profile";
 import {
   submitKyc,
   requiresEnhancedKyc,
+  type KycApiError,
   type KycProfile,
   type SubmitKycData,
   type KycIdDocType,
@@ -174,6 +175,8 @@ export interface UseKycFormReturn {
   isEnhanced: boolean;
   // Computed placeholders
   taxIdPlaceholder: string;
+  /** The masked tax id already on file, when leaving the field empty keeps it; null otherwise. */
+  storedTaxId: string | null;
   postalPlaceholder: string;
   // Field setter
   setField: <K extends keyof KycFormFields>(key: K, value: KycFormFields[K]) => void;
@@ -227,6 +230,11 @@ export function useKycForm({
   }, [token]);
 
   const isEnhanced = requiresEnhancedKyc(fields.country);
+  // A tax id belongs to a country's format, so changing the country asks for it again
+  const storedTaxId =
+    existingProfile?.taxIdMasked && existingProfile.country === fields.country
+      ? existingProfile.taxIdMasked
+      : null;
   const totalSteps = isEnhanced ? 5 : 4;
   const reviewStepIndex = totalSteps;
 
@@ -273,7 +281,7 @@ export function useKycForm({
 
     if (step === 2) {
       if (!fields.taxId.trim()) {
-        nextErrors.taxId = "Tax identification number is required";
+        if (!storedTaxId) nextErrors.taxId = "Tax identification number is required";
       } else if (fields.country === "BR" && !isValidCpf(fields.taxId)) {
         nextErrors.taxId =
           "Invalid CPF number. Please enter a valid 11-digit Brazilian CPF";
@@ -369,7 +377,7 @@ export function useKycForm({
         lastName: fields.lastName.trim(),
         dateOfBirth: fields.dateOfBirth,
         country: fields.country,
-        taxId: fields.taxId.trim(),
+        taxId: fields.taxId.trim() || undefined,
         addressLine1: fields.addressLine1.trim(),
         addressLine2: fields.addressLine2.trim() || undefined,
         city: fields.city.trim(),
@@ -399,6 +407,11 @@ export function useKycForm({
       const saved = await submitKyc(token, payload);
       onSuccess?.(saved);
     } catch (err) {
+      if ((err as KycApiError)?.code === "KYC_TAX_ID_REQUIRED") {
+        setErrors({ taxId: "Tax identification number is required" });
+        setCurrentStep(2);
+        return;
+      }
       setSubmitError(
         err instanceof Error ? err.message : "Failed to submit your verification."
       );
@@ -465,6 +478,7 @@ export function useKycForm({
     stepTitles,
     isEnhanced,
     taxIdPlaceholder,
+    storedTaxId,
     postalPlaceholder,
     setField: setFieldWithMask,
     handleNext,
