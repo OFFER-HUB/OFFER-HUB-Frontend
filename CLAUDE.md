@@ -98,6 +98,7 @@ src/
 
 - **Code standards:** [`docs/standards.md`](docs/standards.md)
 - **Naming conventions:** [`docs/naming.md`](docs/naming.md)
+- **Glossary (UI copy):** [`docs/standards/glossary.md`](docs/standards/glossary.md) — every user-facing word
 - **Style guide:** [`docs/style-guide.md`](docs/style-guide.md)
 - **UI states:** [`docs/ui-states.md`](docs/ui-states.md)
 - **API response standard:** [`docs/api-response-standard.md`](docs/api-response-standard.md)

@@ -1,5 +1,7 @@
 # Code Standards
 
+> Writing text the user reads? Use the words in the [glossary](standards/glossary.md).
+
 ## TypeScript
 
 ### Strict Mode
