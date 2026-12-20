@@ -16,7 +16,6 @@ vi.mock("@/lib/api/orders", () => ({
   openDispute: (...args: unknown[]) => mockOpenDispute(...args),
   cancelOrder: vi.fn(),
   markOrderCompleted: vi.fn(),
-  reserveFunds: vi.fn(),
 }));
 
 vi.mock("@/lib/api/reviews", () => ({

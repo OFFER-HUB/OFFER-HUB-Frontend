@@ -96,7 +96,7 @@ const FEES = {
 };
 
 async function startRelease(page: Page): Promise<void> {
-  await page.getByRole("button", { name: /^Release Funds/ }).click();
+  await page.getByRole("button", { name: /^Approve & release \$/ }).click();
   await page.getByRole("button", { name: "Confirm" }).click();
 }
 
@@ -119,23 +119,23 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
   },
   "release-modal": async (page) => {
     await openOrder(page, order("DELIVERED", true), "buyer");
-    await page.getByRole("button", { name: /^Release Funds/ }).click();
+    await page.getByRole("button", { name: /^Approve & release \$/ }).click();
   },
   "dispute-modal": async (page) => {
     await openOrder(page, order("DELIVERED", true), "buyer");
-    await page.getByRole("button", { name: "Open Dispute" }).click();
+    await page.getByRole("button", { name: "Open a dispute" }).click();
   },
   "dispute-warning": async (page) => {
     await openOrder(page, order("DELIVERED", true), "buyer");
     await api(page, "/fees/quote?*", FEES);
-    await page.getByRole("button", { name: "Open Dispute" }).click();
+    await page.getByRole("button", { name: "Open a dispute" }).click();
     await page.getByPlaceholder(/describe the issue/).fill("The delivery is missing two of the agreed pages.");
     await page.locator("form").getByRole("button", { name: "Continue" }).click();
     await page.getByText("Important Warning").waitFor();
   },
   "refund-modal": async (page) => {
     await openOrder(page, order("IN_PROGRESS"), "buyer");
-    await page.getByRole("button", { name: "Request Refund" }).click();
+    await page.getByRole("button", { name: "Request a refund" }).click();
     await page.getByLabel("Reason for refund").waitFor();
   },
   "signing-step-1-confirmed": async (page) => {

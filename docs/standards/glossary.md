@@ -21,7 +21,7 @@ A **mode** is what you are doing now. A **role** is your side of one order. The 
 | The side that pays | Buyer, Client, "Purchase (Client)" | **Client** | Cliente | Role in an order. Never "Buyer" |
 | The side that does the work | Seller, Freelancer, Specialist, Talent, "Sale (Freelancer)" | **Freelancer** | Freelancer | Role in an order. Never "Seller" or "Specialist". "Talent" only in "Find talent" |
 
-Example files: [`mode-store.ts`](../../src/stores/mode-store.ts), [`OrderParticipantCard.tsx`](../../src/components/orders/OrderParticipantCard.tsx), [`OrderDeliverablesCard.tsx`](../../src/components/orders/OrderDeliverablesCard.tsx), [`dispute.ts`](../../src/constants/dispute.ts).
+Example files: [`mode-store.ts`](../../src/stores/mode-store.ts), [`order-panels.ts`](../../src/constants/order-panels.ts), [`OrderDeliverablesCard.tsx`](../../src/components/orders/OrderDeliverablesCard.tsx), [`dispute.ts`](../../src/constants/dispute.ts).
 
 ## 3. Objects
 
@@ -131,7 +131,7 @@ Say "identity verification" in UI text, not "KYC".
 - **Never "balance" for money on the platform.** OfferHub holds none. Say where the money is: "in your wallet", "in escrow", "available to withdraw".
 - **Fees**, always by name: "platform fee 5%", "network fee 0.3%", "BlindPay fee".
 
-In code, every amount goes through [`formatUsdc`](../../src/lib/money.ts): `$300.00 USDC`, or `300.00 USDC` with `compact` for rows, chips and tight cards. A missing amount shows as "—". Only a bank withdrawal quote shows local currency.
+In code, every amount goes through [`formatUsdc`](../../src/lib/money.ts): `$300.00 USDC`, or `300.00 USDC` with `compact` for rows, chips and tight cards, or `$300` with `short` for buttons (cents only when there are some). A missing amount shows as "—". Only a bank withdrawal quote shows local currency.
 
 ## 6. Time and deadlines
 

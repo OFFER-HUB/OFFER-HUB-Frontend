@@ -79,7 +79,7 @@ test("the client chooses a proposal and lands on the order awaiting payment", as
 
   await expect(page).toHaveURL(`/app/orders/${ORDER_ID}`);
   await expect(page.getByText("Awaiting payment").first()).toBeVisible();
-  await expect(page.getByText(/Payment due in 7[12] hours/)).toBeAttached();
+  await expect(page.getByText(/^(2d 23h|3d 0h) left to pay\.$/)).toBeVisible();
   expect(idempotencyKey).toBeTruthy();
 
   await page.goto(`/app/client/offers/${JOB_ID}`);

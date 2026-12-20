@@ -4,9 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { OpenDisputeModal } from "@/components/orders/OpenDisputeModal";
 import AdminDisputesPage from "@/app/admin/disputes/page";
 import { DisputeResolutionForm } from "@/components/admin/disputes/DisputeResolutionForm";
-import { OrderSummaryHeader } from "@/components/orders/OrderSummaryHeader";
-import { BuyerActionPanel } from "@/components/orders/BuyerActionPanel";
-import { SellerStatusPanel } from "@/components/orders/SellerStatusPanel";
+import { OrderActionPanel } from "@/components/orders/workspace/OrderActionPanel";
+import { OrderWorkspaceHeader } from "@/components/orders/workspace/OrderWorkspaceHeader";
+import type { ActionCode, PanelViewer } from "@/constants/order-panels";
 import { useAuthStore } from "@/stores/auth-store";
 import type { Order, OrderStatus } from "@/types/order.types";
 import type { AdminDispute, ResolveDisputePayload } from "@/types/admin.types";
@@ -78,25 +78,21 @@ const BASE_DISPUTE: AdminDispute = {
   },
 };
 
-const BUYER_PANEL_PROPS = {
-  amount: "300.00",
-  isWorkCompleted: false,
-  isProcessing: false,
-  onConfirmOrder: noop,
-  onCancelOrder: noop,
-  onStartSecurePayment: noop,
-  onSignFundEscrow: noop,
-  onRequestRelease: noop,
-  onRequestDispute: noop,
-  onRequestRefund: noop,
-};
+const ORDER_FLOWS = new Set<ActionCode>(["APPROVE_RELEASE", "REQUEST_REFUND", "OPEN_DISPUTE", "SUBMIT_DELIVERY"]);
 
-const SELLER_PANEL_PROPS = {
-  isWorkCompleted: false,
-  isProcessing: false,
-  onMarkCompleted: noop,
-  onRequestDispute: noop,
-};
+function renderPanel(order: Order, viewer: PanelViewer) {
+  return render(
+    <OrderActionPanel
+      order={order}
+      viewer={viewer}
+      counterpartName="design_agency"
+      onAction={noop}
+      available={ORDER_FLOWS}
+      isProcessing={false}
+      onRefresh={noop}
+    />
+  );
+}
 
 describe("Dispute & Refund Lifecycle Integration Flow (#448)", () => {
   beforeEach(() => {
@@ -228,48 +224,28 @@ describe("Dispute & Refund Lifecycle Integration Flow (#448)", () => {
       status: settledStatus,
     };
 
-    // 1. Order Summary Header reflects resolved status label
+    // 1. The header shows the resolved status
     const { unmount: unmountHeader } = render(
-      <OrderSummaryHeader order={settledOrder} />
+      <OrderWorkspaceHeader order={settledOrder} viewer="buyer" counterpartName="design_agency" />
     );
     expect(screen.getByText("Refunded")).toBeInTheDocument();
     expect(screen.getByText("Brand Identity Design")).toBeInTheDocument();
-    expect(screen.getByText("$300.00")).toBeInTheDocument();
     unmountHeader();
 
-    // 2. Buyer Action Panel shows settled state, no action buttons
-    const { unmount: unmountBuyerPanel } = render(
-      <BuyerActionPanel {...BUYER_PANEL_PROPS} status={settledStatus} />
-    );
-    expect(screen.getByText("This order has been completed and settled.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /release funds/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /request refund/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /open dispute/i })).not.toBeInTheDocument();
-    unmountBuyerPanel();
+    // 2. Both sides read that it is over, with nothing left to press
+    const { unmount: unmountClient } = renderPanel(settledOrder, "client");
+    expect(screen.getByRole("heading", { name: "Refunded" })).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    unmountClient();
 
-    // 3. Seller Status Panel renders no active completion or dispute buttons
-    render(<SellerStatusPanel {...SELLER_PANEL_PROPS} status={settledStatus} />);
-    expect(screen.queryByRole("button", { name: /mark as completed/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /open dispute/i })).not.toBeInTheDocument();
+    renderPanel(settledOrder, "freelancer");
+    expect(screen.getByRole("heading", { name: "This order was refunded" })).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("correctly settles with FULL_RELEASE outcome", () => {
-    const releasedStatus: OrderStatus = "RELEASED";
-    const releasedOrder: Order = {
-      ...BASE_ORDER,
-      status: releasedStatus,
-    };
-
-    const { unmount: unmountHeader } = render(
-      <OrderSummaryHeader order={releasedOrder} />
-    );
-    expect(screen.getByText("Releasing")).toBeInTheDocument();
-    unmountHeader();
-
-    // Verify buyer action panel settled message
-    render(<BuyerActionPanel {...BUYER_PANEL_PROPS} status={releasedStatus} />);
-    expect(screen.getByText("This order has been completed and settled.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /release funds/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /request refund/i })).not.toBeInTheDocument();
+    renderPanel({ ...BASE_ORDER, status: "RELEASED" }, "client");
+    expect(screen.getByRole("heading", { name: "Payment released" })).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });

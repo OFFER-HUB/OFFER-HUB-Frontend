@@ -62,6 +62,7 @@ export interface OrderDisputeSummary {
   status: string;
   openedBy: 'BUYER' | 'SELLER';
   responseDueAt?: string | null;
+  evidenceClosesAt?: string | null;
   respondentFirstActivityAt?: string | null;
 }
 
@@ -117,6 +118,10 @@ export interface Order {
   nextActionDueAt?: string | null;
   /** Rounds of changes the client already asked for. */
   revisionsUsed?: number;
+  /** What was agreed. Only the part this app reads. */
+  scope?: { revisionsIncluded?: number } | null;
+  /** The contract was created but the payment never arrived. Missing on older API versions. */
+  fundingStalled?: boolean;
   dispute?: OrderDisputeSummary | null;
   createdAt: string;
   updatedAt: string;

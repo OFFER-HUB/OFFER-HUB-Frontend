@@ -1,0 +1,280 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`OrderActionPanel > AWAITING_PAYMENT > client 1`] = `
+{
+  "body": "You pay $300.00 USDC into an escrow. Laura only gets it when you approve.",
+  "buttons": [
+    "Lock payment",
+    "Cancel order",
+  ],
+  "title": "Lock the payment to start",
+}
+`;
+
+exports[`OrderActionPanel > AWAITING_PAYMENT > freelancer 1`] = `
+{
+  "body": "You'll be notified when the funds are locked. Don't start before that.",
+  "buttons": [
+    "Message client",
+  ],
+  "title": "Waiting for the client to pay",
+}
+`;
+
+exports[`OrderActionPanel > CANCELLED > client 1`] = `
+{
+  "body": "Nothing was charged.",
+  "buttons": [],
+  "title": "Order cancelled",
+}
+`;
+
+exports[`OrderActionPanel > CANCELLED > freelancer 1`] = `
+{
+  "body": "It was cancelled before the work started.",
+  "buttons": [],
+  "title": "Order cancelled",
+}
+`;
+
+exports[`OrderActionPanel > CHANGES_REQUESTED > client 1`] = `
+{
+  "body": "Laura is working on the changes. New delivery due Nov 27, 2026.",
+  "buttons": [
+    "Message freelancer",
+    "Open a dispute",
+  ],
+  "title": "Changes requested (round 1 of 2)",
+}
+`;
+
+exports[`OrderActionPanel > CHANGES_REQUESTED > freelancer 1`] = `
+{
+  "body": "Round 1 of 2. Due Nov 27, 2026. See the flagged criteria in the delivery.",
+  "buttons": [
+    "Submit new delivery",
+    "Message client",
+    "Open a dispute",
+  ],
+  "title": "Make the requested changes",
+}
+`;
+
+exports[`OrderActionPanel > COMPLETED > client 1`] = `
+{
+  "body": "$300.00 USDC was released to Laura.",
+  "buttons": [
+    "Leave a review",
+    "View receipt",
+  ],
+  "title": "Payment released",
+}
+`;
+
+exports[`OrderActionPanel > COMPLETED > freelancer 1`] = `
+{
+  "body": "$285.00 USDC was released to your wallet.",
+  "buttons": [
+    "Withdraw to bank",
+    "Leave a review",
+  ],
+  "title": "You were paid",
+}
+`;
+
+exports[`OrderActionPanel > EXPIRED > client 1`] = `
+{
+  "body": "The payment wasn't locked in time. The job is open again.",
+  "buttons": [],
+  "title": "Order expired",
+}
+`;
+
+exports[`OrderActionPanel > EXPIRED > freelancer 1`] = `
+{
+  "body": "The client didn't pay in time. You can apply to other jobs.",
+  "buttons": [],
+  "title": "Order expired",
+}
+`;
+
+exports[`OrderActionPanel > IN_DISPUTE > client 1`] = `
+{
+  "body": "An arbiter will decide using the order record. Evidence closes on Dec 2, 2026.",
+  "buttons": [
+    "View the dispute",
+  ],
+  "title": "Dispute open",
+}
+`;
+
+exports[`OrderActionPanel > IN_DISPUTE > freelancer 1`] = `
+{
+  "body": "Mateo opened a dispute. If you don't answer in 4d 0h, you lose it. An arbiter will decide using the order record. Evidence closes on Dec 2, 2026.",
+  "buttons": [
+    "Respond",
+  ],
+  "title": "Dispute open",
+}
+`;
+
+exports[`OrderActionPanel > IN_PROGRESS > client 1`] = `
+{
+  "body": "Delivery due Nov 28, 2026.",
+  "buttons": [
+    "Message freelancer",
+    "Request a refund",
+    "Open a dispute",
+  ],
+  "title": "Laura is working on it",
+}
+`;
+
+exports[`OrderActionPanel > IN_PROGRESS > freelancer 1`] = `
+{
+  "body": "Due Nov 28, 2026. Include previews, the final package and check every criterion.",
+  "buttons": [
+    "Submit delivery",
+    "Message client",
+  ],
+  "title": "Submit the delivery",
+}
+`;
+
+exports[`OrderActionPanel > IN_REVIEW > client 1`] = `
+{
+  "body": "4d 6h left. If you do nothing, the payment is released to Laura.",
+  "buttons": [
+    "Approve & release $300",
+    "Request changes · 1 left",
+    "Open a dispute",
+  ],
+  "title": "Review Delivery #2",
+}
+`;
+
+exports[`OrderActionPanel > IN_REVIEW > freelancer 1`] = `
+{
+  "body": "If they don't answer in 4d 6h, you can claim the payment.",
+  "buttons": [
+    "Message client",
+    "Open a dispute",
+  ],
+  "title": "Mateo is reviewing Delivery #2",
+}
+`;
+
+exports[`OrderActionPanel > LATE > client 1`] = `
+{
+  "body": "You can cancel and get a refund, or keep waiting.",
+  "buttons": [
+    "Cancel and refund",
+    "Message freelancer",
+    "Open a dispute",
+  ],
+  "title": "The delivery is late",
+}
+`;
+
+exports[`OrderActionPanel > LATE > freelancer 1`] = `
+{
+  "body": "The client can cancel and get a refund now. Deliver as soon as you can.",
+  "buttons": [
+    "Submit delivery",
+    "Message client",
+  ],
+  "title": "You're past the deadline",
+}
+`;
+
+exports[`OrderActionPanel > READY_TO_CLAIM > client 1`] = `
+{
+  "body": "Laura can now claim the payment. You can still approve it.",
+  "buttons": [
+    "Approve & release",
+    "Open a dispute",
+  ],
+  "title": "The review window ended",
+}
+`;
+
+exports[`OrderActionPanel > READY_TO_CLAIM > freelancer 1`] = `
+{
+  "body": "One signature. OfferHub releases it to your wallet right away.",
+  "buttons": [
+    "Claim payment",
+    "Message client",
+    "Open a dispute",
+  ],
+  "title": "Claim your payment",
+}
+`;
+
+exports[`OrderActionPanel > REFUNDED > client 1`] = `
+{
+  "body": "The payment went back to your wallet, minus the contract fees.",
+  "buttons": [],
+  "title": "Refunded",
+}
+`;
+
+exports[`OrderActionPanel > REFUNDED > freelancer 1`] = `
+{
+  "body": "The funds went back to the client. No payout applies.",
+  "buttons": [],
+  "title": "This order was refunded",
+}
+`;
+
+exports[`OrderActionPanel > REFUNDING > client 1`] = `
+{
+  "body": "The payment is going back to your wallet. This takes a moment.",
+  "buttons": [],
+  "title": "Refund in progress",
+}
+`;
+
+exports[`OrderActionPanel > REFUNDING > freelancer 1`] = `
+{
+  "body": "The payment is going back to the client. Nothing to do.",
+  "buttons": [],
+  "title": "Refund in progress",
+}
+`;
+
+exports[`OrderActionPanel > RELEASING > client 1`] = `
+{
+  "body": "The network is confirming the payment to Laura. This takes a moment.",
+  "buttons": [],
+  "title": "Releasing the payment",
+}
+`;
+
+exports[`OrderActionPanel > RELEASING > freelancer 1`] = `
+{
+  "body": "The client approved it and the network is confirming it. This takes a moment.",
+  "buttons": [],
+  "title": "Your payment is on its way",
+}
+`;
+
+exports[`OrderActionPanel > SECURING_FUNDS > client 1`] = `
+{
+  "body": "This is taking longer than usual. Try again, or cancel if you changed your mind.",
+  "buttons": [
+    "Retry",
+    "Cancel and unlock",
+  ],
+  "title": "Securing your payment",
+}
+`;
+
+exports[`OrderActionPanel > SECURING_FUNDS > freelancer 1`] = `
+{
+  "body": "You can start once it is secured.",
+  "buttons": [
+    "Message client",
+  ],
+  "title": "The client is locking the payment",
+}
+`;
