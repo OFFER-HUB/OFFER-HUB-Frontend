@@ -181,7 +181,7 @@ export function OpenDisputeModal({
                       <h3 className="text-base font-semibold text-text-primary mb-2">
                         Important Warning
                       </h3>
-                      <p className="text-sm text-text-secondary mb-4 leading-relaxed">
+                      <p className="text-body text-text-primary mb-4">
                         Opening a dispute will freeze all funds related to this order. Our
                         arbitration team will review the case which may take up to 72 hours. Are you
                         sure you want to proceed?
@@ -193,7 +193,7 @@ export function OpenDisputeModal({
                         <h4 className="text-sm font-medium text-text-primary mb-1">
                           Your Issue: {REASON_LABELS[reason]}
                         </h4>
-                        <p className="text-xs text-text-secondary line-clamp-2 italic">
+                        <p className="text-helper text-text-secondary line-clamp-2 italic">
                           "{description}"
                         </p>
                       </div>

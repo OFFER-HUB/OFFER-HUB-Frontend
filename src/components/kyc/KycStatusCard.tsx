@@ -231,7 +231,7 @@ export function KycStatusCard({ className }: KycStatusCardProps): React.JSX.Elem
             </Button>
           </div>
           {tosError && (
-            <p role="alert" className="text-xs text-danger">
+            <p role="alert" className="text-helper text-danger">
               {tosError}
             </p>
           )}

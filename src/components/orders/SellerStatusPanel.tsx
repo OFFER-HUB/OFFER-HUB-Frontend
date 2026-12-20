@@ -113,7 +113,7 @@ export function SellerStatusPanel({
           {isWorkCompleted && (
             <div className={cn("p-3 rounded-lg", NEUMORPHIC_INSET)}>
               <h3 className="text-xs font-medium text-text-secondary mb-2">Need help?</h3>
-              <p className="text-xs text-text-secondary mb-2">
+              <p className="text-body text-text-primary mb-2">
                 If the client doesn&apos;t respond, you can open a dispute.
               </p>
               <Button

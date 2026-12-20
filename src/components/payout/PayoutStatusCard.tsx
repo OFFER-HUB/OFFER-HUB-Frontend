@@ -321,11 +321,11 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
               {payout.failureReason ?? "This payout could not be completed."}
             </p>
             {payout.retryable === false ? (
-              <p className="text-xs text-text-secondary">
+              <p className="text-body text-text-primary">
                 Retrying will not change this. Your funds are not lost: the USDC is in your wallet.
               </p>
             ) : (
-              <p className="text-xs text-text-secondary">
+              <p className="text-body text-text-primary">
                 This can resolve itself on retry. If the problem is your bank account, add a new
                 one, set it as your default, then retry.
               </p>
@@ -363,7 +363,7 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
             <p className="text-sm text-text-primary">
               {payout.failureReason ?? "The bank sent the transfer back."}
             </p>
-            <p className="text-xs text-text-secondary">
+            <p className="text-body text-text-primary">
               Your USDC is back in your wallet. Check your bank account details in Settings
               (for Mexico, the 18-digit CLABE), then retry.
             </p>
@@ -413,7 +413,7 @@ export function PayoutStatusCard({ orderId, className }: PayoutStatusCardProps):
               blindpayFeeUsd={signing.prepared?.blindpayFeeUsd ?? null}
             />
             {signing.prepared?.expiresAt && (
-              <p className="text-xs text-text-secondary">
+              <p className="text-helper text-text-secondary">
                 Quote valid for {formatCountdown(signing.prepared.expiresAt)}
               </p>
             )}

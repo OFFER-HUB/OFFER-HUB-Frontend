@@ -259,7 +259,7 @@ export function KycForm({
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-text-primary">{corridor.name}</p>
-                      <p className="text-[10px] text-text-secondary capitalize">
+                      <p className="text-caption text-text-secondary capitalize">
                         {corridor.tier} tier
                       </p>
                     </div>
@@ -268,7 +268,7 @@ export function KycForm({
               })}
             </div>
             {errors.country && (
-              <p className="mt-1.5 text-xs text-danger">{errors.country}</p>
+              <p className="mt-1.5 text-helper text-danger">{errors.country}</p>
             )}
           </div>
 
@@ -291,7 +291,7 @@ export function KycForm({
                 aria-invalid={Boolean(errors.firstName)}
               />
               {errors.firstName && (
-                <p className="mt-1.5 text-xs text-danger">{errors.firstName}</p>
+                <p className="mt-1.5 text-helper text-danger">{errors.firstName}</p>
               )}
             </div>
 
@@ -313,7 +313,7 @@ export function KycForm({
                 aria-invalid={Boolean(errors.lastName)}
               />
               {errors.lastName && (
-                <p className="mt-1.5 text-xs text-danger">{errors.lastName}</p>
+                <p className="mt-1.5 text-helper text-danger">{errors.lastName}</p>
               )}
             </div>
           </div>
@@ -333,11 +333,11 @@ export function KycForm({
               className={cn(NEUMORPHIC_INPUT, errors.dateOfBirth && "ring-2 ring-danger/50")}
               aria-invalid={Boolean(errors.dateOfBirth)}
             />
-            <p className="mt-1 text-[11px] text-text-secondary">
+            <p className="mt-1 text-helper text-text-secondary">
               Must be at least 18 years old to use payout corridors.
             </p>
             {errors.dateOfBirth && (
-              <p className="mt-1 text-xs text-danger">{errors.dateOfBirth}</p>
+              <p className="mt-1 text-helper text-danger">{errors.dateOfBirth}</p>
             )}
           </div>
         </div>
@@ -365,11 +365,11 @@ export function KycForm({
               aria-describedby={storedTaxId ? `${formId}-taxId-hint` : undefined}
             />
             {storedTaxId && (
-              <p id={`${formId}-taxId-hint`} className="mt-1.5 text-xs text-text-secondary">
+              <p id={`${formId}-taxId-hint`} className="mt-1.5 text-helper text-text-secondary">
                 Leave it empty to keep the tax ID on file ({storedTaxId}).
               </p>
             )}
-            {errors.taxId && <p className="mt-1.5 text-xs text-danger">{errors.taxId}</p>}
+            {errors.taxId && <p className="mt-1.5 text-helper text-danger">{errors.taxId}</p>}
           </div>
 
           <div>
@@ -390,7 +390,7 @@ export function KycForm({
               aria-invalid={Boolean(errors.addressLine1)}
             />
             {errors.addressLine1 && (
-              <p className="mt-1.5 text-xs text-danger">{errors.addressLine1}</p>
+              <p className="mt-1.5 text-helper text-danger">{errors.addressLine1}</p>
             )}
           </div>
 
@@ -431,7 +431,7 @@ export function KycForm({
                 className={cn(NEUMORPHIC_INPUT, errors.city && "ring-2 ring-danger/50")}
                 aria-invalid={Boolean(errors.city)}
               />
-              {errors.city && <p className="mt-1.5 text-xs text-danger">{errors.city}</p>}
+              {errors.city && <p className="mt-1.5 text-helper text-danger">{errors.city}</p>}
             </div>
 
             <div>
@@ -455,7 +455,7 @@ export function KycForm({
                 aria-invalid={Boolean(errors.stateProvinceRegion)}
               />
               {errors.stateProvinceRegion && (
-                <p className="mt-1.5 text-xs text-danger">{errors.stateProvinceRegion}</p>
+                <p className="mt-1.5 text-helper text-danger">{errors.stateProvinceRegion}</p>
               )}
             </div>
 
@@ -477,7 +477,7 @@ export function KycForm({
                 aria-invalid={Boolean(errors.postalCode)}
               />
               {errors.postalCode && (
-                <p className="mt-1.5 text-xs text-danger">{errors.postalCode}</p>
+                <p className="mt-1.5 text-helper text-danger">{errors.postalCode}</p>
               )}
             </div>
           </div>
@@ -618,7 +618,7 @@ export function KycForm({
               />
             </div>
             {errors.proofOfAddressDocType && (
-              <p className="mt-1.5 text-xs text-danger">{errors.proofOfAddressDocType}</p>
+              <p className="mt-1.5 text-helper text-danger">{errors.proofOfAddressDocType}</p>
             )}
           </div>
 
@@ -661,7 +661,7 @@ export function KycForm({
               />
             </div>
             {errors.sourceOfFundsDocType && (
-              <p className="mt-1.5 text-xs text-danger">{errors.sourceOfFundsDocType}</p>
+              <p className="mt-1.5 text-helper text-danger">{errors.sourceOfFundsDocType}</p>
             )}
           </div>
 
@@ -704,7 +704,7 @@ export function KycForm({
               />
             </div>
             {errors.purposeOfTransactions && (
-              <p className="mt-1.5 text-xs text-danger">{errors.purposeOfTransactions}</p>
+              <p className="mt-1.5 text-helper text-danger">{errors.purposeOfTransactions}</p>
             )}
           </div>
 
@@ -732,7 +732,7 @@ export function KycForm({
                 )}
               />
               {errors.purposeOfTransactionsExplanation && (
-                <p className="mt-1.5 text-xs text-danger">
+                <p className="mt-1.5 text-helper text-danger">
                   {errors.purposeOfTransactionsExplanation}
                 </p>
               )}
@@ -744,7 +744,7 @@ export function KycForm({
       {/* --- Step Final: Review & Submit --- */}
       {currentStep === reviewStepIndex && (
         <div className="space-y-4 animate-scale-in">
-          <p className="text-xs text-text-secondary">
+          <p className="text-helper text-text-secondary">
             Please review your information carefully before submitting. You can click{" "}
             <strong>Edit</strong> on any section to make adjustments.
           </p>
@@ -780,7 +780,7 @@ export function KycForm({
                 <span>
                   {COUNTRY_FLAGS[fields.country]} {KYC_COUNTRY_NAMES[fields.country]}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase font-semibold">
+                <span className="text-caption px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
                   {isEnhanced ? "Enhanced Tier" : "Standard Tier"}
                 </span>
               </div>

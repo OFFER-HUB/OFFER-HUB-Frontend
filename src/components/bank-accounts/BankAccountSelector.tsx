@@ -76,7 +76,7 @@ function AddBankAccountModal({
               <h2 id={titleId} className="text-lg font-bold text-text-primary">
                 Add Payout Bank Account
               </h2>
-              <p className="text-xs text-text-secondary">
+              <p className="text-helper text-text-secondary">
                 Configure your destination bank details for off-ramping USDC
               </p>
             </div>
@@ -255,17 +255,17 @@ export function BankAccountSelector({
           <Icon path={ICON_PATHS.creditCard} size="md" className="text-primary" />
           <h2 className="text-lg font-semibold text-text-primary">{title}</h2>
           {isKycApproved ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
+            <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-caption font-semibold text-success">
               <Icon path={ICON_PATHS.check} size="sm" />
               Verified
             </span>
           ) : isKycPending ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-semibold text-warning">
+            <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-caption font-semibold text-warning">
               <Icon path={ICON_PATHS.clock} size="sm" />
               In Review
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-danger/10 px-2 py-0.5 text-[11px] font-semibold text-danger">
+            <span className="inline-flex items-center gap-1 rounded-full bg-danger/10 px-2 py-0.5 text-caption font-semibold text-danger">
               <Icon path={ICON_PATHS.lock} size="sm" />
               KYC Required
             </span>

@@ -41,12 +41,18 @@ async function api(page: Page, path: string, data: unknown): Promise<void> {
   );
 }
 
-async function openOrder(page: Page, data: Order, role: "buyer" | "seller", wallet = {}): Promise<void> {
+async function openOrder(
+  page: Page,
+  data: Order,
+  role: "buyer" | "seller",
+  wallet = {},
+  releaseStep: "approve_milestone" | "release" = "release"
+): Promise<void> {
   await seedSignedInSession(page, role === "seller" ? { user: SELLER_USER } : {});
   await seedWalletConfig(page, wallet);
   await mockOrderApi(page, {
     order: data,
-    releasePrepare: { step: "release", signer: "buyer", unsignedXdr: FAKE_XDR, expiresAt: Date.now() + 240_000 },
+    releasePrepare: { step: releaseStep, signer: "buyer", unsignedXdr: FAKE_XDR, expiresAt: Date.now() + 240_000 },
   });
   await api(page, "/chat/conversations*", []);
   await api(page, "/notifications*", []);
@@ -84,6 +90,11 @@ async function openSettings(page: Page, path = "", kyc: unknown = null): Promise
 
 const KYC_DONE = { id: "kyc_1", userId: SELLER_ID, country: "MX", taxIdMasked: "****1234", blindpayReceiverId: "re_1", blindpayTosId: "tos_1", status: "approved", kycStatus: "approved" };
 
+const FEES = {
+  minOrderAmount: "10.55", payoutMinUsd: 10, payoutMaxUsd: 2500,
+  breakdown: { currency: "USDC", gross: "250.00", platformFeePercent: 5, trustlessWorkFeePercent: 0.3, platformFee: "12.50", trustlessWorkFee: "0.75", totalFees: "13.25", netReceived: "236.75", payoutAmount: "236.75", payoutInRange: true },
+};
+
 async function startRelease(page: Page): Promise<void> {
   await page.getByRole("button", { name: /^Release Funds/ }).click();
   await page.getByRole("button", { name: "Confirm" }).click();
@@ -113,6 +124,24 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
   "dispute-modal": async (page) => {
     await openOrder(page, order("DELIVERED", true), "buyer");
     await page.getByRole("button", { name: "Open Dispute" }).click();
+  },
+  "dispute-warning": async (page) => {
+    await openOrder(page, order("DELIVERED", true), "buyer");
+    await api(page, "/fees/quote?*", FEES);
+    await page.getByRole("button", { name: "Open Dispute" }).click();
+    await page.getByPlaceholder(/describe the issue/).fill("The delivery is missing two of the agreed pages.");
+    await page.locator("form").getByRole("button", { name: "Continue" }).click();
+    await page.getByText("Important Warning").waitFor();
+  },
+  "refund-modal": async (page) => {
+    await openOrder(page, order("IN_PROGRESS"), "buyer");
+    await page.getByRole("button", { name: "Request Refund" }).click();
+    await page.getByLabel("Reason for refund").waitFor();
+  },
+  "signing-step-1-confirmed": async (page) => {
+    await openOrder(page, order("DELIVERED", true), "buyer", {}, "approve_milestone");
+    await startRelease(page);
+    await page.getByText("Step 1: Done").waitFor();
   },
   "signing-confirmed": async (page) => {
     await openOrder(page, order("DELIVERED", true), "buyer");
@@ -163,6 +192,8 @@ for (const [name, open] of Object.entries(SCREENS)) {
             .map((animation) => animation.finished.catch(() => undefined))
         )
       );
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect.soft(overflow, "horizontal overflow").toBeLessThanOrEqual(0);
       for (const theme of ["light", "dark"]) {
         await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), theme === "dark");
         await expect.soft(page).toHaveScreenshot(`${name}-${size}-${theme}.png`, { animations: "disabled" });

@@ -27,7 +27,7 @@ export function OrderDescriptionCard({
         </p>
       </div>
 
-      <p className="text-[11px] text-text-secondary mt-3 flex items-center gap-1.5">
+      <p className="text-helper text-text-secondary mt-3 flex items-center gap-1.5">
         <Icon path={ICON_PATHS.infoCircle} size="sm" className="w-3.5 h-3.5 text-primary flex-shrink-0" />
         <span>Use the order workspace chat to send additional files or clarifications.</span>
       </p>

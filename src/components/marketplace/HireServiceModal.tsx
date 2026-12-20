@@ -78,14 +78,14 @@ export function HireServiceModal({
         <div className="flex items-start justify-between gap-4 pb-5 mb-6 border-b border-black/5">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+              <span className="px-2.5 py-0.5 rounded-full text-caption font-bold bg-primary/10 text-primary">
                 Order Review
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#111827] tracking-tight">
               Request this service
             </h2>
-            <p className="text-xs sm:text-sm text-text-secondary mt-0.5">
+            <p className="text-helper sm:text-helper text-text-secondary mt-0.5">
               Review order terms and provide project instructions for {freelancerDisplayName}.
             </p>
           </div>
@@ -128,7 +128,7 @@ export function HireServiceModal({
               <p className="text-xs font-bold text-[#111827] truncate">
                 {freelancerDisplayName}
               </p>
-              <p className="text-[11px] text-text-secondary truncate">
+              <p className="text-caption text-text-secondary truncate">
                 {[professionalTitle, freelancerHandle].filter(Boolean).join(" • ")}
               </p>
             </div>
@@ -137,7 +137,7 @@ export function HireServiceModal({
           {/* Key Metrics Breakdown */}
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="p-2.5 rounded-xl bg-background shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-text-secondary block mb-0.5">
+              <span className="text-caption font-bold text-text-secondary block mb-0.5">
                 Total Price
               </span>
               <span className="text-sm font-extrabold text-primary font-mono">
@@ -146,7 +146,7 @@ export function HireServiceModal({
             </div>
 
             <div className="p-2.5 rounded-xl bg-background shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-text-secondary block mb-0.5">
+              <span className="text-caption font-bold text-text-secondary block mb-0.5">
                 Turnaround
               </span>
               <span className="text-xs font-bold text-text-primary">
@@ -155,7 +155,7 @@ export function HireServiceModal({
             </div>
 
             <div className="p-2.5 rounded-xl bg-background shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-text-secondary block mb-0.5">
+              <span className="text-caption font-bold text-text-secondary block mb-0.5">
                 Protection
               </span>
               <span className="text-xs font-bold text-text-primary">
@@ -176,7 +176,7 @@ export function HireServiceModal({
               <label htmlFor="modal-requirements" className="text-xs font-bold text-[#111827] uppercase tracking-wider">
                 Project Instructions & Details
               </label>
-              <span className="text-[11px] text-text-secondary font-medium">Optional</span>
+              <span className="text-caption text-text-secondary font-medium">Optional</span>
             </div>
 
             <textarea
@@ -193,7 +193,7 @@ export function HireServiceModal({
               )}
               placeholder="Describe your specific goals, guidelines, preferred style, or reference links for this project..."
             />
-            <p className="text-[11px] text-text-secondary mt-1.5 flex items-center gap-1">
+            <p className="text-helper text-text-secondary mt-1.5 flex items-center gap-1">
               <Icon path={ICON_PATHS.infoCircle} size="sm" className="w-3.5 h-3.5 text-primary flex-shrink-0" />
               <span>You will also be able to upload files and chat directly in the order workspace.</span>
             </p>
@@ -211,10 +211,10 @@ export function HireServiceModal({
               <Icon path={ICON_PATHS.shield} size="sm" />
             </div>
             <div>
-              <p className="font-bold text-[#111827] text-xs mb-0.5">
+              <p className="font-bold text-[#111827] text-body mb-0.5">
                 Escrow Payment Protection
               </p>
-              <p className="text-[11px] text-text-secondary">
+              <p className="text-body text-text-primary">
                 Funds remain securely reserved in escrow. Payment is only released to {freelancerDisplayName} after you inspect and approve the completed delivery.
               </p>
             </div>
@@ -264,7 +264,7 @@ export function HireServiceModal({
             </button>
           </div>
 
-          <p className="text-[11px] text-center text-text-secondary font-medium">
+          <p className="text-helper text-center text-text-secondary font-medium">
             By confirming, an order workspace will be created under OfferHub terms.
           </p>
         </form>

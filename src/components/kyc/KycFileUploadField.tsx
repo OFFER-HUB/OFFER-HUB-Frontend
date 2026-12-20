@@ -89,7 +89,7 @@ export function KycFileUploadField({
             {preview && (
               <img src={preview} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0" />
             )}
-            <p className="text-xs text-text-secondary">Uploading…</p>
+            <p className="text-helper text-text-secondary">Uploading…</p>
           </>
         ) : value || onFile ? (
           <p className="text-xs text-success flex items-center gap-1 min-w-0 truncate">
@@ -97,7 +97,7 @@ export function KycFileUploadField({
             {value ? "Uploaded" : "On file"}
           </p>
         ) : (
-          <p className="text-xs text-text-secondary">No file uploaded yet</p>
+          <p className="text-helper text-text-secondary">No file uploaded yet</p>
         )}
 
         <label
@@ -127,7 +127,7 @@ export function KycFileUploadField({
       </div>
 
       {(error || uploadError) && (
-        <p id={`${inputId}-error`} className="mt-1.5 text-xs text-danger">
+        <p id={`${inputId}-error`} className="mt-1.5 text-helper text-danger">
           {uploadError ?? error}
         </p>
       )}

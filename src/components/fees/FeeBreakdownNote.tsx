@@ -31,7 +31,7 @@ export function FeeBreakdownNote({
     <div className={cn(NEUMORPHIC_INSET, "p-4 space-y-3", className)} aria-live="polite">
       <FeeBreakdownLines breakdown={breakdown} audience={audience} />
       {showRefundNote && (
-        <p className="text-[11px] leading-relaxed text-text-secondary">
+        <p className="text-body text-text-primary">
           The escrow contract also keeps its fees if the order is refunded: a refund returns the amount minus fees.
         </p>
       )}
