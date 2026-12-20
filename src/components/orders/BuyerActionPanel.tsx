@@ -102,7 +102,7 @@ export function BuyerActionPanel({
                 <p className="text-xs text-text-secondary leading-relaxed">
                   {isExternalWallet
                     ? "Lock funds directly in the Soroban escrow contract by signing with your connected wallet."
-                    : "Confirm this order to reserve funds into escrow. The freelancer will be notified immediately to start work."}
+                    : "Confirm this order to start locking the payment in escrow. The freelancer will be notified immediately to start work."}
                 </p>
               </div>
             </div>
@@ -289,7 +289,7 @@ export function BuyerActionPanel({
             </div>
             <div>
               <p className="font-bold text-sm text-[#111827]">Funding Escrow...</p>
-              <p className="text-xs text-text-secondary mt-0.5">Transferring reserved funds into the escrow contract.</p>
+              <p className="text-xs text-text-secondary mt-0.5">Moving the payment from your wallet into the escrow contract.</p>
             </div>
           </div>
         )

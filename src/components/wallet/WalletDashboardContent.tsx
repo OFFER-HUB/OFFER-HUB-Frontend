@@ -34,7 +34,7 @@ export function WalletDashboardContent({
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">Wallet</h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Manage your balance, track earnings, and see how to move funds out.
+            See what is in your wallet, track earnings and move funds to your bank.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">

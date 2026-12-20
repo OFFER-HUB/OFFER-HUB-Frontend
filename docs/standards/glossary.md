@@ -165,7 +165,9 @@ The lint is `npm run lint:copy` ([`check-copy.mjs`](../../scripts/check-copy.mjs
   { "word": "talent", "use": "freelancer", "except": ["Find talent", "find talent"] },
   { "word": "Purchase", "use": "Order", "except": ["Purchase goods and services"] },
   { "word": "OfferHub balance", "use": "your wallet", "except": [] },
-  { "word": "returned to your balance", "use": "returned to your wallet", "except": [] }
+  { "word": "your balance", "use": "your wallet", "except": [] },
+  { "word": "Your Balance", "use": "Your wallet", "except": [] },
+  { "word": "platform balance", "use": "your wallet", "except": [] }
 ]
 ```
 
@@ -181,5 +183,6 @@ Lower-case "offer", "order" and "application" are not listed, because they are o
 
 | Date | Change | Issue |
 |---|---|---|
+| 2026-12-19 | "your balance" and "platform balance" are forbidden | [#636](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/636) |
 | 2026-12-19 | Withdrawal labels now match the [status map](../ui-states.md#7-payouts) | [#634](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/634) |
 | 2026-12-19 | First version | [#632](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/632) |

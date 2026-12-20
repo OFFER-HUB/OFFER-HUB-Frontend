@@ -105,7 +105,7 @@ export default function EarningsAnalyticsPage(): React.JSX.Element {
             Earnings Analytics
           </h1>
           <p className="text-sm text-text-secondary mt-1">
-            Real-time settled revenue and order analytics directly from your ledger balance.
+            What you earned from orders that were paid out, updated in real time.
           </p>
         </div>
 

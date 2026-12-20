@@ -63,7 +63,7 @@ export function describeDeleteAccountError(err: DeleteAccountError): string {
     case "ACTIVE_ORDERS":
       return "You have active orders in progress. Please complete or cancel them before deleting your account.";
     case "INSUFFICIENT_BALANCE":
-      return "You have a remaining balance. Please withdraw your funds before deleting your account.";
+      return "You still have money to withdraw. Withdraw it before deleting your account.";
     case "INVALID_PASSWORD":
       return "Incorrect password. Please try again.";
     default:

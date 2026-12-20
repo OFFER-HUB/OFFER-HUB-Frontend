@@ -92,7 +92,7 @@ export function WalletTransactionsContent({
             Transaction history
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Review credits, debits, and reserved funds across your wallet
+            Review the money that went in and out of your wallet
           </p>
         </div>
 
