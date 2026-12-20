@@ -148,6 +148,7 @@ export function KycForm({
     isEnhanced,
     taxIdPlaceholder,
     storedTaxId,
+    documentsOnFile,
     postalPlaceholder,
     setField,
     handleNext,
@@ -551,30 +552,38 @@ export function KycForm({
 
           <KycFileUploadField
             label="Selfie Photo"
-            value={fields.selfieFileUrl}
-            onChange={(url) => setField("selfieFileUrl", url)}
-            error={errors.selfieFileUrl}
+            kind="selfie"
+            value={fields.selfieFileId}
+            onFile={documentsOnFile.selfie}
+            onChange={(fileId) => setField("selfieFileId", fileId)}
+            error={errors.selfieFileId}
           />
 
           <KycFileUploadField
             label="Document Front Side"
-            value={fields.idDocFrontFileUrl}
-            onChange={(url) => setField("idDocFrontFileUrl", url)}
-            error={errors.idDocFrontFileUrl}
+            kind="id_front"
+            value={fields.idDocFrontFileId}
+            onFile={documentsOnFile.idFront}
+            onChange={(fileId) => setField("idDocFrontFileId", fileId)}
+            error={errors.idDocFrontFileId}
           />
 
           {fields.idDocType !== "PASSPORT" ? (
             <KycFileUploadField
               label="Document Back Side"
-              value={fields.idDocBackFileUrl}
-              onChange={(url) => setField("idDocBackFileUrl", url)}
-              error={errors.idDocBackFileUrl}
+              kind="id_back"
+              value={fields.idDocBackFileId}
+              onFile={documentsOnFile.idBack}
+              onChange={(fileId) => setField("idDocBackFileId", fileId)}
+              error={errors.idDocBackFileId}
             />
           ) : (
             <KycFileUploadField
               label="Document Back Side"
-              value={fields.idDocBackFileUrl}
-              onChange={(url) => setField("idDocBackFileUrl", url)}
+              kind="id_back"
+              value={fields.idDocBackFileId}
+              onFile={documentsOnFile.idBack}
+              onChange={(fileId) => setField("idDocBackFileId", fileId)}
               optional
             />
           )}
@@ -620,9 +629,11 @@ export function KycForm({
 
           <KycFileUploadField
             label="Upload Proof of Address"
-            value={fields.proofOfAddressDocFileUrl}
-            onChange={(url) => setField("proofOfAddressDocFileUrl", url)}
-            error={errors.proofOfAddressDocFileUrl}
+            kind="proof_of_address"
+            value={fields.proofOfAddressDocFileId}
+            onFile={documentsOnFile.proofOfAddress}
+            onChange={(fileId) => setField("proofOfAddressDocFileId", fileId)}
+            error={errors.proofOfAddressDocFileId}
           />
 
           <div>
@@ -661,9 +672,11 @@ export function KycForm({
 
           <KycFileUploadField
             label="Upload Source of Funds Documentation"
-            value={fields.sourceOfFundsDocFileUrl}
-            onChange={(url) => setField("sourceOfFundsDocFileUrl", url)}
-            error={errors.sourceOfFundsDocFileUrl}
+            kind="source_of_funds"
+            value={fields.sourceOfFundsDocFileId}
+            onFile={documentsOnFile.sourceOfFunds}
+            onChange={(fileId) => setField("sourceOfFundsDocFileId", fileId)}
+            error={errors.sourceOfFundsDocFileId}
           />
 
           <div>
@@ -836,36 +849,23 @@ export function KycForm({
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
-              {fields.selfieFileUrl && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-white border border-border/40">
-                  <img
-                    src={fields.selfieFileUrl}
-                    alt="Selfie"
-                    className="w-9 h-9 rounded object-cover"
-                  />
-                  <span className="text-[11px] font-medium text-text-primary">Selfie</span>
-                </div>
-              )}
-              {fields.idDocFrontFileUrl && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-white border border-border/40">
-                  <img
-                    src={fields.idDocFrontFileUrl}
-                    alt="Doc Front"
-                    className="w-9 h-9 rounded object-cover"
-                  />
-                  <span className="text-[11px] font-medium text-text-primary">Doc Front</span>
-                </div>
-              )}
-              {fields.idDocBackFileUrl && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-white border border-border/40">
-                  <img
-                    src={fields.idDocBackFileUrl}
-                    alt="Doc Back"
-                    className="w-9 h-9 rounded object-cover"
-                  />
-                  <span className="text-[11px] font-medium text-text-primary">Doc Back</span>
-                </div>
-              )}
+              {[
+                { label: "Selfie", uploaded: fields.selfieFileId, onFile: documentsOnFile.selfie },
+                { label: "Doc Front", uploaded: fields.idDocFrontFileId, onFile: documentsOnFile.idFront },
+                { label: "Doc Back", uploaded: fields.idDocBackFileId, onFile: documentsOnFile.idBack },
+              ]
+                .filter((doc) => doc.uploaded || doc.onFile)
+                .map((doc) => (
+                  <div
+                    key={doc.label}
+                    className={cn(NEUMORPHIC_INSET, "flex items-center gap-2 px-3 py-2 rounded-lg")}
+                  >
+                    <Icon path={ICON_PATHS.check} size="sm" className="text-success shrink-0" />
+                    <span className="text-xs font-medium text-text-primary">
+                      {doc.label}: {doc.uploaded ? "Uploaded" : "On file"}
+                    </span>
+                  </div>
+                ))}
             </div>
           </div>
 

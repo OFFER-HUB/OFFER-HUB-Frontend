@@ -1,28 +1,39 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { cn } from "@/lib/cn";
 import { NEUMORPHIC_INSET, ACTION_BUTTON_SUBTLE } from "@/lib/styles";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { useAuthStore } from "@/stores/auth-store";
-import { uploadImage } from "@/lib/api/upload";
+import {
+  KYC_DOCUMENT_MAX_BYTES,
+  KYC_DOCUMENT_TYPES,
+  uploadKycDocument,
+  type KycDocumentKind,
+} from "@/lib/api/kyc";
 
 export interface KycFileUploadFieldProps {
   label: string;
+  kind: KycDocumentKind;
+  /** File id of the document uploaded in this form, empty until then. */
   value: string | undefined;
-  onChange: (url: string) => void;
+  /** An earlier submission already has this document. */
+  onFile?: boolean;
+  onChange: (fileId: string) => void;
   error?: string;
   optional?: boolean;
 }
 
 /**
- * A single KYC document/selfie upload — wraps the existing Cloudinary upload
- * endpoint (same one avatars use) so the form only ever submits public HTTPS
- * URLs. BlindPay rejects `data:` URIs outright.
+ * A single KYC document/selfie upload to private storage. The form only keeps the
+ * file id: the file is never served back, so the preview is the local image, shown
+ * only while it uploads.
  */
 export function KycFileUploadField({
   label,
+  kind,
   value,
+  onFile,
   onChange,
   error,
   optional,
@@ -31,21 +42,37 @@ export function KycFileUploadField({
   const inputId = useId();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || !token) return;
 
+    if (!KYC_DOCUMENT_TYPES.includes(file.type)) {
+      setUploadError("Use a JPEG, PNG, WebP or PDF file");
+      return;
+    }
+    if (file.size > KYC_DOCUMENT_MAX_BYTES) {
+      setUploadError("The file must be 10 MB or smaller");
+      return;
+    }
+
     setUploadError(null);
+    setPreview(file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
     setIsUploading(true);
     try {
-      const result = await uploadImage(file, token, "kyc");
-      onChange(result.url);
+      onChange(await uploadKycDocument(token, file, kind));
     } catch (uploadErr) {
       setUploadError(uploadErr instanceof Error ? uploadErr.message : "Upload failed");
     } finally {
       setIsUploading(false);
+      setPreview(null);
     }
   }
 
@@ -56,14 +83,18 @@ export function KycFileUploadField({
       </label>
 
       <div className={cn(NEUMORPHIC_INSET, "rounded-xl p-3 flex items-center gap-3")}>
-        {value ? (
+        {isUploading ? (
           <>
-            <img src={value} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0" />
-            <p className="text-xs text-success flex items-center gap-1 min-w-0 truncate">
-              <Icon path={ICON_PATHS.check} size="sm" className="shrink-0" />
-              Uploaded
-            </p>
+            {preview && (
+              <img src={preview} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0" />
+            )}
+            <p className="text-xs text-text-secondary">Uploading…</p>
           </>
+        ) : value || onFile ? (
+          <p className="text-xs text-success flex items-center gap-1 min-w-0 truncate">
+            <Icon path={ICON_PATHS.check} size="sm" className="shrink-0" />
+            {value ? "Uploaded" : "On file"}
+          </p>
         ) : (
           <p className="text-xs text-text-secondary">No file uploaded yet</p>
         )}
@@ -77,23 +108,23 @@ export function KycFileUploadField({
           ) : (
             <Icon path={ICON_PATHS.upload} size="sm" />
           )}
-          {value ? "Replace" : "Upload"}
+          {value || onFile ? "Replace" : "Upload"}
         </label>
         <input
           id={inputId}
           type="file"
-          accept="image/*,.pdf"
+          accept={KYC_DOCUMENT_TYPES.join(",")}
           className="sr-only"
           disabled={isUploading}
           onChange={handleFileChange}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${inputId}-error` : undefined}
+          aria-invalid={Boolean(error || uploadError)}
+          aria-describedby={error || uploadError ? `${inputId}-error` : undefined}
         />
       </div>
 
       {(error || uploadError) && (
         <p id={`${inputId}-error`} className="mt-1.5 text-xs text-error">
-          {error ?? uploadError}
+          {uploadError ?? error}
         </p>
       )}
     </div>
