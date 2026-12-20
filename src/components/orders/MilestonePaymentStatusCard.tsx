@@ -1,7 +1,8 @@
 "use client";
 
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET } from "@/lib/styles";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import type { Milestone } from "@/types/order.types";
 import { formatUsdc } from "@/lib/money";
@@ -36,7 +37,7 @@ export function MilestonePaymentStatusCard({
   const releasedCount = milestones.filter((m) => m.status === "RELEASED").length;
 
   return (
-    <div className={NEUMORPHIC_CARD}>
+    <Card>
       <div className="flex items-center gap-3 mb-4">
         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
           <Icon path={ICON_PATHS.currency} size="sm" className="text-primary" />
@@ -62,7 +63,7 @@ export function MilestonePaymentStatusCard({
                     ? "bg-success/10 text-success"
                     : completed
                       ? "bg-warning/10 text-warning"
-                      : "bg-gray-100 text-text-secondary"
+                      : "bg-background text-text-secondary"
                 )}
               >
                 <Icon
@@ -81,6 +82,6 @@ export function MilestonePaymentStatusCard({
           );
         })}
       </ul>
-    </div>
+    </Card>
   );
 }

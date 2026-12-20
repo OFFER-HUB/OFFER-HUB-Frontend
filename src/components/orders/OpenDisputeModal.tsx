@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, PRIMARY_BUTTON, DANGER_BUTTON } from "@/lib/styles";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import type { OpenDisputePayload } from "@/lib/api/orders";
 import { DisputeFeeNotice } from "@/components/disputes/DisputeFeeNotice";
 
@@ -100,7 +102,7 @@ export function OpenDisputeModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={handleClose} />
 
-      <div className={cn(NEUMORPHIC_CARD, "relative z-10 w-full max-w-xl animate-scale-in")}>
+      <Card className="relative z-10 w-full max-w-xl animate-scale-in">
         <button
           type="button"
           onClick={handleClose}
@@ -123,7 +125,7 @@ export function OpenDisputeModal({
         ) : (
           <>
             <div className="mb-6">
-              <div className="mb-3 inline-flex rounded-full border border-error/20 bg-error/10 px-3 py-1 text-xs font-semibold text-error">
+              <div className="mb-3 inline-flex rounded-full border border-danger/20 bg-danger/10 px-3 py-1 text-xs font-semibold text-danger">
                 Resolution Center
               </div>
               <h2 className="text-2xl font-bold text-text-primary">Open a Dispute</h2>
@@ -201,41 +203,31 @@ export function OpenDisputeModal({
               )}
 
               {error ? (
-                <div className="rounded-xl bg-error/10 p-3 text-sm text-error">{error}</div>
+                <div className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</div>
               ) : null}
 
               <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                <button
+                <Button
                   type="button"
+                  variant="tertiary"
                   onClick={showWarning ? () => setShowWarning(false) : handleClose}
-                  className="rounded-xl px-5 py-3 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
                 >
                   {showWarning ? "Back to edit" : "Cancel"}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  disabled={isSubmitting}
-                  className={cn(showWarning ? DANGER_BUTTON : PRIMARY_BUTTON, "justify-center")}
+                  variant="secondary"
+                  loading={isSubmitting}
+                  iconLeft={showWarning ? <Icon path={ICON_PATHS.flag} size="sm" /> : undefined}
+                  className={showWarning ? "text-danger hover:text-danger-hover" : undefined}
                 >
-                  {isSubmitting ? (
-                    <>
-                      <LoadingSpinner size="sm" />
-                      <span>Processing...</span>
-                    </>
-                  ) : showWarning ? (
-                    <>
-                      <Icon path={ICON_PATHS.flag} size="sm" />
-                      <span>Confirm & Open Dispute</span>
-                    </>
-                  ) : (
-                    <span>Continue</span>
-                  )}
-                </button>
+                  {isSubmitting ? "Processing..." : showWarning ? "Confirm & Open Dispute" : "Continue"}
+                </Button>
               </div>
             </form>
           </>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

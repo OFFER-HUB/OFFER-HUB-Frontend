@@ -2,6 +2,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 import pluginReact from "eslint-plugin-react";
 import pluginReactHooks from "eslint-plugin-react-hooks";
+import noRawStyle from "./eslint-rules/no-raw-style.mjs";
 
 export default tseslint.config(
   {
@@ -44,5 +45,14 @@ export default tseslint.config(
       },
     },
   },
-  ...tseslint.configs.recommended
+  ...tseslint.configs.recommended,
+  {
+    files: [
+      "src/components/{orders,escrow,payout,kyc,bank-accounts,settings}/**/*.{ts,tsx}",
+      "src/app/app/orders/**/*.{ts,tsx}",
+    ],
+    ignores: ["**/__tests__/**"],
+    plugins: { local: { rules: { "no-raw-style": noRawStyle } } },
+    rules: { "local/no-raw-style": "error" },
+  }
 );

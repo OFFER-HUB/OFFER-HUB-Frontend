@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INPUT } from "@/lib/styles";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INPUT } from "@/lib/styles";
 import { ICON_PATHS } from "@/components/ui/Icon";
 import { SettingsHeader } from "@/components/settings/SettingsHeader";
 import { formatDateTime } from "@/lib/date-formatters";
@@ -63,8 +64,8 @@ function OptionGroup<T extends string>({
             className={cn(
               "rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200",
               value === option.value
-                ? "bg-primary text-white shadow-[inset_2px_2px_4px_rgba(0,0,0,0.1)]"
-                : "bg-background text-text-secondary shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff] hover:shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]"
+                ? "bg-primary text-white shadow-small"
+                : "bg-background text-text-secondary shadow-small"
             )}
           >
             {option.label}
@@ -79,7 +80,7 @@ function NotificationPreferences(): React.JSX.Element {
   const { popups, setPopup } = useNotificationPreferences();
 
   return (
-    <section className={cn(NEUMORPHIC_CARD, "space-y-4")} aria-labelledby="notification-preferences-title">
+    <Card as="section" className="space-y-4" aria-labelledby="notification-preferences-title">
       <div>
         <h2 id="notification-preferences-title" className="text-lg font-semibold text-text-primary">
           Notifications
@@ -108,12 +109,12 @@ function NotificationPreferences(): React.JSX.Element {
               onClick={() => setPopup(category.id, !popups[category.id])}
               className={cn(
                 "relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors duration-200",
-                popups[category.id] ? "bg-primary" : "bg-background shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
+                popups[category.id] ? "bg-primary" : "bg-background shadow-inset"
               )}
             >
               <span
                 className={cn(
-                  "absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform duration-200",
+                  "absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-surface shadow transition-transform duration-200",
                   popups[category.id] && "translate-x-5"
                 )}
               />
@@ -121,7 +122,7 @@ function NotificationPreferences(): React.JSX.Element {
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }
 
@@ -138,7 +139,7 @@ export function PreferencesForm(): React.JSX.Element {
         description="Choose your time zone, how dates and times appear, and which notifications pop up. Saved on this device and applied instantly."
       />
 
-      <section className={cn(NEUMORPHIC_CARD, "space-y-6")}>
+      <Card as="section" className="space-y-6">
         <div>
           <label htmlFor="timezone" className="mb-2 block text-sm font-medium text-text-primary">
             Time zone
@@ -190,7 +191,7 @@ export function PreferencesForm(): React.JSX.Element {
             Reset to defaults
           </button>
         </div>
-      </section>
+      </Card>
 
       <NotificationPreferences />
     </div>

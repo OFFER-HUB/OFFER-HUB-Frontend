@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useState } from "react";
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_INSET, ACTION_BUTTON_SUBTLE } from "@/lib/styles";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
+import { buttonStyles } from "@/components/ui/Button";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { useAuthStore } from "@/stores/auth-store";
 import {
@@ -101,7 +102,10 @@ export function KycFileUploadField({
 
         <label
           htmlFor={inputId}
-          className={cn(ACTION_BUTTON_SUBTLE, "w-auto ml-auto px-3 py-2 text-xs cursor-pointer shrink-0")}
+          className={cn(
+            buttonStyles({ variant: "secondary", size: "sm" }),
+            "ml-auto shrink-0 text-text-secondary hover:text-text-primary"
+          )}
         >
           {isUploading ? (
             <LoadingSpinner size="sm" />
@@ -123,7 +127,7 @@ export function KycFileUploadField({
       </div>
 
       {(error || uploadError) && (
-        <p id={`${inputId}-error`} className="mt-1.5 text-xs text-error">
+        <p id={`${inputId}-error`} className="mt-1.5 text-xs text-danger">
           {uploadError ?? error}
         </p>
       )}

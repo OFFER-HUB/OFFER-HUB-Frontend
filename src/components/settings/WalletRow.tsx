@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
-import { NEUMORPHIC_INSET, ACTION_BUTTON_DEFAULT, ACTION_BUTTON_DANGER } from "@/lib/styles";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { WalletAddress } from "@/components/ui/WalletAddress";
 import type { ConnectedWallet } from "@/lib/api/wallet-connect";
 
@@ -59,27 +60,29 @@ export function WalletRow({
         {wallet.isActive ? (
           <>
             {!wallet.isPrimary && (
-              <button
+              <Button
                 type="button"
                 disabled={busy}
                 onClick={() => onSetPrimary(wallet)}
-                className={cn(ACTION_BUTTON_DEFAULT, "w-auto px-4 py-2 text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed")}
+                variant="secondary"
+                size="sm"
               >
                 Set as primary
-              </button>
+              </Button>
             )}
 
             {confirmingDisconnect ? (
               <>
-                <button
+                <Button
                   type="button"
-                  disabled={busy}
                   onClick={() => onDisconnect(wallet)}
-                  aria-busy={busy}
-                  className={cn(ACTION_BUTTON_DANGER, "w-auto px-4 py-2 text-xs disabled:opacity-50 disabled:cursor-not-allowed")}
+                  variant="secondary"
+                  size="sm"
+                  loading={busy}
+                  className="text-danger hover:text-danger-hover"
                 >
-                  {busy ? <LoadingSpinner size="sm" /> : "Confirm disconnect"}
-                </button>
+                  Confirm disconnect
+                </Button>
                 <button
                   type="button"
                   disabled={busy}
@@ -90,26 +93,28 @@ export function WalletRow({
                 </button>
               </>
             ) : (
-              <button
+              <Button
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmingDisconnect(true)}
-                className={cn(ACTION_BUTTON_DANGER, "w-auto px-4 py-2 text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed")}
+                variant="secondary"
+                size="sm"
+                className="text-danger hover:text-danger-hover"
               >
                 Disconnect
-              </button>
+              </Button>
             )}
           </>
         ) : (
-          <button
+          <Button
             type="button"
-            disabled={busy}
             onClick={() => onReconnect(wallet)}
-            aria-busy={busy}
-            className={cn(ACTION_BUTTON_DEFAULT, "w-auto px-4 py-2 text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed")}
+            variant="secondary"
+            size="sm"
+            loading={busy}
           >
-            {busy ? <LoadingSpinner size="sm" /> : "Activate"}
-          </button>
+            Activate
+          </Button>
         )}
       </div>
     </div>

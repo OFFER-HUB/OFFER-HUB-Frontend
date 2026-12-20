@@ -1,11 +1,15 @@
 import { cn } from "@/lib/cn";
 
+// New code uses Button and Card from src/components/ui. These recipes stay for
+// the screens that haven't moved yet.
+
+/** @deprecated use <Card> */
 export const NEUMORPHIC_CARD = cn(
   "p-6 rounded-2xl",
-  "bg-white",
-  "shadow-[var(--shadow-neumorphic-light)] dark:shadow-[var(--shadow-neumorphic-dark)]"
+  "bg-surface shadow-raised"
 );
 
+/** @deprecated use <Button variant="secondary"> */
 export const NEUMORPHIC_BUTTON = cn(
   "flex items-center gap-3 px-6 py-4 rounded-xl",
   "bg-white",
@@ -15,15 +19,12 @@ export const NEUMORPHIC_BUTTON = cn(
   "transition-all duration-200"
 );
 
-export const NEUMORPHIC_INSET = cn(
-  "bg-background",
-  "shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff] dark:shadow-[inset_2px_2px_4px_#0a0f1a,inset_-2px_-2px_4px_#1e2a4a]"
-);
+/** @deprecated use <Card elevation="inset"> */
+export const NEUMORPHIC_INSET = "bg-background shadow-inset";
 
 export const NEUMORPHIC_INPUT = cn(
   "w-full px-4 py-3 rounded-xl",
-  "bg-background",
-  "shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff] dark:shadow-[inset_2px_2px_4px_#0a0f1a,inset_-2px_-2px_4px_#1e2a4a]",
+  "bg-background shadow-inset",
   "text-text-primary placeholder-text-secondary",
   "outline-none focus:ring-2 focus:ring-primary/20",
   "transition-all duration-200"
@@ -41,6 +42,7 @@ export const ICON_CONTAINER = "w-12 h-12 rounded-xl flex items-center justify-ce
 
 export const INPUT_ERROR_STYLES = "ring-2 ring-error/50";
 
+/** @deprecated use <Button variant="secondary"> */
 export const PRIMARY_BUTTON = cn(
   "px-6 py-3 rounded-xl font-medium",
   "bg-background text-primary",
@@ -52,6 +54,7 @@ export const PRIMARY_BUTTON = cn(
   "flex items-center gap-2"
 );
 
+/** @deprecated use <Button variant="danger"> */
 export const DANGER_BUTTON = cn(
   "px-6 py-3 rounded-xl font-medium",
   "bg-background text-error",
@@ -98,11 +101,13 @@ export const DROPDOWN_ITEM_DANGER = cn(
   "active:scale-95 active:shadow-[inset_6px_6px_12px_#fecaca,inset_-6px_-6px_12px_#ffffff] cursor-pointer"
 );
 
+/** @deprecated use <Card interactive> */
 export const NEUMORPHIC_CARD_INTERACTIVE = cn(
   NEUMORPHIC_CARD,
   "transition-all duration-300 hover:shadow-[10px_10px_20px_#d1d5db,-10px_-10px_20px_#ffffff] hover:-translate-y-1"
 );
 
+/** @deprecated use <Button variant="secondary" size="sm"> */
 export const ACTION_BUTTON_BASE = cn(
   "flex items-center gap-2 w-full px-4 py-3 rounded-xl",
   "font-medium bg-white",
@@ -112,21 +117,25 @@ export const ACTION_BUTTON_BASE = cn(
   "transition-all duration-200"
 );
 
+/** @deprecated use <Button variant="secondary" size="sm"> */
 export const ACTION_BUTTON_DEFAULT = cn(
   ACTION_BUTTON_BASE,
   "text-primary"
 );
 
+/** @deprecated use <Button variant="secondary" size="sm"> */
 export const ACTION_BUTTON_WARNING = cn(
   ACTION_BUTTON_BASE,
   "text-warning cursor-pointer"
 );
 
+/** @deprecated use <Button variant="danger" size="sm"> */
 export const ACTION_BUTTON_DANGER = cn(
   ACTION_BUTTON_BASE,
   "text-error cursor-pointer"
 );
 
+/** @deprecated use <Button variant="tertiary" size="sm"> */
 export const ACTION_BUTTON_SUBTLE = cn(
   ACTION_BUTTON_BASE,
   "text-text-secondary"

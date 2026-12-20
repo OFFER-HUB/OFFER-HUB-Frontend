@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { resolveOrderStep } from "@/constants/order-steps";
 import { useOrderActions } from "@/hooks/useOrderActions";
@@ -8,6 +7,7 @@ import { useWalletKit } from "@/hooks/use-wallet-kit";
 import { useOrderData } from "@/hooks/useOrderData";
 import { useOrderModals } from "@/hooks/useOrderModals";
 import { useOrderRoles } from "@/hooks/useOrderRoles";
+import { ButtonLink } from "@/components/ui/Button";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { BuyerActionPanel } from "@/components/orders/BuyerActionPanel";
 import { EscrowDetailsCard } from "@/components/orders/EscrowDetailsCard";
@@ -32,7 +32,6 @@ import { EscrowSigningModal } from "@/components/escrow/EscrowSigningModal";
 import { WalletConnectModal } from "@/components/wallet/WalletConnectModal";
 import { currentWalletName } from "@/hooks/useEscrowSigningAction";
 import { useAuthStore } from "@/stores/auth-store";
-import { cn } from "@/lib/cn";
 import { ROLE_LABEL } from "@/constants/glossary";
 
 const ORDERS_ROUTE = "/app/orders";
@@ -98,19 +97,15 @@ export default function OrderDetailPage(): React.JSX.Element {
       {/* Top Bar: Navigation & Breadcrumbs */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
         <div className="flex items-center gap-2">
-          <Link
+          <ButtonLink
             href={ORDERS_ROUTE}
-            className={cn(
-              "inline-flex items-center gap-2 px-4 py-2 rounded-2xl",
-              "bg-background text-text-secondary hover:text-text-primary text-sm font-medium",
-              "shadow-[4px_4px_10px_#d1d5db,-4px_-4px_10px_#ffffff]",
-              "hover:shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff]",
-              "transition-all duration-200"
-            )}
+            variant="secondary"
+            size="sm"
+            iconLeft={<Icon path={ICON_PATHS.chevronLeft} size="sm" />}
+            className="text-text-secondary hover:text-text-primary"
           >
-            <Icon path={ICON_PATHS.chevronLeft} size="sm" />
-            <span>All Orders</span>
-          </Link>
+            All Orders
+          </ButtonLink>
           <div className="hidden sm:flex items-center gap-2 text-xs text-text-secondary pl-2">
             <span>/</span>
             <span className="truncate max-w-[280px]">{order.title}</span>

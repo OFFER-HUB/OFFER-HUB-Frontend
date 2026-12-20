@@ -1,23 +1,16 @@
 "use client";
 
 import { cn } from "@/lib/cn";
-import { NEUMORPHIC_CARD, NEUMORPHIC_INSET } from "@/lib/styles";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import {
   OrderNoticeRow,
   OrderStatusCallout,
   orderCalloutBorder,
 } from "@/components/orders/OrderStatusCallout";
 import type { OrderStatus } from "@/types/order.types";
-
-/** Tonal button base shared by the two seller actions, which differ only in size. */
-const SELLER_ACTION_BUTTON = cn(
-  "w-full rounded-lg font-medium transition-all",
-  "bg-background",
-  "shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-  "hover:shadow-[1px_1px_2px_#d1d5db,-1px_-1px_2px_#ffffff]",
-  "active:shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
-);
 
 interface SellerStatusPanelProps {
   status: OrderStatus;
@@ -53,7 +46,7 @@ export function SellerStatusPanel({
 }: SellerStatusPanelProps): React.JSX.Element {
   const wasRefunded = status === "REFUNDED" || escrowStatus === "REFUNDED";
   return (
-    <div className={NEUMORPHIC_CARD}>
+    <Card>
       <h2 className="text-lg font-semibold text-text-primary mb-4">Order Status</h2>
 
       {status === "ORDER_CREATED" && (
@@ -102,29 +95,18 @@ export function SellerStatusPanel({
           {!isWorkCompleted && (
             <div className={cn("p-3 rounded-lg", NEUMORPHIC_INSET)}>
               <h3 className="text-xs font-medium text-text-secondary mb-2">Actions</h3>
-              <button
+              <Button
                 type="button"
                 onClick={onMarkCompleted}
-                disabled={isProcessing}
-                className={cn(
-                  SELLER_ACTION_BUTTON,
-                  "px-4 py-2 text-sm text-success",
-                  "disabled:opacity-50 disabled:cursor-not-allowed",
-                  "flex items-center justify-center gap-2"
-                )}
+                variant="secondary"
+                size="sm"
+                fullWidth
+                loading={isProcessing}
+                iconLeft={<Icon path={ICON_PATHS.check} size="sm" />}
+                className="text-success-fg hover:text-success-fg"
               >
-                {isProcessing ? (
-                  <>
-                    <LoadingSpinner size="sm" />
-                    <span>Marking...</span>
-                  </>
-                ) : (
-                  <>
-                    <Icon path={ICON_PATHS.check} size="sm" />
-                    <span>Mark as Completed</span>
-                  </>
-                )}
-              </button>
+                {isProcessing ? "Marking..." : "Mark as Completed"}
+              </Button>
             </div>
           )}
 
@@ -134,18 +116,17 @@ export function SellerStatusPanel({
               <p className="text-xs text-text-secondary mb-2">
                 If the client doesn&apos;t respond, you can open a dispute.
               </p>
-              <button
+              <Button
                 type="button"
                 onClick={onRequestDispute}
-                className={cn(
-                  SELLER_ACTION_BUTTON,
-                  "px-3 py-1.5 text-xs text-error",
-                  "flex items-center justify-center gap-1"
-                )}
+                variant="secondary"
+                size="sm"
+                fullWidth
+                iconLeft={<Icon path={ICON_PATHS.flag} size="sm" />}
+                className="text-danger hover:text-danger-hover"
               >
-                <Icon path={ICON_PATHS.flag} size="sm" />
-                <span>Open Dispute</span>
-              </button>
+                Open Dispute
+              </Button>
             </div>
           )}
         </div>
@@ -203,6 +184,6 @@ export function SellerStatusPanel({
             description="The client released your payment. See the payout tracker below for its status."
           />
         ))}
-    </div>
+    </Card>
   );
 }

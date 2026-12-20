@@ -1,8 +1,7 @@
 "use client";
 
-import { cn } from "@/lib/cn";
 import { formatUsdc } from "@/lib/money";
-import { NEUMORPHIC_CARD } from "@/lib/styles";
+import { Card } from "@/components/ui/Card";
 import { useFeeQuote } from "@/hooks/use-fee-quote";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { FeeBreakdownLines } from "@/components/fees/FeeBreakdownLines";
@@ -23,7 +22,7 @@ export function OrderFinancialSummary({ order, isBuyer }: OrderFinancialSummaryP
   const breakdown = order.feeBreakdown ?? quoted;
 
   return (
-    <div className={cn(NEUMORPHIC_CARD, "p-6 space-y-4")}>
+    <Card className="space-y-4">
       <div className="flex items-center justify-between gap-3 pb-3">
         <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">Financial Summary</span>
         <span className="text-xs font-mono font-bold text-text-primary whitespace-nowrap">{formatUsdc(order.amount)}</span>
@@ -45,6 +44,6 @@ export function OrderFinancialSummary({ order, isBuyer }: OrderFinancialSummaryP
           pays out, including on a refund.
         </span>
       </div>
-    </div>
+    </Card>
   );
 }

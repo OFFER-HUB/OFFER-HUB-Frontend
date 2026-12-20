@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/Button";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
@@ -54,26 +55,6 @@ export interface EscrowSigningModalProps {
 }
 
 // ─── Local button style constants ─────────────────────────────────────────────
-
-const SOLID_PRIMARY_BUTTON = cn(
-  "w-full py-2.5 px-4 rounded-xl font-bold text-xs text-white",
-  "bg-primary hover:bg-primary-hover active:bg-primary-hover",
-  "shadow-[2px_2px_6px_#cbd5e1]",
-  "hover:shadow-[3px_3px_8px_#cbd5e1]",
-  "active:scale-[0.99] transition-all duration-150 cursor-pointer",
-  "flex items-center justify-center gap-1.5",
-  "disabled:opacity-60 disabled:cursor-not-allowed"
-);
-
-const NEUMORPHIC_SECONDARY_BUTTON = cn(
-  "w-full py-2.5 px-4 rounded-xl font-semibold text-xs transition-all cursor-pointer",
-  "bg-background text-text-secondary hover:text-text-primary",
-  "shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-  "hover:shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff]",
-  "active:scale-[0.99]",
-  "flex items-center justify-center gap-1.5",
-  "disabled:opacity-50 disabled:cursor-not-allowed"
-);
 
 /**
  * Detailed, informative dialog for client-side Stellar/Soroban escrow signing flow.
@@ -143,19 +124,18 @@ export function EscrowSigningModal({
         className={cn(
           "relative w-full max-w-[460px] outline-none",
           "bg-background rounded-3xl p-5 sm:p-6",
-          "shadow-[10px_10px_28px_#cbd5e1,-10px_-10px_28px_#ffffff]",
-          "border border-white/80",
+          "shadow-raised",
           "animate-scale-in space-y-4 text-left"
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-black/5">
+        <div className="flex items-center justify-between pb-3 border-b border-border-light">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
               className={cn(
                 "w-2.5 h-2.5 rounded-full shrink-0",
-                state === "confirmed" && "bg-emerald-500",
-                state === "error" && "bg-rose-500",
+                state === "confirmed" && "bg-success",
+                state === "error" && "bg-danger",
                 (state === "building" ||
                   state === "awaiting_signature" ||
                   state === "submitting" ||
@@ -181,8 +161,8 @@ export function EscrowSigningModal({
               className={cn(
                 "w-8 h-8 flex items-center justify-center rounded-xl shrink-0 ml-2",
                 "text-text-secondary bg-background",
-                "shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-                "hover:shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff]",
+                "shadow-small",
+                "active:shadow-inset",
                 "hover:text-text-primary transition-all cursor-pointer"
               )}
             >
@@ -204,7 +184,7 @@ export function EscrowSigningModal({
         {(state === "building" || state === "idle") && (
           <div role="status" className="space-y-4 py-2 text-center">
             <div className="relative inline-flex items-center justify-center mx-auto">
-              <div className="w-14 h-14 rounded-2xl bg-white shadow-[3px_3px_7px_#d1d5db,-3px_-3px_7px_#ffffff] border border-white flex items-center justify-center">
+              <div className="w-14 h-14 rounded-2xl bg-surface shadow-small flex items-center justify-center">
                 <LoadingSpinner size="md" className="text-primary" />
               </div>
             </div>
@@ -217,7 +197,7 @@ export function EscrowSigningModal({
             </div>
 
             {stepInfo && (
-              <div className="p-3.5 rounded-2xl bg-background shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff] border border-white/60 text-left text-xs text-text-secondary flex items-start gap-2.5">
+              <div className="p-3.5 rounded-2xl bg-background shadow-inset text-left text-xs text-text-secondary flex items-start gap-2.5">
                 <Icon path={ICON_PATHS.shield} size="sm" className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold text-text-primary">{stepInfo.actionTitle}: </span>
@@ -233,7 +213,7 @@ export function EscrowSigningModal({
           <div role="status" className="space-y-4 py-2 text-center">
             <div className="relative inline-flex items-center justify-center mx-auto">
               <div className="absolute -inset-2 rounded-2xl bg-primary/15 animate-ping opacity-75 pointer-events-none" />
-              <div className="relative w-14 h-14 rounded-2xl bg-white shadow-[4px_4px_10px_#d1d5db,-4px_-4px_10px_#ffffff] border border-white flex items-center justify-center text-primary">
+              <div className="relative w-14 h-14 rounded-2xl bg-surface shadow-small flex items-center justify-center text-primary">
                 <Icon path={ICON_PATHS.creditCard} size="md" />
               </div>
             </div>
@@ -249,7 +229,7 @@ export function EscrowSigningModal({
             </div>
 
             {/* Context & Security Guarantee Card */}
-            <div className="p-3.5 rounded-2xl bg-background shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff] border border-white/60 text-left space-y-2">
+            <div className="p-3.5 rounded-2xl bg-background shadow-inset text-left space-y-2">
               <div className="flex items-center gap-1.5">
                 <Icon path={ICON_PATHS.shield} size="sm" className="w-4 h-4 text-primary shrink-0" />
                 <span className="text-xs font-bold text-text-primary">
@@ -260,7 +240,7 @@ export function EscrowSigningModal({
                 {stepInfo?.actionExplanation ??
                   "You are authorizing an escrow smart contract interaction on the Stellar blockchain."}
               </p>
-              <div className="pt-1.5 border-t border-black/5 flex items-center gap-1.5 text-[10px] text-text-secondary">
+              <div className="pt-1.5 border-t border-border-light flex items-center gap-1.5 text-[10px] text-text-secondary">
                 <Icon path={ICON_PATHS.lock} size="sm" className="w-3 h-3 text-primary shrink-0" />
                 <span>Non-custodial escrow: only this specific on-chain action is authorized.</span>
               </div>
@@ -280,7 +260,7 @@ export function EscrowSigningModal({
         {state === "submitting" && (
           <div role="status" className="space-y-4 py-2 text-center">
             <div className="relative inline-flex items-center justify-center mx-auto">
-              <div className="w-14 h-14 rounded-2xl bg-white shadow-[3px_3px_7px_#d1d5db,-3px_-3px_7px_#ffffff] border border-white flex items-center justify-center">
+              <div className="w-14 h-14 rounded-2xl bg-surface shadow-small flex items-center justify-center">
                 <LoadingSpinner size="md" className="text-primary" />
               </div>
             </div>
@@ -292,7 +272,7 @@ export function EscrowSigningModal({
               </p>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-background shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff] text-[11px] text-text-secondary flex items-center justify-center gap-1.5 border border-white/60">
+            <div className="p-2.5 rounded-xl bg-background shadow-inset text-[11px] text-text-secondary flex items-center justify-center gap-1.5">
               <Icon path={ICON_PATHS.clock} size="sm" className="w-3.5 h-3.5 text-primary shrink-0" />
               <span>Consensus usually takes 3–5 seconds. Please do not close this window.</span>
             </div>
@@ -302,7 +282,7 @@ export function EscrowSigningModal({
         {/* State 4: Confirmed */}
         {state === "confirmed" && (
           <div className="space-y-4 py-1 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 shadow-[3px_3px_8px_#d1d5db,-3px_-3px_8px_#ffffff] border border-emerald-200 flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-success/10 text-success-fg shadow-small border border-success/30 flex items-center justify-center mx-auto">
               <Icon path={ICON_PATHS.check} size="lg" />
             </div>
 
@@ -317,7 +297,7 @@ export function EscrowSigningModal({
 
             {/* 2-Step Release Notice for Buyer */}
             {stepInfo && operation === "release" && step === "approve_milestone" && (
-              <div className="rounded-2xl p-3.5 bg-primary/5 shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff] border border-primary/20 space-y-2.5 text-left">
+              <div className="rounded-2xl p-3.5 bg-primary/5 shadow-inset border border-primary/20 space-y-2.5 text-left">
                 <div className="flex items-center gap-2">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/20 text-primary shrink-0">
                     <Icon path={ICON_PATHS.infoCircle} size="sm" className="w-3.5 h-3.5" />
@@ -332,23 +312,23 @@ export function EscrowSigningModal({
                 </p>
 
                 <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+                  <div className="flex items-center gap-2 rounded-xl bg-success/10 border border-success/30 p-2">
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success text-white">
                       <Icon path={ICON_PATHS.check} size="sm" className="w-3 h-3" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold text-emerald-800">Step 1: Done</p>
-                      <p className="truncate text-[9px] text-emerald-700">Milestone approved</p>
+                      <p className="text-[10px] font-bold text-success-fg">Step 1: Done</p>
+                      <p className="truncate text-[9px] text-success-fg">Milestone approved</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-500/30 p-2">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white font-bold text-[10px]">
+                  <div className="flex items-center gap-2 rounded-xl bg-warning/10 border border-warning/30 p-2">
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-warning text-white font-bold text-[10px]">
                       2
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold text-amber-900">Step 2: Next</p>
-                      <p className="truncate text-[9px] text-amber-700">Release payment</p>
+                      <p className="text-[10px] font-bold text-warning-fg">Step 2: Next</p>
+                      <p className="truncate text-[9px] text-warning-fg">Release payment</p>
                     </div>
                   </div>
                 </div>
@@ -357,7 +337,7 @@ export function EscrowSigningModal({
 
             {/* Transaction Hash & Explorer Section */}
             {transactionHash && (
-              <div className="rounded-2xl p-3.5 bg-background shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff] border border-white/60 space-y-2.5 text-left">
+              <div className="rounded-2xl p-3.5 bg-background shadow-inset space-y-2.5 text-left">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <Icon path={ICON_PATHS.shield} size="sm" className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -365,7 +345,7 @@ export function EscrowSigningModal({
                       Transaction Hash
                     </span>
                   </div>
-                  <span className="text-[10px] font-semibold text-text-secondary bg-black/5 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-semibold text-text-secondary bg-border-light px-2 py-0.5 rounded-full">
                     Stellar Ledger
                   </span>
                 </div>
@@ -374,7 +354,7 @@ export function EscrowSigningModal({
                   This unique hash is permanent proof of your transaction on the Stellar blockchain. You can verify it on any block explorer.
                 </p>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 p-2 rounded-xl bg-white/80 border border-black/5">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 p-2 rounded-xl bg-surface border border-border-light">
                   <code className="font-mono text-xs font-bold text-text-primary truncate select-all px-1 py-0.5">
                     {truncateHash(transactionHash)}
                   </code>
@@ -388,10 +368,10 @@ export function EscrowSigningModal({
                       className={cn(
                         "p-1.5 px-2.5 rounded-lg text-xs font-semibold",
                         "bg-background text-text-secondary",
-                        "shadow-[1px_1px_3px_#d1d5db,-1px_-1px_3px_#ffffff]",
-                        "hover:shadow-[inset_1px_1px_2px_#d1d5db]",
+                        "shadow-small",
+                        "active:shadow-inset",
                         "hover:text-text-primary transition-all cursor-pointer flex items-center gap-1.5",
-                        copied && "text-emerald-600 font-bold"
+                        copied && "text-success-fg font-bold"
                       )}
                     >
                       <Icon
@@ -410,8 +390,8 @@ export function EscrowSigningModal({
                       className={cn(
                         "p-1.5 px-2.5 rounded-lg text-xs font-semibold",
                         "bg-background text-text-secondary",
-                        "shadow-[1px_1px_3px_#d1d5db,-1px_-1px_3px_#ffffff]",
-                        "hover:shadow-[inset_1px_1px_2px_#d1d5db]",
+                        "shadow-small",
+                        "active:shadow-inset",
                         "hover:text-primary transition-all cursor-pointer flex items-center gap-1.5"
                       )}
                     >
@@ -424,13 +404,13 @@ export function EscrowSigningModal({
             )}
 
             <div className="pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={onClose}
-                className={SOLID_PRIMARY_BUTTON}
+                fullWidth
               >
-                <span>Done</span>
-              </button>
+                Done
+              </Button>
             </div>
           </div>
         )}
@@ -438,7 +418,7 @@ export function EscrowSigningModal({
         {/* State 5: Error */}
         {state === "error" && error && (
           <div className="space-y-4 py-1 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 shadow-[3px_3px_8px_#d1d5db,-3px_-3px_8px_#ffffff] border border-rose-200 flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-danger/10 text-danger shadow-small border border-danger/30 flex items-center justify-center mx-auto">
               <Icon path={ICON_PATHS.alertTriangle} size="lg" />
             </div>
 
@@ -456,7 +436,7 @@ export function EscrowSigningModal({
             )}
 
             {/* Action hint card */}
-            <div className="rounded-2xl p-3.5 bg-background shadow-[inset_1px_1px_3px_#d1d5db,inset_-1px_-1px_3px_#ffffff] border border-white/60 space-y-1.5 text-left">
+            <div className="rounded-2xl p-3.5 bg-background shadow-inset space-y-1.5 text-left">
               <div className="flex items-center gap-1.5">
                 <Icon path={ICON_PATHS.infoCircle} size="sm" className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span className="text-[11px] font-bold text-text-primary uppercase tracking-wider">
@@ -469,32 +449,38 @@ export function EscrowSigningModal({
             </div>
 
             <div className="space-y-2 pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={onRetry}
-                className={SOLID_PRIMARY_BUTTON}
+                fullWidth
               >
-                <span>Retry</span>
-              </button>
+                Retry
+              </Button>
 
               {onChangeWallet && error.code === "USER_REJECTED" && (
-                <button
+                <Button
                   type="button"
                   onClick={onChangeWallet}
-                  className={NEUMORPHIC_SECONDARY_BUTTON}
+                  variant="secondary"
+                  size="sm"
+                  fullWidth
+                  className="text-text-secondary hover:text-text-primary"
                 >
-                  <span>Use a different wallet</span>
-                </button>
+                  Use a different wallet
+                </Button>
               )}
 
               {error.code !== "XDR_EXPIRED" && (
-                <button
+                <Button
                   type="button"
                   onClick={onClose}
-                  className={NEUMORPHIC_SECONDARY_BUTTON}
+                  variant="secondary"
+                  size="sm"
+                  fullWidth
+                  className="text-text-secondary hover:text-text-primary"
                 >
-                  <span>Cancel</span>
-                </button>
+                  Cancel
+                </Button>
               )}
             </div>
           </div>

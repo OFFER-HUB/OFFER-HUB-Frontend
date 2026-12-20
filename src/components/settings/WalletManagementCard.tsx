@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
-import { NEUMORPHIC_CARD } from "@/lib/styles";
+import { Card } from "@/components/ui/Card";
 import { useAuthStore } from "@/stores/auth-store";
 import {
   listWallets,
@@ -99,7 +99,7 @@ export function WalletManagementCard(): React.JSX.Element {
   }
 
   return (
-    <div className={NEUMORPHIC_CARD}>
+    <Card>
       <h2 className="text-lg font-semibold text-text-primary mb-1 flex items-center gap-2">
         <Icon path={ICON_PATHS.list} size="md" className="text-primary" />
         Your wallets
@@ -109,7 +109,7 @@ export function WalletManagementCard(): React.JSX.Element {
       </p>
 
       {loadError !== null ? (
-        <p role="alert" className="text-sm text-error">{loadError}</p>
+        <p role="alert" className="text-sm text-danger">{loadError}</p>
       ) : wallets === null ? (
         <div role="status" className="flex items-center justify-center gap-2.5 py-8 text-sm text-text-secondary">
           <LoadingSpinner size="sm" />
@@ -133,8 +133,8 @@ export function WalletManagementCard(): React.JSX.Element {
       )}
 
       {actionError !== null && (
-        <p role="alert" className="mt-3 text-sm text-error">{actionError}</p>
+        <p role="alert" className="mt-3 text-sm text-danger">{actionError}</p>
       )}
-    </div>
+    </Card>
   );
 }

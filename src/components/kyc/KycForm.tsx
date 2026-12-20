@@ -2,14 +2,9 @@
 
 import { useId } from "react";
 import { cn } from "@/lib/cn";
-import {
-  NEUMORPHIC_INPUT,
-  PRIMARY_BUTTON,
-  ACTION_BUTTON_SUBTLE,
-  ACTION_BUTTON_DEFAULT,
-  NEUMORPHIC_INSET,
-} from "@/lib/styles";
-import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { NEUMORPHIC_INPUT, NEUMORPHIC_INSET } from "@/lib/styles";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import { COUNTRY_FLAGS } from "@/components/bank-accounts/BankAccountForm";
 import { KycFileUploadField } from "@/components/kyc/KycFileUploadField";
 import { useKycForm } from "@/hooks/useKycForm";
@@ -186,7 +181,7 @@ export function KycForm({
                   title={`Step ${stepNum}: ${title}`}
                   className={cn(
                     "w-7 h-7 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center justify-center",
-                    isCurrent && "bg-primary text-white shadow-[0_2px_8px_rgba(20,154,155,0.35)]",
+                    isCurrent && "bg-primary text-white shadow-small",
                     isCompleted && "bg-success/15 text-success hover:bg-success/25 cursor-pointer",
                     !isCurrent &&
                       !isCompleted &&
@@ -250,8 +245,8 @@ export function KycForm({
                     className={cn(
                       "p-3 rounded-xl text-left border transition-all duration-200 flex flex-col justify-between",
                       isSelected
-                        ? "border-primary bg-primary/5 shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]"
-                        : "border-transparent bg-white shadow-[2px_2px_5px_#d1d5db,-2px_-2px_5px_#ffffff] hover:border-border"
+                        ? "border-primary bg-primary/5 shadow-inset"
+                        : "border-transparent bg-surface shadow-small hover:border-border"
                     )}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -273,7 +268,7 @@ export function KycForm({
               })}
             </div>
             {errors.country && (
-              <p className="mt-1.5 text-xs text-error">{errors.country}</p>
+              <p className="mt-1.5 text-xs text-danger">{errors.country}</p>
             )}
           </div>
 
@@ -292,11 +287,11 @@ export function KycForm({
                 maxLength={100}
                 onChange={(e) => setField("firstName", e.target.value)}
                 placeholder="e.g. Maria"
-                className={cn(NEUMORPHIC_INPUT, errors.firstName && "ring-2 ring-error/50")}
+                className={cn(NEUMORPHIC_INPUT, errors.firstName && "ring-2 ring-danger/50")}
                 aria-invalid={Boolean(errors.firstName)}
               />
               {errors.firstName && (
-                <p className="mt-1.5 text-xs text-error">{errors.firstName}</p>
+                <p className="mt-1.5 text-xs text-danger">{errors.firstName}</p>
               )}
             </div>
 
@@ -314,11 +309,11 @@ export function KycForm({
                 maxLength={100}
                 onChange={(e) => setField("lastName", e.target.value)}
                 placeholder="e.g. Silva"
-                className={cn(NEUMORPHIC_INPUT, errors.lastName && "ring-2 ring-error/50")}
+                className={cn(NEUMORPHIC_INPUT, errors.lastName && "ring-2 ring-danger/50")}
                 aria-invalid={Boolean(errors.lastName)}
               />
               {errors.lastName && (
-                <p className="mt-1.5 text-xs text-error">{errors.lastName}</p>
+                <p className="mt-1.5 text-xs text-danger">{errors.lastName}</p>
               )}
             </div>
           </div>
@@ -335,14 +330,14 @@ export function KycForm({
               type="date"
               value={fields.dateOfBirth}
               onChange={(e) => setField("dateOfBirth", e.target.value)}
-              className={cn(NEUMORPHIC_INPUT, errors.dateOfBirth && "ring-2 ring-error/50")}
+              className={cn(NEUMORPHIC_INPUT, errors.dateOfBirth && "ring-2 ring-danger/50")}
               aria-invalid={Boolean(errors.dateOfBirth)}
             />
             <p className="mt-1 text-[11px] text-text-secondary">
               Must be at least 18 years old to use payout corridors.
             </p>
             {errors.dateOfBirth && (
-              <p className="mt-1 text-xs text-error">{errors.dateOfBirth}</p>
+              <p className="mt-1 text-xs text-danger">{errors.dateOfBirth}</p>
             )}
           </div>
         </div>
@@ -365,7 +360,7 @@ export function KycForm({
               maxLength={64}
               onChange={(e) => setField("taxId", e.target.value)}
               placeholder={storedTaxId ?? taxIdPlaceholder}
-              className={cn(NEUMORPHIC_INPUT, errors.taxId && "ring-2 ring-error/50")}
+              className={cn(NEUMORPHIC_INPUT, errors.taxId && "ring-2 ring-danger/50")}
               aria-invalid={Boolean(errors.taxId)}
               aria-describedby={storedTaxId ? `${formId}-taxId-hint` : undefined}
             />
@@ -374,7 +369,7 @@ export function KycForm({
                 Leave it empty to keep the tax ID on file ({storedTaxId}).
               </p>
             )}
-            {errors.taxId && <p className="mt-1.5 text-xs text-error">{errors.taxId}</p>}
+            {errors.taxId && <p className="mt-1.5 text-xs text-danger">{errors.taxId}</p>}
           </div>
 
           <div>
@@ -391,11 +386,11 @@ export function KycForm({
               maxLength={200}
               onChange={(e) => setField("addressLine1", e.target.value)}
               placeholder="e.g. Av. Paulista, 1000, Apt 42"
-              className={cn(NEUMORPHIC_INPUT, errors.addressLine1 && "ring-2 ring-error/50")}
+              className={cn(NEUMORPHIC_INPUT, errors.addressLine1 && "ring-2 ring-danger/50")}
               aria-invalid={Boolean(errors.addressLine1)}
             />
             {errors.addressLine1 && (
-              <p className="mt-1.5 text-xs text-error">{errors.addressLine1}</p>
+              <p className="mt-1.5 text-xs text-danger">{errors.addressLine1}</p>
             )}
           </div>
 
@@ -433,10 +428,10 @@ export function KycForm({
                 maxLength={100}
                 onChange={(e) => setField("city", e.target.value)}
                 placeholder="e.g. São Paulo"
-                className={cn(NEUMORPHIC_INPUT, errors.city && "ring-2 ring-error/50")}
+                className={cn(NEUMORPHIC_INPUT, errors.city && "ring-2 ring-danger/50")}
                 aria-invalid={Boolean(errors.city)}
               />
-              {errors.city && <p className="mt-1.5 text-xs text-error">{errors.city}</p>}
+              {errors.city && <p className="mt-1.5 text-xs text-danger">{errors.city}</p>}
             </div>
 
             <div>
@@ -455,12 +450,12 @@ export function KycForm({
                 placeholder="e.g. SP"
                 className={cn(
                   NEUMORPHIC_INPUT,
-                  errors.stateProvinceRegion && "ring-2 ring-error/50"
+                  errors.stateProvinceRegion && "ring-2 ring-danger/50"
                 )}
                 aria-invalid={Boolean(errors.stateProvinceRegion)}
               />
               {errors.stateProvinceRegion && (
-                <p className="mt-1.5 text-xs text-error">{errors.stateProvinceRegion}</p>
+                <p className="mt-1.5 text-xs text-danger">{errors.stateProvinceRegion}</p>
               )}
             </div>
 
@@ -478,11 +473,11 @@ export function KycForm({
                 maxLength={20}
                 onChange={(e) => setField("postalCode", e.target.value)}
                 placeholder={postalPlaceholder}
-                className={cn(NEUMORPHIC_INPUT, errors.postalCode && "ring-2 ring-error/50")}
+                className={cn(NEUMORPHIC_INPUT, errors.postalCode && "ring-2 ring-danger/50")}
                 aria-invalid={Boolean(errors.postalCode)}
               />
               {errors.postalCode && (
-                <p className="mt-1.5 text-xs text-error">{errors.postalCode}</p>
+                <p className="mt-1.5 text-xs text-danger">{errors.postalCode}</p>
               )}
             </div>
           </div>
@@ -623,7 +618,7 @@ export function KycForm({
               />
             </div>
             {errors.proofOfAddressDocType && (
-              <p className="mt-1.5 text-xs text-error">{errors.proofOfAddressDocType}</p>
+              <p className="mt-1.5 text-xs text-danger">{errors.proofOfAddressDocType}</p>
             )}
           </div>
 
@@ -666,7 +661,7 @@ export function KycForm({
               />
             </div>
             {errors.sourceOfFundsDocType && (
-              <p className="mt-1.5 text-xs text-error">{errors.sourceOfFundsDocType}</p>
+              <p className="mt-1.5 text-xs text-danger">{errors.sourceOfFundsDocType}</p>
             )}
           </div>
 
@@ -709,7 +704,7 @@ export function KycForm({
               />
             </div>
             {errors.purposeOfTransactions && (
-              <p className="mt-1.5 text-xs text-error">{errors.purposeOfTransactions}</p>
+              <p className="mt-1.5 text-xs text-danger">{errors.purposeOfTransactions}</p>
             )}
           </div>
 
@@ -733,11 +728,11 @@ export function KycForm({
                 className={cn(
                   NEUMORPHIC_INPUT,
                   "resize-none",
-                  errors.purposeOfTransactionsExplanation && "ring-2 ring-error/50"
+                  errors.purposeOfTransactionsExplanation && "ring-2 ring-danger/50"
                 )}
               />
               {errors.purposeOfTransactionsExplanation && (
-                <p className="mt-1.5 text-xs text-error">
+                <p className="mt-1.5 text-xs text-danger">
                   {errors.purposeOfTransactionsExplanation}
                 </p>
               )}
@@ -760,14 +755,16 @@ export function KycForm({
               <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
                 1. Personal Details
               </h4>
-              <button
+              <Button
                 type="button"
                 onClick={() => goToStep(1)}
-                className={cn(ACTION_BUTTON_SUBTLE, "w-auto text-xs px-2.5 py-1")}
+                variant="secondary"
+                size="sm"
+                iconLeft={<Icon path={ICON_PATHS.edit} size="sm" />}
+                className="text-text-secondary hover:text-text-primary"
               >
-                <Icon path={ICON_PATHS.edit} size="sm" />
                 Edit
-              </button>
+              </Button>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary">
               <div>
@@ -796,14 +793,16 @@ export function KycForm({
               <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
                 2. Address & Tax Identification
               </h4>
-              <button
+              <Button
                 type="button"
                 onClick={() => goToStep(2)}
-                className={cn(ACTION_BUTTON_SUBTLE, "w-auto text-xs px-2.5 py-1")}
+                variant="secondary"
+                size="sm"
+                iconLeft={<Icon path={ICON_PATHS.edit} size="sm" />}
+                className="text-text-secondary hover:text-text-primary"
               >
-                <Icon path={ICON_PATHS.edit} size="sm" />
                 Edit
-              </button>
+              </Button>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary">
               <div>
@@ -829,14 +828,16 @@ export function KycForm({
               <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
                 3. Identity Documents
               </h4>
-              <button
+              <Button
                 type="button"
                 onClick={() => goToStep(3)}
-                className={cn(ACTION_BUTTON_SUBTLE, "w-auto text-xs px-2.5 py-1")}
+                variant="secondary"
+                size="sm"
+                iconLeft={<Icon path={ICON_PATHS.edit} size="sm" />}
+                className="text-text-secondary hover:text-text-primary"
               >
-                <Icon path={ICON_PATHS.edit} size="sm" />
                 Edit
-              </button>
+              </Button>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary mb-3">
               <div>
@@ -876,14 +877,16 @@ export function KycForm({
                 <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
                   4. Enhanced Compliance
                 </h4>
-                <button
+                <Button
                   type="button"
                   onClick={() => goToStep(4)}
-                  className={cn(ACTION_BUTTON_SUBTLE, "w-auto text-xs px-2.5 py-1")}
+                  variant="secondary"
+                  size="sm"
+                  iconLeft={<Icon path={ICON_PATHS.edit} size="sm" />}
+                  className="text-text-secondary hover:text-text-primary"
                 >
-                  <Icon path={ICON_PATHS.edit} size="sm" />
                   Edit
-                </button>
+                </Button>
               </div>
               <div className="space-y-1.5 text-xs text-text-secondary">
                 <div>
@@ -914,7 +917,7 @@ export function KycForm({
       {submitError && (
         <div
           role="alert"
-          className="p-3 rounded-xl bg-error/10 border border-error/20 flex items-center gap-2 text-xs text-error"
+          className="p-3 rounded-xl bg-danger/10 border border-danger/20 flex items-center gap-2 text-xs text-danger"
         >
           <Icon path={ICON_PATHS.alertCircle} size="sm" className="shrink-0" />
           <span>{submitError}</span>
@@ -925,55 +928,49 @@ export function KycForm({
       <div className="flex items-center justify-between gap-3 pt-2 border-t border-border/30">
         <div>
           {currentStep > 1 ? (
-            <button
+            <Button
               type="button"
               onClick={handleBack}
               disabled={isSubmitting}
-              className={cn(ACTION_BUTTON_DEFAULT, "w-auto px-4 py-2.5 text-xs")}
+              variant="secondary"
+              size="sm"
+              iconLeft={<Icon path={ICON_PATHS.chevronLeft} size="sm" />}
             >
-              <Icon path={ICON_PATHS.chevronLeft} size="sm" />
               Previous
-            </button>
+            </Button>
           ) : onCancel ? (
-            <button
+            <Button
               type="button"
               onClick={onCancel}
               disabled={isSubmitting}
-              className={cn(ACTION_BUTTON_SUBTLE, "w-auto text-xs px-4 py-2.5")}
+              variant="secondary"
+              size="sm"
+              className="text-text-secondary hover:text-text-primary"
             >
               Cancel
-            </button>
+            </Button>
           ) : null}
         </div>
 
         <div className="flex items-center gap-2">
           {currentStep < reviewStepIndex ? (
-            <button
+            <Button
               type="button"
               onClick={handleNext}
-              className={cn(PRIMARY_BUTTON, "py-2.5 px-6 text-xs justify-center")}
+              variant="secondary"
+              iconRight={<Icon path={ICON_PATHS.chevronRight} size="sm" />}
             >
               Continue
-              <Icon path={ICON_PATHS.chevronRight} size="sm" />
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               type="submit"
-              disabled={isSubmitting}
-              className={cn(PRIMARY_BUTTON, "py-2.5 px-8 text-xs justify-center font-bold")}
+              variant="secondary"
+              loading={isSubmitting}
+              iconLeft={<Icon path={ICON_PATHS.shield} size="sm" />}
             >
-              {isSubmitting ? (
-                <>
-                  <LoadingSpinner size="sm" />
-                  Submitting verification...
-                </>
-              ) : (
-                <>
-                  <Icon path={ICON_PATHS.shield} size="sm" />
-                  {existingProfile ? "Update Verification" : "Submit Verification"}
-                </>
-              )}
-            </button>
+              {isSubmitting ? "Submitting verification..." : existingProfile ? "Update Verification" : "Submit Verification"}
+            </Button>
           )}
         </div>
       </div>

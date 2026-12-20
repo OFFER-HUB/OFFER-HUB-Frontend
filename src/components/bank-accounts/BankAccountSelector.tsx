@@ -3,12 +3,9 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
-import {
-  NEUMORPHIC_CARD,
-  NEUMORPHIC_INSET,
-  ACTION_BUTTON_DEFAULT,
-  ACTION_BUTTON_DANGER,
-} from "@/lib/styles";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { NEUMORPHIC_INSET } from "@/lib/styles";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { Toast } from "@/components/ui/Toast";
@@ -62,16 +59,13 @@ function AddBankAccountModal({
         aria-label="Close"
       />
 
-      <div
+      <Card
         ref={dialogRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={cn(
-          NEUMORPHIC_CARD,
-          "relative w-full max-w-xl my-8 outline-none bg-white animate-scale-in"
-        )}
+        className="relative w-full max-w-xl my-8 outline-none animate-scale-in"
       >
         <div className="flex items-start justify-between mb-5">
           <div className="flex items-center gap-2">
@@ -93,10 +87,10 @@ function AddBankAccountModal({
             aria-label="Close"
             className={cn(
               "w-9 h-9 flex items-center justify-center rounded-xl shrink-0 ml-3",
-              "text-text-secondary bg-white",
-              "shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]",
+              "text-text-secondary bg-surface",
+              "shadow-small",
               "hover:text-text-primary",
-              "active:shadow-[inset_2px_2px_4px_#d1d5db,inset_-2px_-2px_4px_#ffffff]",
+              "active:shadow-inset",
               "transition-all duration-150"
             )}
           >
@@ -105,7 +99,7 @@ function AddBankAccountModal({
         </div>
 
         <BankAccountForm onSuccess={onAdded} onCancel={onClose} />
-      </div>
+      </Card>
     </div>,
     document.body
   );
@@ -170,44 +164,39 @@ function BankAccountRow({
 
       <div className="flex flex-wrap gap-2">
         {onSelect && (
-          <button
+          <Button
             type="button"
             disabled={busy}
             onClick={() => onSelect(account)}
             aria-pressed={isSelected}
-            className={cn(
-              ACTION_BUTTON_DEFAULT,
-              "w-auto px-4 py-2 text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            )}
+            variant="secondary"
+            size="sm"
           >
             {isSelected ? "Selected" : "Use this account"}
-          </button>
+          </Button>
         )}
         {!account.isDefault && (
-          <button
+          <Button
             type="button"
             disabled={busy}
             onClick={() => onSetDefault(account)}
-            className={cn(
-              ACTION_BUTTON_DEFAULT,
-              "w-auto px-4 py-2 text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            )}
+            variant="secondary"
+            size="sm"
           >
             Set as default
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           type="button"
-          disabled={busy}
           onClick={() => onDelete(account)}
           aria-label={`Delete ${account.bankName} account`}
-          className={cn(
-            ACTION_BUTTON_DANGER,
-            "w-auto px-4 py-2 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
-          )}
+          variant="secondary"
+          size="sm"
+          loading={busy}
+          className="text-danger hover:text-danger-hover"
         >
-          {busy ? <LoadingSpinner size="sm" /> : "Delete"}
-        </button>
+          Delete
+        </Button>
       </div>
     </div>
   );
@@ -260,7 +249,7 @@ export function BankAccountSelector({
   });
 
   return (
-    <div className={cn(NEUMORPHIC_CARD, className)}>
+    <Card className={className}>
       <div className="flex items-center justify-between mb-1 gap-3 flex-wrap">
         <div className="flex items-center gap-2">
           <Icon path={ICON_PATHS.creditCard} size="md" className="text-primary" />
@@ -276,28 +265,24 @@ export function BankAccountSelector({
               In Review
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-error/10 px-2 py-0.5 text-[11px] font-semibold text-error">
+            <span className="inline-flex items-center gap-1 rounded-full bg-danger/10 px-2 py-0.5 text-[11px] font-semibold text-danger">
               <Icon path={ICON_PATHS.lock} size="sm" />
               KYC Required
             </span>
           )}
         </div>
 
-        <button
+        <Button
           type="button"
           disabled={!isKycApproved}
           onClick={openAddModal}
           title={!isKycApproved ? "Complete identity verification first" : "Add bank account"}
-          className={cn(
-            ACTION_BUTTON_DEFAULT,
-            "w-auto px-4 py-2 text-xs transition-all duration-200",
-            !isKycApproved &&
-              "opacity-50 cursor-not-allowed hover:shadow-none pointer-events-auto"
-          )}
+          variant="secondary"
+          size="sm"
+          iconLeft={<Icon path={isKycApproved ? ICON_PATHS.plus : ICON_PATHS.lock} size="sm" />}
         >
-          <Icon path={isKycApproved ? ICON_PATHS.plus : ICON_PATHS.lock} size="sm" />
           Add new account
-        </button>
+        </Button>
       </div>
 
       <p className="text-sm text-text-secondary mb-5">
@@ -315,7 +300,7 @@ export function BankAccountSelector({
         </div>
       ) : !isKycApproved ? (
         <div className={cn(NEUMORPHIC_INSET, "rounded-2xl p-6 text-center animate-scale-in")}>
-          <div className="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-white shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]">
+          <div className="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center bg-surface shadow-small">
             <Icon
               path={isKycPending ? ICON_PATHS.clock : ICON_PATHS.shield}
               size="lg"
@@ -336,18 +321,20 @@ export function BankAccountSelector({
           </p>
 
           {!isKycPending && onStartKyc && (
-            <button
+            <Button
               type="button"
               onClick={onStartKyc}
-              className={cn(ACTION_BUTTON_DEFAULT, "w-auto mx-auto px-4 py-2 text-xs")}
+              variant="secondary"
+              size="sm"
+              iconLeft={<Icon path={ICON_PATHS.shield} size="sm" />}
+              className="mx-auto"
             >
-              <Icon path={ICON_PATHS.shield} size="sm" />
               Complete Identity Verification
-            </button>
+            </Button>
           )}
         </div>
       ) : loadError !== null ? (
-        <p role="alert" className="text-sm text-error">
+        <p role="alert" className="text-sm text-danger">
           {loadError}
         </p>
       ) : accounts === null ? (
@@ -387,7 +374,7 @@ export function BankAccountSelector({
       )}
 
       {actionError !== null && (
-        <p role="alert" className="mt-3 text-sm text-error">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {actionError}
         </p>
       )}
@@ -415,6 +402,6 @@ export function BankAccountSelector({
       />
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={clearToast} />}
-    </div>
+    </Card>
   );
 }
