@@ -1,0 +1,58 @@
+import { ButtonLink } from "@/components/ui/Button";
+import { Icon, ICON_PATHS } from "@/components/ui/Icon";
+import type { ReactNode } from "react";
+
+export interface WorkspaceHeaderProps {
+  title: string;
+  subtitle?: ReactNode;
+  meta?: ReactNode;
+  badge?: ReactNode;
+  backHref?: string;
+  backLabel?: string;
+  actions?: ReactNode;
+}
+
+/** Back link, title and status. The badge sits on the right, or under the title below 820px. */
+export function WorkspaceHeader({
+  title,
+  subtitle,
+  meta,
+  badge,
+  backHref,
+  backLabel = "Back",
+  actions,
+}: WorkspaceHeaderProps): React.JSX.Element {
+  return (
+    <div>
+      {backHref && (
+        <ButtonLink
+          href={backHref}
+          variant="tertiary"
+          size="sm"
+          iconLeft={<Icon path={ICON_PATHS.chevronLeft} size="sm" />}
+          className="min-h-11 px-0"
+        >
+          {backLabel}
+        </ButtonLink>
+      )}
+      <div className="flex flex-col gap-3 workspace:flex-row workspace:items-start workspace:justify-between workspace:gap-6">
+        <div className="min-w-0 space-y-1">
+          <h1
+            title={title}
+            className="line-clamp-3 break-words text-2xl font-bold text-text-primary workspace:line-clamp-none"
+          >
+            {title}
+          </h1>
+          {subtitle && <div className="text-body text-text-secondary">{subtitle}</div>}
+          {meta && <div className="text-helper text-text-secondary">{meta}</div>}
+        </div>
+        {(badge || actions) && (
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            {badge}
+            {actions}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

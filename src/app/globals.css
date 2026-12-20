@@ -4,6 +4,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Where the workspace template gets its second column (docs/style-guide.md) */
+  --breakpoint-workspace: 820px;
+
   /* Text sizes. Nothing below 12px; money rules use body (docs/style-guide.md) */
   --text-caption: 12px;
   --text-caption--line-height: 16px;
@@ -95,7 +98,18 @@
   /* Hero gradient */
   --gradient-hero: linear-gradient(to right, #002333, #15949c);
 
+  /* Height of AppHeader */
+  --app-header-height: 64px;
+  /* Where a sticky element stops, for one that scrolls with the window */
+  --app-sticky-top: var(--app-header-height);
+
   color-scheme: light;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --app-header-height: 80px;
+  }
 }
 
 /* Base styles */
@@ -601,8 +615,17 @@ html:has(.app-no-scroll) body {
 
 /* App main content area - scrollable by default */
 .app-main-content {
+  /* It scrolls on its own below the header. Sticky positions count from inside its
+     padding (p-4 lg:p-6), so take that back to stop at the header's edge */
+  --app-sticky-top: -16px;
   overflow-y: auto;
   overflow-x: clip;
+}
+
+@media (min-width: 1024px) {
+  .app-main-content {
+    --app-sticky-top: -24px;
+  }
 }
 
 /* When main contains a full-height page, disable scroll on main */

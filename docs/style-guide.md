@@ -230,6 +230,21 @@ Order, escrow, payout, KYC and bank account screens use these sizes instead. The
 
 Nothing goes below 12px. The ESLint rule `local/min-text-size` rejects smaller sizes such as `text-[10px]` in those components.
 
+## Workspace Template
+
+`src/components/workspace/` has the page layout for orders and messages. See every slot at `/labs/workspace`.
+
+| Component | Use for |
+|-----------|---------|
+| `WorkspaceLayout` | The slots: `header`, `actionBanner`, `asideSummary`, `progress`, `main`, `aside`. `variant="fullHeight"` for pages that don't scroll, such as messages |
+| `WorkspaceHeader` | Back link, title, subtitle and status badge |
+| `ActionBanner` | Who must act next. `your-turn` (its title starts with "Your move:"), `waiting`, `danger`, `info` |
+| `AsideCard` | A card of the side panel |
+
+- From 820px (`workspace:` in Tailwind) it has two columns, 8 and 4 of 12, and the side panel stays below the header while the page scrolls.
+- Below 820px it is one column: header, banner, summary, progress, main, side panel. `asideSummary` only shows here, so keep it read-only.
+- Put it directly inside the app shell, which already gives the side padding.
+
 ## Example Component
 
 ```tsx
