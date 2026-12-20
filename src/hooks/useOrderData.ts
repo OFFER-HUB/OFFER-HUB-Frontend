@@ -18,6 +18,8 @@ export interface UseOrderDataResult {
   /** Message from a failed order or review load, or null. */
   loadError: string | null;
   dismissLoadError: () => void;
+  /** The order does not exist, or is not the signed-in user's. False when the request failed for another reason. */
+  isNotFound: boolean;
   /** Replaces the cached order after a mutation returns the updated record. */
   setOrder: (order: Order) => void;
   /** Replaces the cached review after one is submitted or answered. */
@@ -57,6 +59,7 @@ export function useOrderData(orderId: string): UseOrderDataResult {
   const [isLoading, setIsLoading] = useState(true);
   const [isReviewLoading, setIsReviewLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [isNotFound, setIsNotFound] = useState(false);
 
   useEffect(() => {
     // No token yet means the auth store has not rehydrated. Staying in the
@@ -73,6 +76,8 @@ export function useOrderData(orderId: string): UseOrderDataResult {
         setOrder(data);
       } catch (cause) {
         if (!isActive) return;
+        const status = (cause as { status?: number }).status;
+        setIsNotFound(status === 403 || status === 404);
         setLoadError(toMessage(cause, ORDER_LOAD_ERRORS.order));
       } finally {
         if (isActive) setIsLoading(false);
@@ -190,6 +195,7 @@ export function useOrderData(orderId: string): UseOrderDataResult {
     isReviewLoading,
     loadError,
     dismissLoadError,
+    isNotFound,
     setOrder,
     setReview,
     refetch,

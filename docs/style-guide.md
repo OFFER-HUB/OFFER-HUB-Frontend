@@ -273,7 +273,7 @@ List and Detail have no layout component yet. Build them with `Card` and a grid.
 
 ### Workspace
 
-For orders and messages: two people take turns. The components are in `src/components/workspace/`, and `/labs/workspace` shows every slot.
+For orders and messages: two people take turns. The components are in `src/components/workspace/`, and `/labs/workspace` shows every slot. The order page uses it when `NEXT_PUBLIC_ORDER_WORKSPACE=true` (`src/components/orders/workspace/`).
 
 ```
 Desktop (820px and up)                       390px
