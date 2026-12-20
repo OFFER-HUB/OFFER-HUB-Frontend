@@ -34,8 +34,8 @@ function describeStep(label: string, state: string, { marker, revision }: OrderP
 }
 
 /**
- * The six steps of an order. Below 820px only the current step has its label,
- * under the row.
+ * The six steps of an order. Below 820px it is a single
+ * row: small dots, then the label of the current step.
  */
 export function OrderProgressStepper({ progress }: { progress: OrderProgress }): React.JSX.Element {
   const { index: current, marker, revision, isTerminal } = progress;
@@ -43,8 +43,8 @@ export function OrderProgressStepper({ progress }: { progress: OrderProgress }):
   const isPaid = isTerminal && marker === null;
 
   return (
-    <Card>
-      <ol aria-label="Order progress" className="flex workspace:grid workspace:grid-cols-6">
+    <Card padding="none" className="flex items-center gap-4 p-4 workspace:block workspace:p-6">
+      <ol aria-label="Order progress" className="flex min-w-0 flex-1 workspace:grid workspace:grid-cols-6">
         {ORDER_PROGRESS_STEPS.map((label, index) => {
           const isCurrent = index === current;
           const isPassed = index < current || (isCurrent && isPaid);
@@ -62,7 +62,7 @@ export function OrderProgressStepper({ progress }: { progress: OrderProgress }):
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute left-7 right-1 top-3 -translate-y-1/2 border-t-2 workspace:left-[calc(50%+1.25rem)] workspace:right-[calc(-50%+1.25rem)] workspace:top-4",
+                    "absolute left-5 right-1 top-2 -translate-y-1/2 border-t-2 workspace:left-[calc(50%+1.25rem)] workspace:right-[calc(-50%+1.25rem)] workspace:top-4",
                     index < current ? "border-primary" : "border-border-light",
                     isCurrent && isTerminal && "border-dashed border-text-secondary"
                   )}
@@ -71,13 +71,17 @@ export function OrderProgressStepper({ progress }: { progress: OrderProgress }):
               <span
                 aria-hidden="true"
                 className={cn(
-                  "flex size-6 items-center justify-center rounded-full text-[12px] font-semibold workspace:size-8 workspace:text-helper",
+                  "flex size-4 items-center justify-center rounded-full text-helper font-semibold workspace:size-8",
                   isPassed && "bg-primary text-white shadow-small",
                   isCurrent && !isPassed && "bg-surface text-primary ring-2 ring-primary",
                   index > current && "bg-background text-text-secondary shadow-inset"
                 )}
               >
-                {isPassed ? <Icon path={ICON_PATHS.tick} size="sm" /> : index + 1}
+                {isPassed ? (
+                  <Icon path={ICON_PATHS.tick} size="sm" className="size-3 workspace:size-4" />
+                ) : (
+                  <span className="hidden workspace:inline">{index + 1}</span>
+                )}
               </span>
               <span
                 aria-hidden="true"
@@ -98,13 +102,13 @@ export function OrderProgressStepper({ progress }: { progress: OrderProgress }):
           );
         })}
       </ol>
-      <div aria-hidden="true" className="mt-3 flex items-center justify-between gap-3 workspace:hidden">
-        <span className="flex items-center gap-2 text-helper font-semibold text-text-primary">
-          {ORDER_PROGRESS_STEPS[current]}
-          <Marker marker={marker} revision={revision} />
-        </span>
-        <span className="text-[12px] text-text-secondary">{`Step ${current + 1} of ${ORDER_PROGRESS_STEPS.length}`}</span>
-      </div>
+      <span
+        aria-hidden="true"
+        className="flex shrink-0 items-center gap-2 text-helper font-semibold text-text-primary workspace:hidden"
+      >
+        {ORDER_PROGRESS_STEPS[current]}
+        <Marker marker={marker} revision={revision} />
+      </span>
     </Card>
   );
 }

@@ -139,7 +139,7 @@ export async function seedWalletConfig(page: Page, config: E2EWalletConfig): Pro
   }, config);
 }
 
-function json(route: Route, body: unknown, status = 200): Promise<void> {
+export function json(route: Route, body: unknown, status = 200): Promise<void> {
   return route.fulfill({ status, contentType: "application/json", body: JSON.stringify({ data: body }) });
 }
 

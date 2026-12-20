@@ -37,8 +37,9 @@ export function ActionBanner({
       as="section"
       aria-labelledby={titleId}
       elevation={variant === "waiting" ? "inset" : "raised"}
+      padding="none"
       className={cn(
-        "flex flex-col gap-4 workspace:flex-row workspace:items-center workspace:justify-between workspace:gap-6",
+        "flex flex-col gap-3 p-4 workspace:flex-row workspace:items-center workspace:justify-between workspace:gap-6 workspace:p-6",
         OUTLINE_CLASS[variant]
       )}
     >

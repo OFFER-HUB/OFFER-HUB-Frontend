@@ -45,7 +45,8 @@ interface OrderStatusBannerProps {
 }
 
 /**
- * Dismissible notification bar for the outcome of an order action.
+ * Dismissible notification bar for the outcome of an order action. Below 820px
+ * it is only the message, so the main button of the page stays on screen.
  */
 export function OrderStatusBanner({
   tone,
@@ -61,7 +62,7 @@ export function OrderStatusBanner({
     <div
       role={config.role}
       className={cn(
-        "p-4 rounded-xl flex items-start gap-3",
+        "flex items-center gap-2 rounded-xl py-1 pl-3 pr-1 workspace:items-start workspace:gap-3 workspace:p-4",
         NEUMORPHIC_INSET,
         "border-l-4",
         config.border
@@ -69,22 +70,22 @@ export function OrderStatusBanner({
     >
       <div
         className={cn(
-          "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0",
+          "hidden h-8 w-8 shrink-0 items-center justify-center rounded-full workspace:flex",
           config.bubble
         )}
       >
         <Icon path={config.iconPath} size="sm" className={config.text} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className={cn("font-semibold mb-1", config.text)}>{title ?? config.title}</p>
-        <p className="text-sm text-text-secondary">{message}</p>
+        <p className={cn("font-semibold max-workspace:sr-only workspace:mb-1", config.text)}>{title ?? config.title}</p>
+        <p className="text-helper text-text-primary workspace:text-sm workspace:text-text-secondary">{message}</p>
       </div>
       <button
         type="button"
         onClick={onDismiss}
         aria-label={`Dismiss ${(title ?? config.title).toLowerCase()} message`}
         className={cn(
-          "w-8 h-8 rounded-lg flex items-center justify-center transition-all flex-shrink-0",
+          "flex size-11 shrink-0 items-center justify-center rounded-lg transition-all workspace:size-8",
           config.text,
           config.hover
         )}

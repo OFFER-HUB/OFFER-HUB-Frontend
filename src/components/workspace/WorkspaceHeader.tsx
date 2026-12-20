@@ -33,24 +33,24 @@ export function WorkspaceHeader({
           variant="tertiary"
           size="sm"
           iconLeft={<Icon path={ICON_PATHS.chevronLeft} size="sm" />}
-          className="min-h-11 px-0"
+          className="min-h-11 px-0 text-helper workspace:text-sm"
         >
           {backLabel}
         </ButtonLink>
       )}
-      <div className="flex flex-col gap-3 workspace:flex-row workspace:items-start workspace:justify-between workspace:gap-6">
+      <div className="flex flex-col gap-2 workspace:flex-row workspace:items-start workspace:justify-between workspace:gap-6">
         <div className="min-w-0 space-y-1">
           <h1
             title={title}
-            className="line-clamp-3 break-words text-2xl font-bold text-text-primary workspace:line-clamp-none"
+            className="line-clamp-3 break-words text-xl font-bold text-text-primary workspace:line-clamp-none workspace:text-2xl"
           >
             {title}
           </h1>
-          {subtitle && <div className="text-body text-text-secondary">{subtitle}</div>}
+          {subtitle && <div className="text-helper text-text-secondary workspace:text-body">{subtitle}</div>}
           {meta && <div className="text-helper text-text-secondary">{meta}</div>}
         </div>
         {(badge || actions || menu) && (
-          <div className="flex shrink-0 flex-wrap items-center gap-3">
+          <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1">
             {badge}
             {actions}
             {menu && <div className="absolute right-0 top-0 workspace:static">{menu}</div>}

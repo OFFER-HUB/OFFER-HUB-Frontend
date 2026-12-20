@@ -296,6 +296,7 @@ Desktop (820px and up)                       390px
 | `AsideCard` | A card of the side panel |
 
 - `asideSummary` only shows below 820px, so keep it read-only.
+- Below 820px the main button must be visible without scrolling on a 390×844 screen: cards are 12px apart with 16px padding, the title is 20px with three lines at most, and the order progress is one row. `e2e/order-mobile.spec.ts` checks it.
 - Put the layout directly inside the app shell, which already gives the side padding.
 
 ## No Hand-written Shadow, Colour or Radius
