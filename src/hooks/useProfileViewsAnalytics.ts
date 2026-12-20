@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getEmptyProfileViewsAnalytics } from "@/data/profile-views.data";
+import { getEmptyProfileViewsAnalytics } from "@/lib/profile-views-utils";
 import { getProfileViewsAnalytics } from "@/lib/api/analytics";
 import type { ProfileViewsAnalytics } from "@/types/profile-views.types";
 

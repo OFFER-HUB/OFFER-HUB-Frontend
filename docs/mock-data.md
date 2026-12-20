@@ -4,6 +4,14 @@
 
 Mock data is essential during frontend development when backend APIs are unavailable or incomplete. This document defines the standards for organizing, creating, and managing mock data in OFFER-HUB.
 
+## Never in Production
+
+Screens show data from the API or nothing. A metric we don't have is left out: no placeholder number, no "N/A".
+
+- ESLint (`no-restricted-imports`) rejects imports from `@/data/*` and `*.data` files outside tests.
+- Static copy, such as the FAQ and help pages, lives in `src/content/`. Option lists, such as service categories, live in `src/constants/`.
+- The mocks described below are for tests and local development only.
+
 ## Directory Structure
 
 ```

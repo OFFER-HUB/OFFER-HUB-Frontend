@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/cn";
-import { contactMethods } from "@/data/help.data";
+import { contactMethods } from "@/content/help";
 
 const iconMap: Record<string, React.ReactNode> = {
   discord: (

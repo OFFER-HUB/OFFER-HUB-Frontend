@@ -28,7 +28,7 @@ import {
   ALLOWED_IMAGE_TYPES,
   ALLOWED_DOC_TYPES,
   validateOfferForm,
-} from "@/data/client-offer.data";
+} from "@/lib/offer-form";
 import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
 import { MIN_ORDER_AMOUNT_LABEL } from "@/lib/fees";
 import { formatUsdc } from "@/lib/money";

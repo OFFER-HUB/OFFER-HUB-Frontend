@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { MIN_BUDGET } from '@/data/client-offer.data';
+import { MIN_BUDGET } from '@/lib/offer-form';
 import { cn } from "@/lib/cn";
 import { MIN_ORDER_AMOUNT_LABEL, MIN_ORDER_AMOUNT_REASON } from "@/lib/fees";
 import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";

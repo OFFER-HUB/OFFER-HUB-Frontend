@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ICON_PATHS } from "@/components/ui/Icon";
-import { getEmptyProfileViewsAnalytics } from "@/data/profile-views.data";
+import { getEmptyProfileViewsAnalytics } from "@/lib/profile-views-utils";
 import {
   getChangePercentage,
   getChangeTone,

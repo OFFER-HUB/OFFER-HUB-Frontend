@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Navbar } from "@/components/landing";
 import { FAQCategoryTabs, FAQAccordion } from "@/components/faq";
-import { faqCategories } from "@/data/faq.data";
+import { faqCategories } from "@/content/faq";
 import { cn } from "@/lib/cn";
 
 export default function FAQPage() {

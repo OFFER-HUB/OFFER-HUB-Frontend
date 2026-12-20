@@ -6,7 +6,8 @@ import type { ChatUser, SharedFile } from "@/types/chat.types";
 
 interface ChatInfoPanelProps {
   participant: ChatUser;
-  sharedFiles: SharedFile[];
+  /** Files of the conversation. The section is hidden without any. */
+  sharedFiles?: SharedFile[];
   onClose?: () => void;
 }
 
@@ -24,7 +25,7 @@ const FILE_COLORS: Record<SharedFile["type"], string> = {
   other: "text-orange-500",
 };
 
-export function ChatInfoPanel({ participant, sharedFiles, onClose }: ChatInfoPanelProps) {
+export function ChatInfoPanel({ participant, sharedFiles = [], onClose }: ChatInfoPanelProps) {
   return (
     <div className="flex flex-col h-full bg-white">
       {/* Header */}
@@ -81,55 +82,56 @@ export function ChatInfoPanel({ participant, sharedFiles, onClose }: ChatInfoPan
         </span>
       </div>
 
-      {/* Shared Files Section */}
-      <div className="flex-1 overflow-y-auto p-4">
-        <h4 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-3">
-          Shared Files
-        </h4>
-        <div className="space-y-2">
-          {sharedFiles.map((file) => (
-            <button
-              key={file.id}
-              type="button"
-              className={cn(
-                "w-full flex items-center gap-3 p-3 rounded-xl",
-                "bg-background",
-                "shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
-                "hover:shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]",
-                "transition-all duration-200 cursor-pointer",
-                "text-left group"
-              )}
-            >
-              <div
+      {sharedFiles.length > 0 && (
+        <div className="flex-1 overflow-y-auto p-4">
+          <h4 className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-3">
+            Shared Files
+          </h4>
+          <div className="space-y-2">
+            {sharedFiles.map((file) => (
+              <button
+                key={file.id}
+                type="button"
                 className={cn(
-                  "w-10 h-10 rounded-lg flex items-center justify-center",
-                  "bg-white",
-                  "shadow-[inset_1px_1px_2px_#d1d5db,inset_-1px_-1px_2px_#ffffff]"
+                  "w-full flex items-center gap-3 p-3 rounded-xl",
+                  "bg-background",
+                  "shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff]",
+                  "hover:shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]",
+                  "transition-all duration-200 cursor-pointer",
+                  "text-left group"
                 )}
               >
+                <div
+                  className={cn(
+                    "w-10 h-10 rounded-lg flex items-center justify-center",
+                    "bg-white",
+                    "shadow-[inset_1px_1px_2px_#d1d5db,inset_-1px_-1px_2px_#ffffff]"
+                  )}
+                >
+                  <Icon
+                    path={FILE_ICONS[file.type]}
+                    size="md"
+                    className={FILE_COLORS[file.type]}
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-text-primary truncate">
+                    {file.name}
+                  </p>
+                  <p className="text-xs text-text-secondary">
+                    {file.count} files • {file.size}
+                  </p>
+                </div>
                 <Icon
-                  path={FILE_ICONS[file.type]}
-                  size="md"
-                  className={FILE_COLORS[file.type]}
+                  path={ICON_PATHS.chevronRight}
+                  size="sm"
+                  className="text-text-secondary group-hover:text-primary transition-colors"
                 />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-text-primary truncate">
-                  {file.name}
-                </p>
-                <p className="text-xs text-text-secondary">
-                  {file.count} files • {file.size}
-                </p>
-              </div>
-              <Icon
-                path={ICON_PATHS.chevronRight}
-                size="sm"
-                className="text-text-secondary group-hover:text-primary transition-colors"
-              />
-            </button>
-          ))}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

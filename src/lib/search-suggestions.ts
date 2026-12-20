@@ -1,5 +1,5 @@
 import { SEARCH_SKILL_OPTIONS } from "@/lib/api/search";
-import { POPULAR_SEARCHES } from "@/data/popular-searches";
+import { POPULAR_SEARCHES } from "@/content/popular-searches";
 
 export type SuggestionKind = "recent" | "popular" | "skill";
 

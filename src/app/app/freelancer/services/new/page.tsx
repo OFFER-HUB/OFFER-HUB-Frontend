@@ -15,8 +15,8 @@ import {
   PRIMARY_BUTTON,
   ICON_BUTTON,
 } from "@/lib/styles";
+import { SERVICE_CATEGORIES } from "@/constants/service-categories";
 import {
-  SERVICE_CATEGORIES,
   MIN_TITLE_LENGTH,
   MIN_DESCRIPTION_LENGTH,
   MAX_DESCRIPTION_LENGTH,
@@ -24,7 +24,7 @@ import {
   MIN_DELIVERY_DAYS,
   MAX_DELIVERY_DAYS,
   validateServiceForm,
-} from "@/data/service.data";
+} from "@/lib/service-form";
 import type { ServiceCategory, ServiceFormData, ServiceFormErrors } from "@/types/service.types";
 import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
 import { MIN_ORDER_AMOUNT_LABEL } from "@/lib/fees";

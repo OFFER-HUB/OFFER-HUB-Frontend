@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { supportResources } from "@/data/help.data";
+import { supportResources } from "@/content/help";
 
 const iconMap: Record<string, React.ReactNode> = {
   "help-circle": (

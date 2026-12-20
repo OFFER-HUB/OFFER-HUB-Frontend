@@ -8,7 +8,6 @@ import { ChatHeader } from "@/components/chat/ChatHeader";
 import { ChatInfoPanel } from "@/components/chat/ChatInfoPanel";
 import { ConnectionStatus } from "@/components/chat/ConnectionStatus";
 import { ConversationList } from "@/components/chat/ConversationList";
-import { MOCK_SHARED_FILES } from "@/data/chat.data";
 import { MessageInput } from "@/components/chat/MessageInput";
 import { MessageThread } from "@/components/chat/MessageThread";
 import { cn } from "@/lib/cn";
@@ -226,7 +225,6 @@ export default function ChatThreadPage(): React.JSX.Element {
         {participant && (
           <ChatInfoPanel
             participant={participant}
-            sharedFiles={MOCK_SHARED_FILES}
             onClose={() => setShowInfo(false)}
           />
         )}

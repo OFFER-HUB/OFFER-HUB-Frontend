@@ -7,11 +7,12 @@ import { cn } from "@/lib/cn";
 import { BACKEND_URL } from "@/config/api";
 import { useModeStore } from "@/stores/mode-store";
 import { useAuthStore } from "@/stores/auth-store";
+import { useOrderToReview } from "@/hooks/useOrderToReview";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { StarRating } from "@/components/ui/StarRating";
-import { RateFreelancerModal } from "@/components/rating/RateFreelancerModal";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import {
   NEUMORPHIC_CARD,
@@ -28,9 +29,7 @@ import { getOfferApplications, updateApplicationStatus } from "@/lib/api/applica
 import { ApplicationCard } from "@/components/offers/ApplicationCard";
 import type { Application } from "@/types/application.types";
 import { isOfferEligibleForDispute } from "@/lib/disputes/helpers";
-import { getRatingByOfferId, addRating } from "@/data/rating.data";
 import type { ClientOfferDetail } from "@/types/client-offer.types";
-import type { FreelancerRating } from "@/types/rating.types";
 import { formatUsdc } from "@/lib/money";
 
 function formatDate(dateString: string): string {
@@ -85,7 +84,6 @@ function mapApiOfferToDetail(apiOffer: Offer): ClientOfferDetail & { apiAttachme
     status: apiOffer.status,
     createdAt: apiOffer.createdAt.split("T")[0],
     applicants: [], // TODO: Will be populated when applicants feature is added
-    hiredFreelancer: undefined,
     attachments: undefined,
     apiAttachments: apiOffer.attachments,
   };
@@ -99,13 +97,12 @@ export default function OfferPanelPage(): React.JSX.Element {
   const [mounted, setMounted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [offer, setOffer] = useState<(ClientOfferDetail & { apiAttachments?: OfferAttachment[] }) | null>(null);
-  const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
-  const [existingRating, setExistingRating] = useState<FreelancerRating | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [applications, setApplications] = useState<Application[]>([]);
   const [isLoadingApplications, setIsLoadingApplications] = useState(false);
+  const orderToReview = useOrderToReview(applications, token);
 
   useEffect(() => {
     setMode("client");
@@ -126,7 +123,6 @@ export default function OfferPanelPage(): React.JSX.Element {
       try {
         const apiOffer = await getOfferById(token, id);
         setOffer(mapApiOfferToDetail(apiOffer));
-        setExistingRating(getRatingByOfferId(id) ?? null);
       } catch (error) {
         console.error("Failed to fetch offer:", error);
         setOffer(null);
@@ -214,26 +210,6 @@ export default function OfferPanelPage(): React.JSX.Element {
     } finally {
       setIsClosing(false);
     }
-  }
-
-  async function handleSubmitRating(rating: number, comment: string): Promise<void> {
-    if (!offer || !offer.hiredFreelancer) return;
-
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    const newRating: FreelancerRating = {
-      id: `rating-${Date.now()}`,
-      offerId: offer.id,
-      freelancerId: offer.hiredFreelancer.id,
-      freelancerName: offer.hiredFreelancer.name,
-      clientId: "client-1",
-      rating,
-      comment,
-      createdAt: new Date().toISOString(),
-    };
-
-    addRating(newRating);
-    setExistingRating(newRating);
   }
 
   if (isLoading) {
@@ -387,43 +363,14 @@ export default function OfferPanelPage(): React.JSX.Element {
             </div>
           </div>
 
-          {(offer.status === "FILLED" || offer.status === "COMPLETED") && offer.hiredFreelancer && (
-            <div className={NEUMORPHIC_CARD}>
-              <h2 className="text-lg font-semibold text-text-primary mb-4">
-                Hired Freelancer
-              </h2>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center bg-primary text-white font-semibold">
-                  {offer.hiredFreelancer.avatar}
-                </div>
-                <div>
-                  <p className="font-medium text-text-primary">
-                    {offer.hiredFreelancer.name}
-                  </p>
-                  <p className="text-sm text-text-secondary">
-                    {offer.hiredFreelancer.title}
-                  </p>
-                </div>
-              </div>
-
-              {existingRating ? (
-                <div className={cn("p-4 rounded-xl", NEUMORPHIC_INSET)}>
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-sm text-text-secondary">Your Rating:</span>
-                    <StarRating value={existingRating.rating} readonly size="sm" />
-                  </div>
-                  <p className="text-text-primary text-sm">{existingRating.comment}</p>
-                </div>
-              ) : (
-                <button
-                  onClick={() => setIsRatingModalOpen(true)}
-                  className={ACTION_BUTTON_WARNING}
-                >
-                  <Icon path={ICON_PATHS.star} size="md" />
-                  Rate Freelancer
-                </button>
-              )}
-            </div>
+          {orderToReview && (
+            <Card>
+              <h2 className="text-lg font-semibold text-text-primary mb-2">Order completed</h2>
+              <p className="mb-4 text-body text-text-secondary">Tell others how it went.</p>
+              <ButtonLink href={`/app/orders/${orderToReview}`} variant="secondary" fullWidth>
+                Leave a review on the order →
+              </ButtonLink>
+            </Card>
           )}
 
           <div className={NEUMORPHIC_CARD}>
@@ -471,16 +418,6 @@ export default function OfferPanelPage(): React.JSX.Element {
           </div>
         </div>
       </div>
-
-      {offer.hiredFreelancer && (
-        <RateFreelancerModal
-          isOpen={isRatingModalOpen}
-          onClose={() => setIsRatingModalOpen(false)}
-          onSubmit={handleSubmitRating}
-          freelancerName={offer.hiredFreelancer.name}
-          offerTitle={offer.title}
-        />
-      )}
 
       <ConfirmationModal
         isOpen={isDeleteModalOpen}

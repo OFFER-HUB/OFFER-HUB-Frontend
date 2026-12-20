@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { useProfileViewsAnalytics } from "@/hooks/useProfileViewsAnalytics";
-import { getEmptyProfileViewsAnalytics } from "@/data/profile-views.data";
+import { getEmptyProfileViewsAnalytics } from "@/lib/profile-views-utils";
 import type { ProfileViewsAnalytics } from "@/types/profile-views.types";
 
 vi.mock("@/lib/api/analytics", () => ({

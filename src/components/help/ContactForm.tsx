@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/cn";
-import { subjectOptions } from "@/data/help.data";
+import { subjectOptions } from "@/content/help";
 import type { ContactFormData } from "@/types/help.types";
 
 export function ContactForm() {

@@ -69,5 +69,22 @@ export default tseslint.config(
     ignores: ["**/__tests__/**"],
     plugins: { local: localRules },
     rules: { "local/min-text-size": "error" },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/__tests__/**", "**/*.test.*"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/data/*", "**/data/*.data"],
+              message: "Mock data is not allowed in production code. Use the API, or src/content for static copy.",
+            },
+          ],
+        },
+      ],
+    },
   }
 );

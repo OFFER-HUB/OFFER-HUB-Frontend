@@ -1,4 +1,6 @@
 import { API_URL } from "@/config/api";
+import { ROLE_LABEL } from "@/constants/glossary";
+import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import type { Order } from "@/types/order.types";
 import type { ServiceOrder } from "@/types/service.types";
 
@@ -196,8 +198,21 @@ export async function deleteService(
   }
 }
 
+function toServiceOrder(order: Order): ServiceOrder {
+  return {
+    id: order.id,
+    status: order.status,
+    late: order.late,
+    claimable: order.claimable,
+    clientId: order.buyerId,
+    clientName: getMarketplaceUserDisplayName(order.buyer, ROLE_LABEL.buyer),
+    price: order.amount,
+    orderedAt: order.createdAt,
+  };
+}
+
 /**
- * Get orders for a service
+ * Get orders for a service. The API sends plain orders.
  */
 export async function getServiceOrders(
   token: string,
@@ -216,7 +231,7 @@ export async function getServiceOrders(
   }
 
   const data = await response.json();
-  return data.data;
+  return (data.data as Order[]).map(toServiceOrder);
 }
 
 /**

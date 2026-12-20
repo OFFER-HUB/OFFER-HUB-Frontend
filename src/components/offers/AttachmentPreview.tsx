@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
-import { formatFileSize } from "@/data/client-offer.data";
+import { formatFileSize } from "@/lib/offer-form";
 import type { Attachment } from "@/types/client-offer.types";
 
 export interface AttachmentPreviewProps {
