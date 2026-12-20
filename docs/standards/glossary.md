@@ -100,16 +100,15 @@ One label per status, in sentence case. Only the words live here: the colour and
 
 | API value | UI label (EN) | Spanish |
 |---|---|---|
-| `PENDING` | Pending | TBD (Pendiente) |
-| `AWAITING_SIGNATURE` | Your signature is needed | TBD (Falta tu firma) |
-| `PROCESSING` | Processing | TBD (En proceso) |
-| `ON_HOLD` | Under compliance review | TBD (En revisión de cumplimiento) |
+| `AWAITING_SIGNATURE` | Waiting for your signature | TBD (Falta tu firma) |
+| `PENDING`, `PROCESSING` | In progress | TBD (En curso) |
+| `ON_HOLD` | Under review | TBD (En revisión) |
 | `COMPLETED` | Completed | TBD (Completado) |
 | `FAILED` | Failed | TBD (Fallido) |
-| `REFUNDED` | Returned | TBD (Devuelto) |
+| `REFUNDED` | Returned to wallet | TBD (Devuelto a tu wallet) |
 | `CANCELLED` | Kept in your wallet | TBD (Se quedó en tu wallet) |
 
-`REFUNDED` reads "Returned" because the bank sent the money back to the freelancer. "Refunded" is only for an order whose money went back to the client.
+`REFUNDED` reads "Returned to wallet" because the bank sent the money back to the freelancer. "Refunded" is only for an order whose money went back to the client.
 
 ### Identity verification
 
@@ -182,4 +181,5 @@ Lower-case "offer", "order" and "application" are not listed, because they are o
 
 | Date | Change | Issue |
 |---|---|---|
+| 2026-12-19 | Withdrawal labels now match the [status map](../ui-states.md#7-payouts) | [#634](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/634) |
 | 2026-12-19 | First version | [#632](https://github.com/OFFER-HUB/OFFER-HUB-Frontend/issues/632) |
