@@ -73,7 +73,7 @@ export function EscrowDetailsCard({
             <h2 className="text-sm font-bold text-text-primary tracking-tight truncate">
               Secure Payment Contract
             </h2>
-            <p className="text-[11px] text-text-secondary truncate">Soroban Smart Escrow</p>
+            <p className="text-caption text-text-secondary truncate">Soroban Smart Escrow</p>
           </div>
         </div>
 
@@ -95,16 +95,16 @@ export function EscrowDetailsCard({
               !isSettled && "animate-pulse"
             )}
           />
-          <span className="text-[11px] uppercase tracking-wide">{displayStatus}</span>
+          <span className="text-caption lowercase first-letter:uppercase">{displayStatus}</span>
         </div>
       </div>
 
       {/* Contract Address Section */}
       {contractId ? (
         <div className="space-y-2.5 pt-1">
-          <div className="flex items-center justify-between text-[11px] text-text-secondary">
-            <span className="font-semibold uppercase tracking-wider">Contract Address</span>
-            <span className="font-mono text-[10px] text-text-secondary">Stellar Blockchain</span>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 text-caption text-text-secondary">
+            <span className="font-semibold">Contract Address</span>
+            <span className="font-mono text-caption text-text-secondary">Stellar Blockchain</span>
           </div>
 
           <div
@@ -115,7 +115,7 @@ export function EscrowDetailsCard({
             )}
           >
             <p
-              className="font-mono text-[11px] text-text-primary break-all leading-relaxed select-all"
+              className="font-mono text-caption text-text-primary break-all select-all"
               title={contractId}
             >
               {contractId}
@@ -128,7 +128,7 @@ export function EscrowDetailsCard({
               type="button"
               onClick={copyAddress}
               className={cn(
-                "flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all duration-200",
+                "flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl text-xs font-semibold cursor-pointer transition-all duration-200",
                 "bg-background text-text-primary",
                 copied
                   ? "text-success shadow-inset"
@@ -150,7 +150,7 @@ export function EscrowDetailsCard({
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                "flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all duration-200",
+                "flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl text-xs font-semibold cursor-pointer transition-all duration-200",
                 "bg-background text-primary",
                 "shadow-small",
                 "active:shadow-inset"
@@ -164,14 +164,14 @@ export function EscrowDetailsCard({
         </div>
       ) : (
         <div className={cn("p-3 rounded-xl text-center", NEUMORPHIC_INSET)}>
-          <p className="text-xs text-text-secondary">
+          <p className="text-helper text-text-secondary">
             Contract ID will be generated upon escrow initialization.
           </p>
         </div>
       )}
 
       {/* Safety Micro-footer */}
-      <div className="pt-2 flex items-center justify-between text-[10px] text-text-secondary">
+      <div className="pt-2 flex items-center justify-between text-caption text-text-secondary">
         <span className="flex items-center gap-1">
           <Icon path={ICON_PATHS.shield} size="sm" className="w-3 h-3 text-primary" />
           <span>Trustless Escrow</span>

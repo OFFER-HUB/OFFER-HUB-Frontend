@@ -349,7 +349,7 @@ export function OrderDeliverablesCard({
                 {isInProgress ? "Deliverables & Evidence Hub" : "Project References & Requirements"}
               </h2>
             </div>
-            <p className="text-xs text-text-secondary mt-1.5 pl-0.5 leading-relaxed">
+            <p className="text-helper text-text-secondary mt-1.5 pl-0.5">
               {isInProgress
                 ? "Exchange project references, work evidence, and final deliverables securely in the cloud."
                 : "Upload wireframes, design references, or technical specs so the freelancer understands your vision."}
@@ -357,12 +357,12 @@ export function OrderDeliverablesCard({
           </div>
 
           {/* Neumorphic Tab Switcher Track */}
-          <div className="p-1.5 rounded-2xl bg-background shadow-inset flex items-center gap-1.5 self-start sm:self-auto">
+          <div className="p-1.5 rounded-2xl bg-background shadow-inset flex items-center gap-1.5 self-start sm:self-auto max-w-full">
             <button
               type="button"
               onClick={() => setActiveTab("files")}
               className={cn(
-                "px-4 py-2 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-2",
+                "px-2 sm:px-4 py-2 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-2",
                 activeTab === "files"
                   ? "bg-surface text-primary font-bold shadow-small"
                   : "text-text-secondary hover:text-text-primary font-medium hover:bg-surface/40"
@@ -372,7 +372,7 @@ export function OrderDeliverablesCard({
               <span>{isInProgress ? "Files & Deliverables" : "Files & Specs"}</span>
               <span
                 className={cn(
-                  "px-2 py-0.5 rounded-full text-[10px] font-bold transition-all",
+                  "px-2 py-0.5 rounded-full text-caption font-bold transition-all",
                   activeTab === "files"
                     ? "bg-primary text-white"
                     : "bg-border-light text-text-secondary"
@@ -386,7 +386,7 @@ export function OrderDeliverablesCard({
               type="button"
               onClick={() => setActiveTab("notes")}
               className={cn(
-                "px-4 py-2 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-2",
+                "px-2 sm:px-4 py-2 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-2",
                 activeTab === "notes"
                   ? "bg-surface text-primary font-bold shadow-small"
                   : "text-text-secondary hover:text-text-primary font-medium hover:bg-surface/40"
@@ -399,13 +399,13 @@ export function OrderDeliverablesCard({
               />
               <span>Project Updates</span>
               {!isInProgress ? (
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-tone-warning-bg text-tone-warning-fg">
+                <span className="px-2 py-0.5 rounded-full text-caption font-bold bg-tone-warning-bg text-tone-warning-fg">
                   Locked
                 </span>
               ) : (
                 <span
                   className={cn(
-                    "px-2 py-0.5 rounded-full text-[10px] font-bold transition-all",
+                    "px-2 py-0.5 rounded-full text-caption font-bold transition-all",
                     activeTab === "notes"
                       ? "bg-primary text-white"
                       : "bg-border-light text-text-secondary"
@@ -473,17 +473,17 @@ export function OrderDeliverablesCard({
                       : "Attach References & Requirements"}
                   </span>
                 </span>
-                <span className="text-[11px] font-semibold text-text-secondary bg-surface px-2.5 py-1 rounded-lg shadow-small">
+                <span className="text-caption font-semibold text-text-secondary bg-surface px-2.5 py-1 rounded-lg shadow-small">
                   Max 10MB • Cloud Storage
                 </span>
               </div>
-              <p className="text-[11px] text-text-secondary -mt-1">
+              <p className="text-helper text-text-secondary -mt-1">
                 Accepted: {ATTACHMENT_FORMATS_LABEL}. Put anything else, like source code, in a ZIP.
               </p>
 
               {/* Category Selector with Raised Neumorphic Buttons */}
               <div>
-                <label className="block text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-2">
+                <label className="block text-caption font-bold text-text-secondary mb-2">
                   Attachment Purpose
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -516,7 +516,7 @@ export function OrderDeliverablesCard({
                   ))}
                 </div>
                 {fileCategory === "final" && (
-                  <p className="mt-2 text-[11px] text-text-secondary flex items-center gap-1.5">
+                  <p className="mt-2 text-body text-text-primary flex items-center gap-1.5">
                     <Icon path={ICON_PATHS.lock} size="sm" className="w-3.5 h-3.5 text-primary" />
                     The client can download the final package once they release the payment.
                   </p>
@@ -579,7 +579,7 @@ export function OrderDeliverablesCard({
                 <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">
                   Attached Project Files ({attachments.length})
                 </h3>
-                <span className="text-[11px] text-text-secondary">
+                <span className="text-helper text-text-secondary">
                   Click any image to enlarge and preview
                 </span>
               </div>
@@ -594,7 +594,7 @@ export function OrderDeliverablesCard({
                       ? "No deliverables or evidence attached yet"
                       : "No reference files or specs attached yet"}
                   </p>
-                  <p className="text-[11px] text-text-secondary max-w-sm mx-auto leading-relaxed">
+                  <p className="text-helper text-text-secondary max-w-sm mx-auto">
                     {isSeller
                       ? "Upload work previews, deliverable packages, or evidence to showcase progress to the client."
                       : "Upload project specifications, wireframes, mockups, or reference assets so the freelancer understands the scope."}
@@ -662,7 +662,7 @@ export function OrderDeliverablesCard({
                                 >
                                   {file.name}
                                 </p>
-                                <p className="text-[10px] text-text-secondary mt-0.5">
+                                <p className="text-helper text-text-secondary mt-0.5">
                                   {formatFileSize(file.size)} • {formatDate(file.createdAt)}
                                 </p>
                               </div>
@@ -670,7 +670,7 @@ export function OrderDeliverablesCard({
 
                             <span
                               className={cn(
-                                "px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider flex-shrink-0",
+                                "px-2.5 py-1 rounded-lg text-caption font-bold capitalize flex-shrink-0",
                                 file.category === "final"
                                   ? "bg-tone-neutral-bg text-tone-neutral-fg"
                                   : file.category === "deliverable" || file.category === "preview"
@@ -685,13 +685,13 @@ export function OrderDeliverablesCard({
                           </div>
 
                           {file.note && (
-                            <p className="text-[11px] text-text-secondary bg-background rounded-xl p-3 shadow-inset leading-relaxed italic">
+                            <p className="text-helper text-text-secondary bg-background rounded-xl p-3 shadow-inset italic">
                               "{file.note}"
                             </p>
                           )}
 
                           {locked && (
-                            <p className="flex items-center gap-2 rounded-xl bg-background px-3 py-2 text-[11px] font-semibold text-text-secondary shadow-inset">
+                            <p className="flex items-center gap-2 rounded-xl bg-background px-3 py-2 text-body font-semibold text-text-primary shadow-inset">
                               <Icon path={ICON_PATHS.lock} size="sm" className="w-3.5 h-3.5 flex-shrink-0" />
                               <span>{FINAL_LOCKED_TEXT}</span>
                             </p>
@@ -700,7 +700,7 @@ export function OrderDeliverablesCard({
 
                         {/* Footer: Neumorphic Actions & Role Pill */}
                         <div className="pt-3 border-t border-border-light flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="text-[11px] text-text-secondary flex items-center gap-1.5">
+                          <span className="text-caption text-text-secondary flex items-center gap-1.5">
                             <span
                               className={cn(
                                 "w-2 h-2 rounded-full",
@@ -782,7 +782,7 @@ export function OrderDeliverablesCard({
                   <h3 className="text-sm font-bold text-text-primary">
                     Project Updates Unlock Once Payment is Confirmed
                   </h3>
-                  <p className="text-xs text-text-secondary max-w-md mx-auto leading-relaxed mt-1">
+                  <p className="text-helper text-text-secondary max-w-md mx-auto mt-1">
                     Work progress updates, deliverables delivery, and milestone notes will become active once the escrow funds are reserved and the order enters "In Progress".
                   </p>
                 </div>
@@ -847,7 +847,7 @@ export function OrderDeliverablesCard({
                       <p className="text-xs font-bold text-text-primary">
                         No project notes recorded yet
                       </p>
-                      <p className="text-[11px] text-text-secondary max-w-sm mx-auto leading-relaxed">
+                      <p className="text-helper text-text-secondary max-w-sm mx-auto">
                         Keep a public audit trail of project requirements, feedback, and milestones.
                       </p>
                     </div>
@@ -872,7 +872,7 @@ export function OrderDeliverablesCard({
                               {note.authorName && (
                                 <span
                                   className={cn(
-                                    "px-2 py-0.5 rounded-md text-[10px] font-bold",
+                                    "px-2 py-0.5 rounded-md text-caption font-bold",
                                     note.authorRole === "buyer"
                                       ? "bg-tone-primary-bg text-tone-primary-fg"
                                       : "bg-tone-success-bg text-tone-success-fg"
@@ -882,13 +882,13 @@ export function OrderDeliverablesCard({
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-text-secondary">
+                            <span className="text-caption text-text-secondary">
                               {formatDate(note.createdAt)}
                             </span>
                           </div>
 
                           <div className="p-3.5 rounded-xl bg-background shadow-inset">
-                            <p className="text-xs text-text-primary leading-relaxed whitespace-pre-wrap break-words">
+                            <p className="text-helper text-text-primary whitespace-pre-wrap break-words">
                               {note.message}
                             </p>
                           </div>
@@ -922,11 +922,11 @@ export function OrderDeliverablesCard({
                   <h3 className="text-sm font-bold text-text-primary truncate">
                     {previewImage.name}
                   </h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+                  <span className="px-2 py-0.5 rounded text-caption font-bold capitalize bg-primary/10 text-primary">
                     {previewImage.category || "Attachment"}
                   </span>
                 </div>
-                <p className="text-xs text-text-secondary mt-0.5">
+                <p className="text-helper text-text-secondary mt-0.5">
                   Uploaded by {previewImage.uploaderName || ROLE_LABEL[previewImage.uploaderRole]} •{" "}
                   {formatFileSize(previewImage.size)}
                 </p>

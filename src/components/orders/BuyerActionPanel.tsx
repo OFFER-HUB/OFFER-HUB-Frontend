@@ -56,10 +56,10 @@ export function BuyerActionPanel({
     <Card className="space-y-5">
       <div className="flex items-center justify-between pb-3 border-b border-border-light">
         <div>
-          <h2 className="text-sm font-bold text-text-primary">Order Action</h2>
-          <p className="text-[11px] text-text-secondary mt-0.5">Escrow Payment Gateway</p>
+          <h2 className="text-title font-bold text-text-primary">Order Action</h2>
+          <p className="text-helper text-text-secondary mt-0.5">Escrow Payment Gateway</p>
         </div>
-        <span className="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full uppercase tracking-wider">
+        <span className="text-caption font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
           Client Action
         </span>
       </div>
@@ -72,8 +72,8 @@ export function BuyerActionPanel({
                 <Icon path={ICON_PATHS.lock} size="sm" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-xs font-bold text-text-primary">Smart Escrow Protection</h3>
-                <p className="text-xs text-text-secondary leading-relaxed">
+                <h3 className="text-body font-bold text-text-primary">Smart Escrow Protection</h3>
+                <p className="text-body text-text-primary">
                   {isExternalWallet
                     ? "Lock funds directly in the Soroban escrow contract by signing with your connected wallet."
                     : "Confirm this order to start locking the payment in escrow. The freelancer will be notified immediately to start work."}
@@ -131,7 +131,7 @@ export function BuyerActionPanel({
       {status === "FUNDS_RESERVED" && (
         <div className="space-y-4">
           <div className="p-4 rounded-xl bg-background border border-border-light space-y-2">
-            <p className="text-xs text-text-secondary leading-relaxed">
+            <p className="text-body text-text-primary">
               Funds are reserved in your account. Initialize the smart contract to securely lock payment until project delivery.
             </p>
             {formattedAmount && (
@@ -176,8 +176,8 @@ export function BuyerActionPanel({
               <LoadingSpinner size="sm" />
             </div>
             <div>
-              <p className="font-bold text-sm text-text-primary">Creating Escrow Contract...</p>
-              <p className="text-xs text-text-secondary mt-0.5">
+              <p className="text-body font-bold text-text-primary">Creating Escrow Contract...</p>
+              <p className="text-body text-text-primary mt-0.5">
                 {isExternalWallet
                   ? "If your wallet did not ask you to sign, or you closed it, try again."
                   : "Please wait while the blockchain contract is prepared."}
@@ -203,7 +203,7 @@ export function BuyerActionPanel({
         isExternalWallet ? (
           <div className="space-y-4">
             <div className="p-4 rounded-xl bg-background border border-border-light space-y-2">
-              <p className="text-xs text-text-secondary leading-relaxed">
+              <p className="text-body text-text-primary">
                 The escrow contract is ready. Sign the transaction with your wallet to lock funds and begin work.
               </p>
             </div>
@@ -223,8 +223,8 @@ export function BuyerActionPanel({
               <LoadingSpinner size="sm" />
             </div>
             <div>
-              <p className="font-bold text-sm text-text-primary">Funding Escrow...</p>
-              <p className="text-xs text-text-secondary mt-0.5">Moving the payment from your wallet into the escrow contract.</p>
+              <p className="text-body font-bold text-text-primary">Funding Escrow...</p>
+              <p className="text-body text-text-primary mt-0.5">Moving the payment from your wallet into the escrow contract.</p>
             </div>
           </div>
         )
@@ -272,7 +272,7 @@ export function BuyerActionPanel({
               >
                 Open Dispute
               </Button>
-              <p className="text-[11px] text-text-secondary leading-relaxed">
+              <p className="text-body text-text-primary">
                 Not satisfied with the delivery? Refunds on delivered work are decided through a
                 dispute, so the freelancer can respond before any funds move.
               </p>
@@ -294,8 +294,8 @@ export function BuyerActionPanel({
                     <Icon path={ICON_PATHS.lock} size="sm" />
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-xs font-bold text-text-primary">Release unlocks after delivery</p>
-                    <p className="text-[11px] text-text-secondary leading-relaxed">
+                    <p className="text-body font-bold text-text-primary">Release unlocks after delivery</p>
+                    <p className="text-body text-text-primary">
                       The freelancer still has to mark the work as delivered. Once they do, you can review it and release the payment.
                     </p>
                   </div>
@@ -347,7 +347,7 @@ export function BuyerActionPanel({
                 </Button>
               </div>
               {refundGoesThroughDispute && (
-                <p className="text-[11px] text-text-secondary leading-relaxed">
+                <p className="text-body text-text-primary">
                   A milestone has already been completed, so a refund is decided through a dispute
                   rather than returned in full automatically.
                 </p>

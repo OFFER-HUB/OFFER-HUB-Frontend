@@ -39,7 +39,7 @@ export function OrderParticipantCard({
           )}
           <div className="min-w-0 flex-1">
             <h3 className="font-bold text-base text-text-primary truncate">{displayName}</h3>
-            {handle && <p className="text-xs text-text-secondary">{handle}</p>}
+            {handle && <p className="text-helper text-text-secondary">{handle}</p>}
           </div>
         </div>
       </div>

@@ -4,6 +4,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Text sizes. Nothing below 12px; money rules use body (docs/style-guide.md) */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-helper: 13px;
+  --text-helper--line-height: 18px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-title: 17px;
+  --text-title--line-height: 24px;
+
   /* Primary (Teal) */
   --color-primary: #149a9b;
   --color-primary-alt: #159a9c;

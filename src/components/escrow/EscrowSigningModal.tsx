@@ -174,7 +174,7 @@ export function EscrowSigningModal({
         {/* Step Badge */}
         {showStepBadge && (
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 rounded-full px-3 py-1">
+            <span className="text-caption font-semibold text-primary bg-primary/10 border border-primary/20 rounded-full px-3 py-1">
               {stepInfo?.position}
             </span>
           </div>
@@ -191,7 +191,7 @@ export function EscrowSigningModal({
 
             <div className="space-y-1">
               <p className="text-sm font-semibold text-text-primary">Preparing transaction…</p>
-              <p className="text-xs text-text-secondary max-w-sm mx-auto leading-relaxed">
+              <p className="text-helper text-text-secondary max-w-sm mx-auto">
                 Fetching the unsigned transaction from the escrow smart contract and preparing cryptographic parameters for your wallet…
               </p>
             </div>
@@ -223,7 +223,7 @@ export function EscrowSigningModal({
                 Check your wallet extension to sign
                 {walletName ? ` (${walletName})` : ""}
               </p>
-              <p className="text-xs text-text-secondary leading-relaxed max-w-sm mx-auto">
+              <p className="text-helper text-text-secondary max-w-sm mx-auto">
                 A signing prompt has been triggered. Please review and authorize this on-chain smart contract transaction.
               </p>
             </div>
@@ -236,11 +236,11 @@ export function EscrowSigningModal({
                   {stepInfo?.actionTitle ?? "Smart Contract Authorization"}
                 </span>
               </div>
-              <p className="text-[11px] text-text-secondary leading-relaxed">
+              <p className="text-body text-text-primary">
                 {stepInfo?.actionExplanation ??
                   "You are authorizing an escrow smart contract interaction on the Stellar blockchain."}
               </p>
-              <div className="pt-1.5 border-t border-border-light flex items-center gap-1.5 text-[10px] text-text-secondary">
+              <div className="pt-1.5 border-t border-border-light flex items-center gap-1.5 text-helper text-text-secondary">
                 <Icon path={ICON_PATHS.lock} size="sm" className="w-3 h-3 text-primary shrink-0" />
                 <span>Non-custodial escrow: only this specific on-chain action is authorized.</span>
               </div>
@@ -249,7 +249,7 @@ export function EscrowSigningModal({
             {/* Popup instruction banner */}
             <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 text-xs text-text-secondary flex items-center justify-center gap-2">
               <Icon path={ICON_PATHS.infoCircle} size="sm" className="w-4 h-4 text-primary shrink-0" />
-              <span className="font-medium text-[11px]">
+              <span className="font-medium text-helper">
                 Please approve in your wallet popup.
               </span>
             </div>
@@ -267,12 +267,12 @@ export function EscrowSigningModal({
 
             <div className="space-y-1">
               <p className="text-sm font-semibold text-text-primary">Submitting to Stellar…</p>
-              <p className="text-xs text-text-secondary max-w-sm mx-auto leading-relaxed">
+              <p className="text-helper text-text-secondary max-w-sm mx-auto">
                 Broadcasting your signed transaction to the Stellar network and awaiting consensus validation on the ledger.
               </p>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-background shadow-inset text-[11px] text-text-secondary flex items-center justify-center gap-1.5">
+            <div className="p-2.5 rounded-xl bg-background shadow-inset text-helper text-text-secondary flex items-center justify-center gap-1.5">
               <Icon path={ICON_PATHS.clock} size="sm" className="w-3.5 h-3.5 text-primary shrink-0" />
               <span>Consensus usually takes 3–5 seconds. Please do not close this window.</span>
             </div>
@@ -290,7 +290,7 @@ export function EscrowSigningModal({
               <p className="text-sm font-bold text-text-primary">
                 On-Chain Action Confirmed
               </p>
-              <p className="text-xs text-text-secondary leading-relaxed">
+              <p className="text-body text-text-primary">
                 {stepInfo?.confirmedMessage ?? "Funds are secured in smart escrow."}
               </p>
             </div>
@@ -302,12 +302,12 @@ export function EscrowSigningModal({
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/20 text-primary shrink-0">
                     <Icon path={ICON_PATHS.infoCircle} size="sm" className="w-3.5 h-3.5" />
                   </span>
-                  <span className="text-xs font-bold text-text-primary">
+                  <span className="text-body font-bold text-text-primary">
                     2-Step Release Flow: Action Needed Next
                   </span>
                 </div>
 
-                <p className="text-[11px] text-text-secondary leading-relaxed">
+                <p className="text-body text-text-primary">
                   Delivery has been approved on-chain. On Stellar, releasing escrow payment requires two separate cryptographic signatures for client security. Once you close this modal, click <strong className="text-text-primary">&ldquo;Release Funds&rdquo;</strong> again to finalize the payment transfer to the freelancer.
                 </p>
 
@@ -317,18 +317,18 @@ export function EscrowSigningModal({
                       <Icon path={ICON_PATHS.check} size="sm" className="w-3 h-3" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold text-success-fg">Step 1: Done</p>
-                      <p className="truncate text-[9px] text-success-fg">Milestone approved</p>
+                      <p className="text-caption font-bold text-success-fg">Step 1: Done</p>
+                      <p className="text-caption text-success-fg">Milestone approved</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 rounded-xl bg-warning/10 border border-warning/30 p-2">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-warning text-white font-bold text-[10px]">
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-warning text-white font-bold text-caption">
                       2
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold text-warning-fg">Step 2: Next</p>
-                      <p className="truncate text-[9px] text-warning-fg">Release payment</p>
+                      <p className="text-caption font-bold text-warning-fg">Step 2: Next</p>
+                      <p className="text-caption text-warning-fg">Release payment</p>
                     </div>
                   </div>
                 </div>
@@ -341,16 +341,16 @@ export function EscrowSigningModal({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <Icon path={ICON_PATHS.shield} size="sm" className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span className="text-[11px] font-bold text-text-primary uppercase tracking-wider">
+                    <span className="text-caption font-bold text-text-primary">
                       Transaction Hash
                     </span>
                   </div>
-                  <span className="text-[10px] font-semibold text-text-secondary bg-border-light px-2 py-0.5 rounded-full">
+                  <span className="text-caption font-semibold text-text-secondary bg-border-light px-2 py-0.5 rounded-full">
                     Stellar Ledger
                   </span>
                 </div>
 
-                <p className="text-[11px] text-text-secondary leading-snug">
+                <p className="text-helper text-text-secondary">
                   This unique hash is permanent proof of your transaction on the Stellar blockchain. You can verify it on any block explorer.
                 </p>
 
@@ -366,7 +366,7 @@ export function EscrowSigningModal({
                       aria-label={copied ? "Transaction hash copied" : "Copy transaction hash"}
                       title={copied ? "Copied!" : "Copy transaction hash"}
                       className={cn(
-                        "p-1.5 px-2.5 rounded-lg text-xs font-semibold",
+                        "min-h-11 px-3 rounded-lg text-xs font-semibold",
                         "bg-background text-text-secondary",
                         "shadow-small",
                         "active:shadow-inset",
@@ -379,7 +379,7 @@ export function EscrowSigningModal({
                         size="sm"
                         className="w-3.5 h-3.5"
                       />
-                      <span className="text-[11px]">{copied ? "Copied" : "Copy"}</span>
+                      <span className="text-caption">{copied ? "Copied" : "Copy"}</span>
                     </button>
 
                     <a
@@ -388,7 +388,7 @@ export function EscrowSigningModal({
                       rel="noopener noreferrer"
                       title="View transaction on Stellar Expert"
                       className={cn(
-                        "p-1.5 px-2.5 rounded-lg text-xs font-semibold",
+                        "min-h-11 px-3 rounded-lg text-xs font-semibold",
                         "bg-background text-text-secondary",
                         "shadow-small",
                         "active:shadow-inset",
@@ -396,7 +396,7 @@ export function EscrowSigningModal({
                       )}
                     >
                       <Icon path={ICON_PATHS.externalLink} size="sm" className="w-3.5 h-3.5" />
-                      <span className="text-[11px]">Stellar Expert</span>
+                      <span className="text-caption">Stellar Expert</span>
                     </a>
                   </div>
                 </div>
@@ -426,7 +426,7 @@ export function EscrowSigningModal({
               <p className="text-sm font-bold text-text-primary">
                 {errorCopy(error).title}
               </p>
-              <p role="alert" className="text-xs text-text-secondary leading-relaxed">
+              <p role="alert" className="text-body text-text-primary">
                 {errorCopy(error).message}
               </p>
             </div>
@@ -439,11 +439,11 @@ export function EscrowSigningModal({
             <div className="rounded-2xl p-3.5 bg-background shadow-inset space-y-1.5 text-left">
               <div className="flex items-center gap-1.5">
                 <Icon path={ICON_PATHS.infoCircle} size="sm" className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span className="text-[11px] font-bold text-text-primary uppercase tracking-wider">
+                <span className="text-caption font-bold text-text-primary">
                   Recommended Next Step
                 </span>
               </div>
-              <p className="text-[11px] text-text-secondary leading-relaxed">
+              <p className="text-helper text-text-secondary">
                 {errorCopy(error).actionHint}
               </p>
             </div>

@@ -17,7 +17,7 @@ export function DisputeFeeNotice({ orderAmount }: DisputeFeeNoticeProps): React.
   if (!breakdown) return null;
 
   return (
-    <p className="text-sm text-text-secondary mb-4 leading-relaxed" data-testid="dispute-fee-notice">
+    <p className="text-body text-text-primary mb-4" data-testid="dispute-fee-notice">
       Whatever the outcome, the escrow contract keeps its fees ({breakdown.platformFeePercent + breakdown.trustlessWorkFeePercent}
       %): a full refund returns <strong className="text-text-primary">{formatUsdc(breakdown.payoutAmount)}</strong> to the
       client, and a full release pays the same to the freelancer.

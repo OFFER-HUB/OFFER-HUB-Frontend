@@ -2,7 +2,10 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 import pluginReact from "eslint-plugin-react";
 import pluginReactHooks from "eslint-plugin-react-hooks";
+import minTextSize from "./eslint-rules/min-text-size.mjs";
 import noRawStyle from "./eslint-rules/no-raw-style.mjs";
+
+const localRules = { rules: { "min-text-size": minTextSize, "no-raw-style": noRawStyle } };
 
 export default tseslint.config(
   {
@@ -52,7 +55,17 @@ export default tseslint.config(
       "src/app/app/orders/**/*.{ts,tsx}",
     ],
     ignores: ["**/__tests__/**"],
-    plugins: { local: { rules: { "no-raw-style": noRawStyle } } },
+    plugins: { local: localRules },
     rules: { "local/no-raw-style": "error" },
+  },
+  {
+    files: [
+      "src/components/{orders,escrow,payout,kyc,bank-accounts}/**/*.{ts,tsx}",
+      "src/components/marketplace/HireServiceModal.tsx",
+      "src/app/app/orders/**/*.{ts,tsx}",
+    ],
+    ignores: ["**/__tests__/**"],
+    plugins: { local: localRules },
+    rules: { "local/min-text-size": "error" },
   }
 );

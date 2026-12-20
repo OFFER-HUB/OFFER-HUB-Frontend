@@ -55,8 +55,8 @@ export function OrderStatusCallout({
           <Icon path={iconPath} size="sm" className={styles.icon} />
         </div>
         <div>
-          <p className="font-semibold text-text-primary text-sm">{title}</p>
-          <p className="text-xs text-text-secondary">{description}</p>
+          <p className="text-body font-semibold text-text-primary">{title}</p>
+          <p className="text-body text-text-primary">{description}</p>
         </div>
       </div>
     </div>
@@ -92,7 +92,7 @@ export function OrderNoticeRow({
       >
         <Icon path={iconPath} size="sm" className={styles.icon} />
       </div>
-      <p className="text-sm text-text-secondary pt-2">{children}</p>
+      <p className="text-body text-text-primary pt-2">{children}</p>
     </div>
   );
 }

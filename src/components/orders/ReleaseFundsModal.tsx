@@ -67,7 +67,7 @@ export function ReleaseFundsModal({
               size="sm"
               className="text-warning shrink-0 mt-0.5"
             />
-            <p className="text-xs text-text-secondary leading-relaxed">
+            <p className="text-body text-text-primary">
               <span className="font-semibold text-text-primary">
                 The freelancer hasn&apos;t marked this order as delivered yet.
               </span>{" "}

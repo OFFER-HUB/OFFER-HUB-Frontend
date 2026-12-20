@@ -84,7 +84,7 @@ function RefundModalDialog({
             <h3 className="text-xl font-bold text-text-primary">Request Refund</h3>
           </div>
 
-          <p className="text-text-secondary mb-4 text-sm">
+          <p className="text-text-primary mb-4 text-body">
             This order is split into milestones. Here is what a refund would actually return, based on the{" "}
             {breakdown.completedCount} of {breakdown.totalCount} already completed.
           </p>
@@ -143,7 +143,7 @@ function RefundModalDialog({
           <h3 className="text-xl font-bold text-text-primary">Request Refund</h3>
         </div>
 
-        <p className="text-text-secondary mb-4">
+        <p className="text-body text-text-primary mb-4">
           This asks for{" "}
           <span className="font-semibold text-primary">{formatUsdc(breakdown.refundable)}</span>{" "}
           back. The freelancer will not be paid for {showBreakdown ? "the remaining, unearned part of" : ""} this order.

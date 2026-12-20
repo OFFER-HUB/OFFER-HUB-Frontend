@@ -37,7 +37,7 @@ export function OrderFinancialSummary({ order, isBuyer }: OrderFinancialSummaryP
         </div>
       )}
 
-      <div className="pt-3 flex items-start gap-2 text-[11px] text-text-secondary leading-relaxed">
+      <div className="pt-3 flex items-start gap-2 text-body text-text-primary">
         <Icon path={ICON_PATHS.lock} size="sm" className="text-primary flex-shrink-0 mt-0.5" />
         <span>
           Funds remain safely held in smart escrow until the order is signed off. The contract takes its fees when it

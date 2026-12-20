@@ -73,7 +73,7 @@ export function MilestonePaymentStatusCard({
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-text-primary truncate">{m.title}</p>
-                <p className="text-xs text-text-secondary">{STATUS_COPY[m.status]}</p>
+                <p className="text-helper text-text-secondary">{STATUS_COPY[m.status]}</p>
               </div>
               <span className="text-sm font-semibold text-text-primary whitespace-nowrap">
                 {formatUsdc(m.amount, { compact: true })}

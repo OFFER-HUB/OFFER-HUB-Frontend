@@ -276,3 +276,15 @@ describe("BuyerActionPanel — release waits for delivery (external wallet)", ()
     expect(screen.getByRole("button", { name: /release funds/i })).toBeInTheDocument();
   });
 });
+
+// ── Readability ───────────────────────────────────────────────────────────────
+
+describe("BuyerActionPanel — money rules are body text", () => {
+  it("shows the refund and dispute rule at body size once delivered", () => {
+    render(<BuyerActionPanel {...BASE_PROPS} status="DELIVERED" isWorkCompleted />);
+    expect(screen.getByText(/refunds on delivered work are decided through a\s+dispute/i)).toHaveClass(
+      "text-body",
+      "text-text-primary"
+    );
+  });
+});

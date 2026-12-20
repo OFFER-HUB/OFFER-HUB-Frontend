@@ -71,7 +71,7 @@ function OrderCard({
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span
             className={cn(
-              "px-2.5 py-0.5 rounded-md font-semibold text-[11px]",
+              "px-2.5 py-0.5 rounded-md font-semibold text-caption",
               isBuyer
                 ? "bg-primary/10 text-primary"
                 : "bg-tone-neutral-bg text-tone-neutral-fg"
@@ -85,7 +85,7 @@ function OrderCard({
           {order.escrow && (
             <>
               <span className="text-text-secondary">•</span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success-fg">
+              <span className="inline-flex items-center gap-1 text-caption font-medium text-success-fg">
                 <Icon path={ICON_PATHS.lock} size="sm" className="w-3 h-3" />
                 <span>Escrow</span>
               </span>
@@ -363,7 +363,7 @@ export default function OrdersPage(): React.JSX.Element {
                 <p className="text-sm font-semibold text-text-primary">
                   You have {activeOrdersCount} active {activeOrdersCount === 1 ? "order" : "orders"} in progress
                 </p>
-                <p className="text-xs text-text-secondary">
+                <p className="text-helper text-text-secondary">
                   Review deliverables, confirm escrow, or track milestone releases
                 </p>
               </div>

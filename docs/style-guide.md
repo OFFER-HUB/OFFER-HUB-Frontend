@@ -219,6 +219,17 @@ body {
 | Small | `text-sm` |
 | Caption | `text-xs text-text-secondary` |
 
+Order, escrow, payout, KYC and bank account screens use these sizes instead. They are tokens in `src/app/globals.css` and set the line height too:
+
+| Class | Size | Use for |
+|-------|------|---------|
+| `text-caption` | 12px | Labels, badges, dates, hashes (`font-mono break-all`) |
+| `text-helper` | 13px | Hints and secondary sentences |
+| `text-body` | 15px | Anything that explains what happens to money: refunds, disputes, release, timers, fees. Use it with `text-text-primary` |
+| `text-title` | 17px | Panel titles |
+
+Nothing goes below 12px. The ESLint rule `local/min-text-size` rejects smaller sizes such as `text-[10px]` in those components.
+
 ## Example Component
 
 ```tsx

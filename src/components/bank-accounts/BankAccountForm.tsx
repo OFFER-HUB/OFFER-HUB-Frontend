@@ -131,7 +131,7 @@ export function BankAccountForm({
       <div className="border-b border-border/50 pb-4">
         <div className="flex items-center justify-between gap-2 mb-2">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+            <span className="text-caption font-semibold text-primary">
               Step {step} of 2
             </span>
             <h3 className="text-base font-bold text-text-primary">
@@ -225,7 +225,7 @@ export function BankAccountForm({
               ))}
             </select>
 
-            {errors.country && <p className="mt-1 text-xs text-danger">{errors.country}</p>}
+            {errors.country && <p className="mt-1 text-helper text-danger">{errors.country}</p>}
           </div>
 
           <div>
@@ -245,11 +245,11 @@ export function BankAccountForm({
                     <span className="text-xs font-bold text-text-primary">
                       {RAIL_DESCRIPTIONS[rail]?.label ?? rail}
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary uppercase">
+                    <span className="text-caption font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
                       {RAIL_DESCRIPTIONS[rail]?.currency ?? "FIAT"}
                     </span>
                   </div>
-                  <p className="text-xs text-text-secondary mt-0.5">
+                  <p className="text-helper text-text-secondary mt-0.5">
                     {RAIL_DESCRIPTIONS[rail]?.hint ?? "Default rail for this country"}
                   </p>
                 </div>
@@ -280,11 +280,11 @@ export function BankAccountForm({
                           <p className="text-xs font-bold text-text-primary">
                             {desc?.label ?? corridor.label}
                           </p>
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary uppercase">
+                          <span className="text-caption font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary">
                             {desc?.currency}
                           </span>
                         </div>
-                        <p className="text-[11px] text-text-secondary mt-0.5">{desc?.hint}</p>
+                        <p className="text-helper text-text-secondary mt-0.5">{desc?.hint}</p>
                       </div>
                       <div
                         className={cn(
@@ -315,7 +315,7 @@ export function BankAccountForm({
               ))}
             </select>
 
-            {errors.rail && <p className="mt-1 text-xs text-danger">{errors.rail}</p>}
+            {errors.rail && <p className="mt-1 text-helper text-danger">{errors.rail}</p>}
           </div>
         </div>
       )}
@@ -357,7 +357,7 @@ export function BankAccountForm({
                       : "Account number"}
               </label>
               {isPix && (
-                <span className="text-[11px] text-text-secondary">
+                <span className="text-caption text-text-secondary">
                   CPF/CNPJ, email, phone, or random key
                 </span>
               )}
@@ -382,7 +382,7 @@ export function BankAccountForm({
               aria-label={isPix ? "Pix Key" : rail === "SPEI_BITSO" ? "CLABE" : "Account number"}
             />
             {errors.accountNumber && (
-              <p className="mt-1.5 text-xs text-danger">{errors.accountNumber}</p>
+              <p className="mt-1.5 text-helper text-danger">{errors.accountNumber}</p>
             )}
           </div>
 
@@ -414,7 +414,7 @@ export function BankAccountForm({
                 aria-invalid={Boolean(errors.bankName)}
               />
               {errors.bankName && (
-                <p className="mt-1.5 text-xs text-danger">{errors.bankName}</p>
+                <p className="mt-1.5 text-helper text-danger">{errors.bankName}</p>
               )}
             </div>
 
@@ -436,7 +436,7 @@ export function BankAccountForm({
                 aria-invalid={Boolean(errors.holderName)}
               />
               {errors.holderName && (
-                <p className="mt-1.5 text-xs text-danger">{errors.holderName}</p>
+                <p className="mt-1.5 text-helper text-danger">{errors.holderName}</p>
               )}
             </div>
           </div>
@@ -482,7 +482,7 @@ export function BankAccountForm({
                           />
                         </div>
                         {detailError && (
-                          <p className="mt-1.5 text-xs text-danger">{detailError}</p>
+                          <p className="mt-1.5 text-helper text-danger">{detailError}</p>
                         )}
                       </div>
                     );
@@ -552,7 +552,7 @@ export function BankAccountForm({
                           />
                         </div>
                         {detailError && (
-                          <p className="mt-1.5 text-xs text-danger">{detailError}</p>
+                          <p className="mt-1.5 text-helper text-danger">{detailError}</p>
                         )}
                       </div>
                     );
@@ -616,7 +616,7 @@ export function BankAccountForm({
                         aria-invalid={Boolean(detailError)}
                       />
                       {detailError && (
-                        <p className="mt-1.5 text-xs text-danger">{detailError}</p>
+                        <p className="mt-1.5 text-helper text-danger">{detailError}</p>
                       )}
                     </div>
                   );
