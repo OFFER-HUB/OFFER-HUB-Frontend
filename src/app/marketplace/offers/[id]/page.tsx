@@ -35,7 +35,7 @@ interface FAQItem {
 
 const OFFER_FAQS: FAQItem[] = [
   {
-    question: "How does applying to an offer work?",
+    question: "How does sending a proposal work?",
     answer:
       "Submit your proposal detailing your approach, experience, and proposed rate. The client reviews all submissions and contacts selected candidates directly through OfferHub chat.",
   },
@@ -80,7 +80,7 @@ export default function OfferDetailPage(): React.JSX.Element {
         setOffer(data);
       } catch (err) {
         console.error("Failed to fetch offer:", err);
-        setError(err instanceof Error ? err.message : "Failed to fetch offer");
+        setError(err instanceof Error ? err.message : "Failed to fetch job");
       } finally {
         setIsLoading(false);
       }
@@ -123,7 +123,7 @@ export default function OfferDetailPage(): React.JSX.Element {
     } catch (error) {
       console.error("Failed to apply to offer:", error);
       setToast({
-        message: error instanceof Error ? error.message : "Failed to apply to offer",
+        message: error instanceof Error ? error.message : "Failed to send your proposal",
         type: "error",
       });
       throw error;
@@ -152,13 +152,13 @@ export default function OfferDetailPage(): React.JSX.Element {
       await navigator.clipboard.writeText(offerId);
       setCopiedOfferId(true);
       setToast({
-        message: "Offer ID copied to clipboard",
+        message: "Job ID copied to clipboard",
         type: "success",
       });
       setTimeout(() => setCopiedOfferId(false), 2500);
     } catch {
       setToast({
-        message: "Unable to copy Offer ID",
+        message: "Unable to copy Job ID",
         type: "error",
       });
     }
@@ -168,7 +168,7 @@ export default function OfferDetailPage(): React.JSX.Element {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-3">
         <LoadingSpinner size="lg" className="text-primary" />
-        <p className="text-sm font-medium text-text-secondary">Loading offer...</p>
+        <p className="text-sm font-medium text-text-secondary">Loading job...</p>
       </div>
     );
   }
@@ -181,7 +181,7 @@ export default function OfferDetailPage(): React.JSX.Element {
           <div className="max-w-md w-full p-8 rounded-3xl bg-background shadow-[8px_8px_20px_#d1d5db,-8px_-8px_20px_#ffffff] text-center border border-white/60">
             <EmptyState
               icon={ICON_PATHS.alertCircle}
-              message={error || "Offer not found."}
+              message={error || "Job not found."}
             />
             <Link
               href="/marketplace/offers"
@@ -246,7 +246,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                 )}
               >
                 <Icon path={ICON_PATHS.arrowLeft} size="sm" />
-                <span>All Offers</span>
+                <span>All jobs</span>
               </Link>
               <div className="hidden sm:flex items-center gap-2 text-xs text-text-secondary pl-2">
                 <span>/</span>
@@ -267,7 +267,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                   "hover:shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff]",
                   "transition-all duration-200"
                 )}
-                title="Copy Offer ID"
+                title="Copy job ID"
               >
                 <Icon path={copiedOfferId ? ICON_PATHS.check : ICON_PATHS.copy} size="sm" className={copiedOfferId ? "text-primary" : ""} />
                 <span className="font-mono text-[11px]">{copiedOfferId ? "ID Copied" : offer.id}</span>
@@ -283,7 +283,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                   "hover:shadow-[inset_2px_2px_5px_#d1d5db,inset_-2px_-2px_5px_#ffffff]",
                   "transition-all duration-200"
                 )}
-                title="Share offer"
+                title="Share job"
               >
                 <Icon path={copiedLink ? ICON_PATHS.check : ICON_PATHS.share} size="sm" className={copiedLink ? "text-primary" : ""} />
                 <span>{copiedLink ? "Link Copied" : "Share"}</span>
@@ -372,7 +372,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                 <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/70 shadow-[2px_2px_5px_#e2e8f0] border border-white">
                   <Icon path={ICON_PATHS.users} size="sm" className="text-primary" />
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-text-secondary tracking-wider">Applications</p>
+                    <p className="text-[10px] uppercase font-bold text-text-secondary tracking-wider">Proposals</p>
                     <p className="text-xs font-bold text-text-primary">{offer.applicantsCount} candidate{offer.applicantsCount !== 1 ? "s" : ""}</p>
                   </div>
                 </div>
@@ -515,7 +515,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                     <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-black/5">
                       <div className="w-2 h-6 bg-primary rounded-full" />
                       <h2 className="text-lg sm:text-xl font-bold text-[#111827]">
-                        Offer Specifications
+                        Job specifications
                       </h2>
                     </div>
 
@@ -543,7 +543,7 @@ export default function OfferDetailPage(): React.JSX.Element {
 
                       <div className="p-4 rounded-2xl bg-white/60 shadow-[2px_2px_6px_#e2e8f0] border border-white">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary block mb-1">
-                          Offer Identifier
+                          Job identifier
                         </span>
                         <p className="text-xs font-mono font-semibold text-text-primary truncate">{offer.id}</p>
                       </div>
@@ -643,7 +643,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                     <div className="w-2 h-6 bg-primary rounded-full" />
                     <div>
                       <h2 className="text-lg sm:text-xl font-bold text-[#111827]">
-                        Application & Escrow Workflow
+                        How proposals and escrow work
                       </h2>
                       <p className="text-xs text-text-secondary mt-0.5">
                         Clear process protecting both client expectations and freelancer compensation.
@@ -672,7 +672,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                         <h4 className="font-bold text-sm text-[#111827]">Escrow Deposit</h4>
                       </div>
                       <p className="text-xs text-text-secondary leading-relaxed pl-10">
-                        When the client accepts your application, funds are reserved in an escrow contract before work commences.
+                        When the client accepts your proposal, funds are reserved in an escrow contract before work commences.
                       </p>
                     </div>
 
@@ -696,7 +696,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                         <h4 className="font-bold text-sm text-[#111827]">Approval & Payout</h4>
                       </div>
                       <p className="text-xs text-text-secondary leading-relaxed pl-10">
-                        Upon client sign-off, escrowed funds are released directly to your OfferHub balance.
+                        Upon client sign-off, escrowed funds are released directly to your wallet.
                       </p>
                     </div>
                   </div>
@@ -861,7 +861,7 @@ export default function OfferDetailPage(): React.JSX.Element {
                       "active:scale-[0.99] transition-all duration-200"
                     )}
                   >
-                    <span>Apply to This Offer</span>
+                    <span>Send a proposal</span>
                     <Icon path={ICON_PATHS.chevronRight} size="sm" />
                   </button>
                 )}

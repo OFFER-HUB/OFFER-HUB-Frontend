@@ -43,7 +43,7 @@ function SearchPageContent(): React.JSX.Element {
           <header className="mb-8">
             <h1 className="text-3xl font-bold text-text-primary mb-2">Search</h1>
             <p className="text-text-secondary max-w-2xl">
-              Find offers, services, and freelancers in one place. Filters sync to the URL so you
+              Find jobs, services, and freelancers in one place. Filters sync to the URL so you
               can share results.
             </p>
           </header>

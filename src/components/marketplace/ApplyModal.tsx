@@ -90,7 +90,7 @@ export function ApplyModal({
         {/* Header */}
         <div className="flex items-start justify-between mb-6">
           <div>
-            <h2 className="text-2xl font-bold text-text-primary">Apply to Offer</h2>
+            <h2 className="text-2xl font-bold text-text-primary">Send a proposal</h2>
             <p className="text-sm text-text-secondary mt-1">{offerTitle}</p>
             <p className="text-xs text-text-secondary mt-1">Budget: ${offerBudget}</p>
           </div>
@@ -184,7 +184,7 @@ export function ApplyModal({
                   <span>Submitting...</span>
                 </span>
               ) : (
-                'Submit Application'
+                'Send proposal'
               )}
             </button>
           </div>

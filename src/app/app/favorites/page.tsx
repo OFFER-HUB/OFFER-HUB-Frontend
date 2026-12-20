@@ -11,7 +11,7 @@ export default function FavoritesPage(): React.JSX.Element {
     <div className="p-6 max-w-7xl mx-auto">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-text-primary">Favorites</h1>
-        <p className="text-text-secondary mt-1">Your saved offers, services, and freelancers.</p>
+        <p className="text-text-secondary mt-1">Your saved jobs, services, and freelancers.</p>
       </div>
       <FavoritesList />
     </div>

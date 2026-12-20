@@ -99,12 +99,12 @@ export function ApplicationsToReview({
           </div>
           <div>
             <h2 className="text-lg font-bold text-text-primary leading-tight">
-              Applications to Review
+              Proposals to review
             </h2>
             {!isLoading && (
               <p className="text-sm text-text-secondary">
-                {totalPending} pending application{totalPending !== 1 ? "s" : ""} across{" "}
-                {offersWithApplicants.length} offer{offersWithApplicants.length !== 1 ? "s" : ""}
+                {totalPending} pending proposal{totalPending !== 1 ? "s" : ""} across{" "}
+                {offersWithApplicants.length} job{offersWithApplicants.length !== 1 ? "s" : ""}
               </p>
             )}
           </div>

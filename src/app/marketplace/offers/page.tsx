@@ -71,7 +71,7 @@ export default function BrowseOffersPage(): React.JSX.Element {
         setNextCursor(response.nextCursor);
       } catch (err) {
         console.error("Failed to fetch offers:", err);
-        setError(err instanceof Error ? err.message : "Failed to fetch offers");
+        setError(err instanceof Error ? err.message : "Failed to fetch jobs");
       } finally {
         setIsLoading(false);
       }
@@ -154,7 +154,7 @@ export default function BrowseOffersPage(): React.JSX.Element {
                   className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-primary text-white shadow-[2px_2px_4px_#d1d5db,-2px_-2px_4px_#ffffff] transition-all"
                 >
                   <Icon path={ICON_PATHS.document} size="sm" />
-                  Offers
+                  Jobs
                 </Link>
               </div>
             </div>
@@ -162,7 +162,7 @@ export default function BrowseOffersPage(): React.JSX.Element {
             {/* Main Title */}
             <div className="max-w-3xl mb-6">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-text-primary tracking-tight mb-3">
-                Explore Client Project Offers
+                Explore jobs
               </h1>
               <p className="text-base text-text-secondary leading-relaxed">
                 Discover high-value project opportunities and submit proposals directly to verified clients with escrow security.
@@ -208,7 +208,7 @@ export default function BrowseOffersPage(): React.JSX.Element {
                   <Icon path={ICON_PATHS.search} size="sm" className="text-text-secondary/60 flex-shrink-0" />
                   <input
                     type="text"
-                    placeholder="Search offers by project title, requirements, or keywords..."
+                    placeholder="Search jobs by project title, requirements, or keywords..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                     className="flex-1 bg-transparent text-sm text-text-primary placeholder-text-secondary/50 focus:outline-none"
@@ -305,7 +305,7 @@ export default function BrowseOffersPage(): React.JSX.Element {
               <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white/70 backdrop-blur-sm shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-bold text-text-primary">
-                    {isLoading ? "Searching..." : `${offers.length} ${offers.length === 1 ? "offer" : "offers"} found`}
+                    {isLoading ? "Searching..." : `${offers.length} ${offers.length === 1 ? "job" : "jobs"} found`}
                   </span>
 
                   {filters.category && (
@@ -370,7 +370,7 @@ export default function BrowseOffersPage(): React.JSX.Element {
               ) : offers.length === 0 ? (
                 <EmptyState
                   icon={ICON_PATHS.document}
-                  title="No offers found"
+                  title="No jobs found"
                   message="Try adjusting your filters or search terms to find available projects"
                   variant="card"
                   actionLabel="Reset filters"
@@ -401,7 +401,7 @@ export default function BrowseOffersPage(): React.JSX.Element {
                           "active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.1)]"
                         )}
                       >
-                        Load More Offers
+                        Load More jobs
                       </button>
                     </div>
                   )}

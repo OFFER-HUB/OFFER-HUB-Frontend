@@ -22,7 +22,7 @@ export async function applyToOffer(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to apply to offer');
+    throw new Error(error.error?.message || 'Failed to send your proposal');
   }
 
   const data = await response.json();
@@ -50,7 +50,7 @@ export async function getMyApplications(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to fetch applications');
+    throw new Error(error.error?.message || 'Failed to fetch proposals');
   }
 
   const data = await response.json();
@@ -79,7 +79,7 @@ export async function getOfferApplications(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to fetch applications');
+    throw new Error(error.error?.message || 'Failed to fetch proposals');
   }
 
   const data = await response.json();
@@ -105,7 +105,7 @@ export async function updateApplicationStatus(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to update application status');
+    throw new Error(error.error?.message || 'Failed to update proposal status');
   }
 
   const data = await response.json();
@@ -129,7 +129,7 @@ export async function withdrawApplication(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to withdraw application');
+    throw new Error(error.error?.message || 'Failed to withdraw proposal');
   }
 }
 
@@ -149,7 +149,7 @@ export async function getApplicationById(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to fetch application');
+    throw new Error(error.error?.message || 'Failed to fetch proposal');
   }
 
   const data = await response.json();

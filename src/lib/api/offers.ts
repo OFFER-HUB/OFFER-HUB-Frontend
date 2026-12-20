@@ -75,7 +75,7 @@ export async function createOffer(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to create offer');
+    throw new Error(error.error?.message || 'Failed to create job');
   }
 
   const data = await response.json();
@@ -92,7 +92,7 @@ export async function getMyOffers(token: string): Promise<Offer[]> {
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to fetch offers');
+    throw new Error(error.error?.message || 'Failed to fetch jobs');
   }
 
   const data = await response.json();
@@ -112,7 +112,7 @@ export async function getOfferById(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to fetch offer');
+    throw new Error(error.error?.message || 'Failed to fetch job');
   }
 
   const data = await response.json();
@@ -135,7 +135,7 @@ export async function updateOffer(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to update offer');
+    throw new Error(error.error?.message || 'Failed to update job');
   }
 
   const data = await response.json();
@@ -158,7 +158,7 @@ export async function updateOfferStatus(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to update offer status');
+    throw new Error(error.error?.message || 'Failed to update job status');
   }
 
   const data = await response.json();
@@ -179,7 +179,7 @@ export async function deleteOffer(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to delete offer');
+    throw new Error(error.error?.message || 'Failed to delete job');
   }
 }
 

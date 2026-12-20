@@ -33,6 +33,7 @@ import { WalletConnectModal } from "@/components/wallet/WalletConnectModal";
 import { currentWalletName } from "@/hooks/useEscrowSigningAction";
 import { useAuthStore } from "@/stores/auth-store";
 import { cn } from "@/lib/cn";
+import { ROLE_LABEL } from "@/constants/glossary";
 
 const ORDERS_ROUTE = "/app/orders";
 
@@ -234,7 +235,7 @@ export default function OrderDetailPage(): React.JSX.Element {
 
           {/* Counterparty Card (Freelancer / Client) */}
           <OrderParticipantCard
-            title={roles.isBuyer ? "Freelancer" : "Client"}
+            title={roles.isBuyer ? ROLE_LABEL.seller : ROLE_LABEL.buyer}
             participant={roles.counterparty}
           />
         </div>

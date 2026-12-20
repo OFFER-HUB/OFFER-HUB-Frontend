@@ -238,7 +238,7 @@ export async function hireService(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error?.message || 'Failed to hire service');
+    throw new Error(error.error?.message || 'Failed to request this service');
   }
 
   const data = await response.json();

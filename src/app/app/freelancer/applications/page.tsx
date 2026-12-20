@@ -11,6 +11,7 @@ import { ApplicationCard } from "@/components/offers/ApplicationCard";
 import { cn } from "@/lib/cn";
 import type { Application, ApplicationStatus } from "@/types/application.types";
 import { APPLICATION_STATUS_CONFIG } from "@/types/application.types";
+import { pageTitle } from "@/lib/page-title";
 
 export default function MyApplicationsPage(): React.JSX.Element {
   const { token } = useAuthStore();
@@ -66,8 +67,8 @@ export default function MyApplicationsPage(): React.JSX.Element {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-text-primary mb-2">My Applications</h1>
-          <p className="text-text-secondary">Track your job applications</p>
+          <h1 className="text-3xl font-bold text-text-primary mb-2">{pageTitle("freelancer", "Proposals")}</h1>
+          <p className="text-text-secondary">Track the proposals you sent</p>
         </div>
 
         {/* Filters */}
@@ -112,8 +113,8 @@ export default function MyApplicationsPage(): React.JSX.Element {
         {applications.length === 0 ? (
           <EmptyState
             icon={ICON_PATHS.briefcase}
-            message="No applications found. Start applying to offers!"
-            actionLabel="Browse Offers"
+            message="No proposals yet. Find a job and send your first one."
+            actionLabel="Find work"
             onAction={() => router.push("/marketplace/offers")}
           />
         ) : (
@@ -135,8 +136,8 @@ export default function MyApplicationsPage(): React.JSX.Element {
         isOpen={!!withdrawingId}
         onClose={() => setWithdrawingId(null)}
         onConfirm={handleWithdraw}
-        title="Withdraw Application"
-        message="Are you sure you want to withdraw this application? This action cannot be undone."
+        title="Withdraw proposal"
+        message="Are you sure you want to withdraw this proposal? This action cannot be undone."
         confirmText="Withdraw"
         variant="warning"
       />

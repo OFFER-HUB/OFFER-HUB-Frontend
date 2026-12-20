@@ -149,7 +149,7 @@ export function OfferCard({ offer, className }: OfferCardProps): React.JSX.Eleme
                 "active:shadow-[inset_2px_2px_4px_rgba(0,0,0,0.2)]"
               )}
             >
-              <span>View offer</span>
+              <span>View job</span>
               <Icon path={ICON_PATHS.arrowRight} size="sm" className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </div>
           </div>

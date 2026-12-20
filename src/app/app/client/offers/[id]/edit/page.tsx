@@ -248,12 +248,12 @@ export default function EditOfferPage(): React.JSX.Element {
     }
 
     if (!hasImage) {
-      setAttachmentError("At least one image is required for an offer");
+      setAttachmentError("At least one image is required for a job");
       return;
     }
 
     if (!token) {
-      setApiError("You must be logged in to update an offer");
+      setApiError("You must be logged in to update a job");
       return;
     }
 
@@ -290,7 +290,7 @@ export default function EditOfferPage(): React.JSX.Element {
         router.push(`/app/client/offers/${offerId}`);
       }, 1000);
     } catch (error) {
-      setApiError(error instanceof Error ? error.message : "Failed to update offer");
+      setApiError(error instanceof Error ? error.message : "Failed to update job");
     } finally {
       setIsSubmitting(false);
     }
@@ -324,10 +324,10 @@ export default function EditOfferPage(): React.JSX.Element {
       <div className="flex items-center justify-center min-h-[400px]">
         <EmptyState
           icon={ICON_PATHS.briefcase}
-          title="Offer Not Found"
-          message="The job offer you are trying to edit does not exist or has been removed."
+          title="Job not found"
+          message="The job you are trying to edit does not exist or has been removed."
           linkHref="/app/client/offers"
-          linkText="Back to Offers"
+          linkText="Back to Jobs"
         />
       </div>
     );
@@ -343,12 +343,12 @@ export default function EditOfferPage(): React.JSX.Element {
     <div className="w-full max-w-7xl mx-auto space-y-6 pb-16 transition-all duration-300 ease-in-out">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Link href={detailHref} className={ICON_BUTTON} title="Back to Offer Details">
+        <Link href={detailHref} className={ICON_BUTTON} title="Back to job details">
           <Icon path={ICON_PATHS.chevronLeft} size="md" className="text-text-primary" />
         </Link>
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight">
-            Edit Job Offer
+            Edit job
           </h1>
           <p className="text-text-secondary text-sm mt-1">
             Update your job requirements, attachments, budget, or timeline
@@ -381,7 +381,7 @@ export default function EditOfferPage(): React.JSX.Element {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="offer-title" className="text-sm font-semibold text-text-primary">
-                    Offer Title <span className="text-error">*</span>
+                    Job title <span className="text-error">*</span>
                   </label>
                   <span
                     className={cn(
@@ -726,7 +726,7 @@ export default function EditOfferPage(): React.JSX.Element {
                 <div className="flex items-center gap-2">
                   <Icon path={ICON_PATHS.eye} size="sm" className="text-primary" />
                   <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider">
-                    Offer Feed Preview
+                    Job feed preview
                   </h3>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">
@@ -753,7 +753,7 @@ export default function EditOfferPage(): React.JSX.Element {
 
                 <div>
                   <h4 className="font-bold text-sm text-text-primary line-clamp-1">
-                    {formData.title.trim() || "Your Offer Title will appear here"}
+                    {formData.title.trim() || "Your job title will appear here"}
                   </h4>
                   <p className="mt-1 text-xs text-text-secondary line-clamp-2 min-h-[2rem]">
                     {formData.description.trim() ||
@@ -786,7 +786,7 @@ export default function EditOfferPage(): React.JSX.Element {
             {/* Checklist */}
             <div className={cn(NEUMORPHIC_CARD, "p-5 space-y-3")}>
               <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider">
-                Offer Checklist
+                Job checklist
               </h4>
               <div className="space-y-2 text-xs">
                 <div className="flex items-center gap-2">
@@ -893,7 +893,7 @@ export default function EditOfferPage(): React.JSX.Element {
 
       {showToast && (
         <Toast
-          message="Offer updated successfully!"
+          message="Job updated successfully!"
           type="success"
           onClose={() => setShowToast(false)}
         />

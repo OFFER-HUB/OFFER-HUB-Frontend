@@ -21,7 +21,7 @@ export function SearchTabStrip({
   onTabChange,
 }: SearchTabStripProps): React.JSX.Element {
   const tabs: Tab[] = [
-    { id: "offers", label: "Offers", count: counts.offers },
+    { id: "offers", label: "Jobs", count: counts.offers },
     { id: "services", label: "Services", count: counts.services },
     { id: "freelancers", label: "Freelancers", count: counts.freelancers },
   ];

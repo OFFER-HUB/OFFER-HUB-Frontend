@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { NEUMORPHIC_CARD, NEUMORPHIC_INSET, PRIMARY_BUTTON } from "@/lib/styles";
 import { getMyOffers, deleteOffer, type Offer } from "@/lib/api/offers";
 import type { ClientOffer, FilterStatus, OfferStatus } from "@/types/client-offer.types";
+import { pageTitle } from "@/lib/page-title";
 
 function mapApiOfferToClientOffer(offer: Offer): ClientOffer {
   const categoryMap: Record<string, string> = {
@@ -193,12 +194,12 @@ export default function ManageOffersPage(): React.JSX.Element {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Manage Offers</h1>
-          <p className="text-text-secondary mt-1">View and manage your posted job offers</p>
+          <h1 className="text-2xl font-bold text-text-primary">{pageTitle("client", "My jobs")}</h1>
+          <p className="text-text-secondary mt-1">View and manage the jobs you posted</p>
         </div>
         <Link href="/app/client/offers/new" className={PRIMARY_BUTTON}>
           <Icon path={ICON_PATHS.plus} size="sm" />
-          Create Offer
+          Post a job
         </Link>
       </div>
 
@@ -206,7 +207,7 @@ export default function ManageOffersPage(): React.JSX.Element {
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <LoadingSpinner />
-            <span className="ml-3 text-text-secondary">Loading offers...</span>
+            <span className="ml-3 text-text-secondary">Loading jobs...</span>
           </div>
         ) : (
           <>
@@ -230,9 +231,9 @@ export default function ManageOffersPage(): React.JSX.Element {
             {filteredOffers.length === 0 ? (
               <EmptyState
                 icon={ICON_PATHS.briefcase}
-                message="No offers found"
+                message="No jobs found"
                 linkHref="/app/client/offers/new"
-                linkText="Create your first offer"
+                linkText="Post your first job"
               />
             ) : (
               <div className="space-y-3">
@@ -248,10 +249,10 @@ export default function ManageOffersPage(): React.JSX.Element {
         isOpen={isDeleteModalOpen}
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={handleConfirmDelete}
-        title="Delete Offer?"
-        message={`Are you sure you want to delete "${offers.find((o) => o.id === deleteTarget)?.title ?? "this offer"}"? All applicants will be notified.`}
-        confirmText="Delete Offer"
-        cancelText="Keep Offer"
+        title="Delete job?"
+        message={`Are you sure you want to delete "${offers.find((o) => o.id === deleteTarget)?.title ?? "this job"}"? All applicants will be notified.`}
+        confirmText="Delete job"
+        cancelText="Keep job"
         variant="danger"
         icon={ICON_PATHS.trash}
         isLoading={isConfirming}

@@ -149,7 +149,7 @@ The copy lint reads the block below, so it must stay valid JSON and be the only 
 - `use`: what to write instead.
 - `except`: phrases where it is allowed.
 
-The lint reads UI text only, and skips tests, seed data and the admin screens.
+The lint is `npm run lint:copy` ([`check-copy.mjs`](../../scripts/check-copy.mjs)) and runs in CI. It reads UI text only, and skips tests, seed data and the admin screens. In code, take labels from [`glossary.ts`](../../src/constants/glossary.ts).
 
 ```json
 [

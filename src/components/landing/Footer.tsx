@@ -8,7 +8,7 @@ const footerLinks = {
     title: "Platform",
     links: [
       { href: "/marketplace/services", label: "Browse Services" },
-      { href: "/marketplace/offers", label: "Browse Offers" },
+      { href: "/marketplace/offers", label: "Find work" },
       { href: "/register", label: "Get Started" },
       { href: "/login", label: "Sign In" },
     ],

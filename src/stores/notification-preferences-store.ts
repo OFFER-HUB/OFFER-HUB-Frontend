@@ -4,7 +4,7 @@ import type { NotificationType } from "@/types/notification.types";
 
 export const NOTIFICATION_CATEGORIES = [
   { id: "orders", label: "Orders", description: "New, completed and cancelled orders." },
-  { id: "offers", label: "Offers", description: "Offers received, accepted or rejected." },
+  { id: "offers", label: "Proposals", description: "Proposals received, accepted or declined." },
   { id: "messages", label: "Messages", description: "New chat messages." },
   { id: "payments", label: "Payments", description: "Payments you receive." },
   { id: "disputes", label: "Disputes", description: "Disputes opened or resolved." },

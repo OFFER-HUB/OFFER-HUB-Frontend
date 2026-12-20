@@ -102,7 +102,7 @@ export function BuyerActionPanel({
                 <p className="text-xs text-text-secondary leading-relaxed">
                   {isExternalWallet
                     ? "Lock funds directly in the Soroban escrow contract by signing with your connected wallet."
-                    : "Confirm this order to reserve funds into escrow. The specialist will be notified immediately to start work."}
+                    : "Confirm this order to reserve funds into escrow. The freelancer will be notified immediately to start work."}
                 </p>
               </div>
             </div>
@@ -303,10 +303,10 @@ export function BuyerActionPanel({
             title={isDelivered ? "Deliverables Ready for Review" : "Payment Secured in Escrow"}
             description={
               isDelivered
-                ? "The specialist has marked work as completed. Please inspect all files and deliverables before releasing payment."
+                ? "The freelancer has marked work as completed. Please inspect all files and deliverables before releasing payment."
                 : releaseWaitsForDelivery
-                  ? "Funds are safely protected in escrow. You can release them once the specialist marks the work as delivered."
-                  : "Funds are safely protected in escrow. The specialist is currently working on your order."
+                  ? "Funds are safely protected in escrow. You can release them once the freelancer marks the work as delivered."
+                  : "Funds are safely protected in escrow. The freelancer is currently working on your order."
             }
           />
 
@@ -332,7 +332,7 @@ export function BuyerActionPanel({
               </button>
               <p className="text-[11px] text-text-secondary leading-relaxed">
                 Not satisfied with the delivery? Refunds on delivered work are decided through a
-                dispute, so the specialist can respond before any funds move.
+                dispute, so the freelancer can respond before any funds move.
               </p>
             </div>
           ) : (
@@ -354,7 +354,7 @@ export function BuyerActionPanel({
                   <div className="space-y-0.5">
                     <p className="text-xs font-bold text-text-primary">Release unlocks after delivery</p>
                     <p className="text-[11px] text-text-secondary leading-relaxed">
-                      The specialist still has to mark the work as delivered. Once they do, you can review it and release the payment.
+                      The freelancer still has to mark the work as delivered. Once they do, you can review it and release the payment.
                     </p>
                   </div>
                 </div>

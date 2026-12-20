@@ -227,7 +227,7 @@ export default function EditServicePage({ params }: PageProps): React.JSX.Elemen
             Edit Service
           </h1>
           <p className="text-text-secondary text-sm mt-1">
-            Update your service offering details, pricing, and turnaround
+            Update your service details, pricing, and turnaround
           </p>
         </div>
       </div>

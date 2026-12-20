@@ -46,16 +46,16 @@ describe("Create Client Offer Page", () => {
   it("renders 2-column layout with preview and checklist", () => {
     render(<CreateOfferPage />);
 
-    expect(screen.getByText("Create Job Offer")).toBeInTheDocument();
-    expect(screen.getByText("Offer Feed Preview")).toBeInTheDocument();
-    expect(screen.getByText("Offer Checklist")).toBeInTheDocument();
+    expect(screen.getByText("Post a job")).toBeInTheDocument();
+    expect(screen.getByText("Job feed preview")).toBeInTheDocument();
+    expect(screen.getByText("Job checklist")).toBeInTheDocument();
     expect(screen.getByText("Visuals & Documents")).toBeInTheDocument();
   });
 
   it("updates live preview when title is updated", () => {
     render(<CreateOfferPage />);
 
-    const titleInput = screen.getByLabelText(/Offer Title/i);
+    const titleInput = screen.getByLabelText(/Job title/i);
     fireEvent.change(titleInput, { target: { value: "Build a brand new mobile app" } });
 
     expect(screen.getAllByText("Build a brand new mobile app").length).toBeGreaterThanOrEqual(1);

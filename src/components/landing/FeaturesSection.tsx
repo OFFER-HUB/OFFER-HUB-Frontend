@@ -17,7 +17,7 @@ const features: Feature[] = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
       </svg>
     ),
-    title: "Find Top Talent",
+    title: "Find talent",
     description: "Browse through thousands of skilled freelancers. Filter by skills, ratings, and experience to find your perfect match.",
     size: "medium",
   },

@@ -6,11 +6,10 @@ import { NEUMORPHIC_CARD } from "@/lib/styles";
 import { Icon, ICON_PATHS } from "@/components/ui/Icon";
 import type { OrderParticipant } from "@/types/order.types";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
-
-const UNKNOWN_PARTICIPANT_LABEL = "Specialist";
+import type { OrderRole, ROLE_LABEL } from "@/constants/glossary";
 
 interface OrderParticipantCardProps {
-  title: string;
+  title: (typeof ROLE_LABEL)[OrderRole];
   participant: OrderParticipant | undefined;
 }
 
@@ -18,21 +17,14 @@ export function OrderParticipantCard({
   title,
   participant,
 }: OrderParticipantCardProps): React.JSX.Element {
-  const displayName = getMarketplaceUserDisplayName(participant, UNKNOWN_PARTICIPANT_LABEL);
+  const displayName = getMarketplaceUserDisplayName(participant, title);
   const handle = participant?.username ? `@${participant.username}` : null;
   const initial = participant ? displayName.charAt(0).toUpperCase() : "?";
 
   return (
     <div className={cn(NEUMORPHIC_CARD, "p-6 sm:p-7 flex flex-col justify-between")}>
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
-            {title}
-          </span>
-          <span className="text-[11px] font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
-            {title === "Freelancer" ? "Specialist" : "Buyer"}
-          </span>
-        </div>
+        <p className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-4">{title}</p>
 
         <div className="flex items-center gap-3.5 mb-5">
           {participant?.avatarUrl ? (

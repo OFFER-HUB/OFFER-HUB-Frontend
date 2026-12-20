@@ -136,12 +136,12 @@ export default function CreateOfferPage(): React.JSX.Element {
     }
 
     if (!hasImageAttachment) {
-      setAttachmentError("At least one image is required to publish an offer");
+      setAttachmentError("At least one image is required to publish a job");
       return;
     }
 
     if (!token) {
-      setApiError("You must be logged in to create an offer");
+      setApiError("You must be logged in to create a job");
       return;
     }
 
@@ -175,7 +175,7 @@ export default function CreateOfferPage(): React.JSX.Element {
 
       router.push("/app/client/offers?created=true");
     } catch (error) {
-      setApiError(error instanceof Error ? error.message : "Failed to create offer");
+      setApiError(error instanceof Error ? error.message : "Failed to create job");
     } finally {
       setIsLoading(false);
     }
@@ -192,7 +192,7 @@ export default function CreateOfferPage(): React.JSX.Element {
         </Link>
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight">
-            Create Job Offer
+            Post a job
           </h1>
           <p className="text-text-secondary text-sm mt-1">
             Post your project scope and budget to receive proposals from vetted freelancers
@@ -225,7 +225,7 @@ export default function CreateOfferPage(): React.JSX.Element {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="offer-title" className="text-sm font-semibold text-text-primary">
-                    Offer Title <span className="text-error">*</span>
+                    Job title <span className="text-error">*</span>
                   </label>
                   <span
                     className={cn(
@@ -480,7 +480,7 @@ export default function CreateOfferPage(): React.JSX.Element {
                 <div className="flex items-center gap-2">
                   <Icon path={ICON_PATHS.eye} size="sm" className="text-primary" />
                   <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider">
-                    Offer Feed Preview
+                    Job feed preview
                   </h3>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">
@@ -507,7 +507,7 @@ export default function CreateOfferPage(): React.JSX.Element {
 
                 <div>
                   <h4 className="font-bold text-sm text-text-primary line-clamp-1">
-                    {formData.title.trim() || "Your Offer Title will appear here"}
+                    {formData.title.trim() || "Your job title will appear here"}
                   </h4>
                   <p className="mt-1 text-xs text-text-secondary line-clamp-2 min-h-[2rem]">
                     {formData.description.trim() ||
@@ -540,7 +540,7 @@ export default function CreateOfferPage(): React.JSX.Element {
             {/* Checklist */}
             <div className={cn(NEUMORPHIC_CARD, "p-5 space-y-3")}>
               <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider">
-                Offer Checklist
+                Job checklist
               </h4>
               <div className="space-y-2 text-xs">
                 <div className="flex items-center gap-2">
@@ -621,10 +621,10 @@ export default function CreateOfferPage(): React.JSX.Element {
                 {isLoading ? (
                   <span className="flex items-center gap-2 justify-center">
                     <LoadingSpinner size="sm" />
-                    Publishing Offer...
+                    Publishing job...
                   </span>
                 ) : (
-                  "Publish Job Offer"
+                  "Publish job"
                 )}
               </button>
 

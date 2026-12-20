@@ -50,10 +50,10 @@ export const STEP_INFO: Partial<
     },
     complete_milestone: {
       position: "Milestone completion",
-      confirmedMessage: "Milestone marked as completed on-chain. Awaiting buyer review.",
+      confirmedMessage: "Milestone marked as completed on-chain. Awaiting client review.",
       actionTitle: "Mark Milestone Completed",
       actionExplanation:
-        "You are recording milestone completion on the Stellar smart contract so the buyer can inspect deliverables and release funds.",
+        "You are recording milestone completion on the Stellar smart contract so the client can inspect deliverables and release funds.",
     },
   },
   refund: {

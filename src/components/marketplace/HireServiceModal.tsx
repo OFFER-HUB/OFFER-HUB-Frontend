@@ -27,7 +27,7 @@ export function HireServiceModal({
 
   const price = parseFloat(service.price);
   const freelancerFullName = [service.user?.firstName, service.user?.lastName].filter(Boolean).join(" ");
-  const freelancerDisplayName = getMarketplaceUserDisplayName(service.user, "Specialist");
+  const freelancerDisplayName = getMarketplaceUserDisplayName(service.user, "Freelancer");
   const freelancerHandle = service.user?.username ? `@${service.user.username}` : null;
   const professionalTitle = service.user?.professionalTitle || null;
 
@@ -82,7 +82,7 @@ export function HireServiceModal({
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#111827] tracking-tight">
-              Hire Specialist
+              Request this service
             </h2>
             <p className="text-xs sm:text-sm text-text-secondary mt-0.5">
               Review order terms and provide project instructions for {freelancerDisplayName}.

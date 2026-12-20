@@ -20,6 +20,7 @@ import { ClientDashboardSkeleton } from "@/components/client-dashboard/ClientDas
 import { ClientStatCard } from "@/components/client-dashboard/ClientStatCard";
 import { RecommendedFreelancers } from "@/components/client-dashboard/RecommendedFreelancers";
 import { ProfileCompleteness } from "@/components/profile/ProfileCompleteness";
+import { pageTitle } from "@/lib/page-title";
 
 const ACTIVITY_ICON_PATHS: Record<ClientActivity["type"], string> = {
   order_created: ICON_PATHS.briefcase,
@@ -85,8 +86,11 @@ export default function ClientDashboardPage(): React.JSX.Element {
       <div className="flex items-start justify-between gap-4 animate-fade-in-up">
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight break-words">
-            {welcome}, <span className="text-primary">{greetingName(user)}</span>!
+            {pageTitle("client", "Home")}
           </h1>
+          <p className="text-lg sm:text-xl font-bold text-text-primary mt-1 break-words">
+            {welcome}, <span className="text-primary">{greetingName(user)}</span>!
+          </p>
           <p className="text-text-secondary mt-2 text-lg">
             Find talented freelancers and manage your projects effectively
           </p>
@@ -128,22 +132,22 @@ export default function ClientDashboardPage(): React.JSX.Element {
           href="/app/client/offers/new"
           iconPath={ICON_PATHS.plus}
           iconColor="bg-primary/90 shadow-lg shadow-primary/20"
-          title="Post an Offer"
+          title="Post a job"
           description="Find the right freelancer"
         />
         <QuickActionButton
           href="/marketplace/services"
           iconPath={ICON_PATHS.search}
           iconColor="bg-accent/90 shadow-lg shadow-accent/20"
-          title="Browse Talent"
+          title="Find talent"
           description="Explore services & freelancers"
         />
         <QuickActionButton
           href="/app/client/offers"
           iconPath={ICON_PATHS.briefcase}
           iconColor="bg-secondary/90 shadow-lg shadow-secondary/20"
-          title="My Offers"
-          description="Manage posted offers"
+          title="My jobs"
+          description="Manage your posted jobs"
         />
         <QuickActionButton
           href="/app/orders"
@@ -157,7 +161,7 @@ export default function ClientDashboardPage(): React.JSX.Element {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 stagger-3 animate-fade-in-up">
         <ClientStatCard
-          label="Active Offers"
+          label="Active jobs"
           value={stats?.activeOffers ?? 0}
           iconPath={ICON_PATHS.document}
           color="bg-primary"
@@ -173,11 +177,11 @@ export default function ClientDashboardPage(): React.JSX.Element {
           isLoading={isLoading}
         />
         <ClientStatCard
-          label="Services Purchased"
+          label="Services hired"
           value={stats?.servicesPurchased ?? 0}
           iconPath={ICON_PATHS.check}
           color="bg-accent"
-          subtitle="Unique services hired"
+          subtitle="Different services"
           isLoading={isLoading}
         />
         <ClientStatCard
@@ -251,7 +255,7 @@ export default function ClientDashboardPage(): React.JSX.Element {
                 href="/app/client/offers/new"
                 className="mt-4 text-sm text-primary font-semibold hover:underline"
               >
-                Post your first offer →
+                Post your first job →
               </Link>
             </div>
           )}

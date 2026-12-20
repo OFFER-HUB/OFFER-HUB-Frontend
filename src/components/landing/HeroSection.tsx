@@ -106,7 +106,7 @@ export function HeroSection() {
                         d="M5 13l4 4L19 7"
                       />
                     </svg>
-                    <span>Vetted Talent</span>
+                    <span>Verified freelancers</span>
                   </div>
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 shadow-[var(--shadow-neumorphic-light)] dark:shadow-[var(--shadow-neumorphic-dark)]">
                     <svg

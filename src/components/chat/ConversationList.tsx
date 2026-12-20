@@ -8,6 +8,8 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { useChatStore } from "@/stores/chat-store";
 import { useState } from "react";
+import { pageTitle } from "@/lib/page-title";
+import { useModeStore } from "@/stores/mode-store";
 
 interface ConversationListProps {
   isCollapsed?: boolean;
@@ -15,6 +17,7 @@ interface ConversationListProps {
 }
 
 export function ConversationList({ isCollapsed = false, onToggleCollapse }: ConversationListProps) {
+  const mode = useModeStore((state) => state.mode);
   const pathname = usePathname();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
@@ -108,7 +111,7 @@ export function ConversationList({ isCollapsed = false, onToggleCollapse }: Conv
       {/* Header */}
       <div className="p-4 border-b border-border-light">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-text-primary">Messages</h2>
+          <h1 className="text-lg font-bold text-text-primary">{pageTitle(mode, "Messages")}</h1>
           {onToggleCollapse && (
             <button
               type="button"

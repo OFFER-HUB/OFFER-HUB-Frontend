@@ -17,7 +17,7 @@ export function RecommendedOffers(): React.JSX.Element {
     <div className={cn(NEUMORPHIC_CARD, "animate-fade-in-up")}>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-xl font-bold text-text-primary">Open Offers for You</h2>
+          <h2 className="text-xl font-bold text-text-primary">Open jobs for you</h2>
           <p className="text-sm text-text-secondary mt-1">Find your next project</p>
         </div>
         <Link
