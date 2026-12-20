@@ -89,6 +89,7 @@ export interface OrderEscrow {
   id: string;
   status: string;
   trustlessContractId?: string;
+  fundedAt?: string | null;
   /** Set when the escrow paid the seller, including dispute and milestone splits. */
   releasedAt?: string | null;
 }
@@ -116,6 +117,8 @@ export interface Order {
   nextActor?: OrderNextActor;
   nextAction?: OrderNextAction;
   nextActionDueAt?: string | null;
+  /** When the freelancer last delivered, for orders that did not go through a delivery with files. */
+  deliveredAt?: string | null;
   /** Rounds of changes the client already asked for. */
   revisionsUsed?: number;
   /** What was agreed. Only the part this app reads. */

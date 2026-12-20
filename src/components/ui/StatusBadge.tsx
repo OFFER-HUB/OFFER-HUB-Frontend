@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 import { getStatusEntry, type StatusKind, type Tone } from "@/constants/status-map";
 
-const TONE_CLASS: Record<Tone, string> = {
+export const TONE_CLASS: Record<Tone, string> = {
   neutral: "bg-tone-neutral-bg text-tone-neutral-fg",
   warning: "bg-tone-warning-bg text-tone-warning-fg",
   info: "bg-tone-info-bg text-tone-info-fg",

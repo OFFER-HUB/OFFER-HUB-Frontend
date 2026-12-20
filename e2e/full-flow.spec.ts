@@ -104,7 +104,8 @@ test.describe("Create and fund the escrow (scenario 2)", () => {
     await funded.getByRole("button", { name: "Done" }).click();
 
     expect(submitted).toEqual(["create", "fund"]);
-    await expect(page.getByText("In progress", { exact: true })).toBeVisible();
+    await expect(page.locator("header").getByText("In progress", { exact: true })).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "In progress, current" })).toBeVisible();
   });
 });
 
