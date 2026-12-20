@@ -8,16 +8,28 @@ export interface BankAccount {
   country: string;
   /** BlindPay rail, e.g. "SPEI_BITSO". See {@link SUPPORTED_CORRIDORS}. */
   rail: string;
-  accountNumber: string;
+  /** Ready to display, e.g. `••4821`. The API never sends the full number back. */
+  accountNumberMasked?: string;
+  /** @deprecated Only sent by API versions older than the masked responses. Never display it as is. */
+  accountNumber?: string;
   bankName: string;
   holderName: string;
   /** Set by BlindPay once the account is registered on their side; null until then. */
   blindpayBankAccountId: string | null;
   isDefault: boolean;
-  /** Rail-specific fields BlindPay requires (e.g. `pix_key`, `spei_protocol`). */
+  /** Rail-specific fields BlindPay requires (e.g. `spei_protocol`). Pix keys and document ids come back masked. */
   details: Record<string, unknown> | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** The account number as shown to its owner, whichever API version answered. */
+export function displayAccountNumber(
+  account: Pick<BankAccount, "accountNumberMasked" | "accountNumber">
+): string {
+  if (account.accountNumberMasked) return account.accountNumberMasked;
+  const full = account.accountNumber ?? "";
+  return full.length > 4 ? `••${full.slice(-4)}` : "••••";
 }
 
 export interface AddBankAccountData {

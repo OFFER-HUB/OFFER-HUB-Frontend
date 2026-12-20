@@ -1,3 +1,4 @@
+import type { KycProfile } from "@/lib/api/kyc";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import {
@@ -496,5 +497,67 @@ describe("useKycForm — existingProfile prefill", () => {
     expect(result.current.fields.country).toBe("MX");
     expect(result.current.fields.addressLine1).toBe("Calle Reforma 100");
     expect(result.current.fields.city).toBe("CDMX");
+  });
+});
+
+// ─── Tax id on file ───────────────────────────────────────────────────────────
+
+describe("useKycForm — tax id on file", () => {
+  const onFile = {
+    id: "kyc_1",
+    userId: "usr_1",
+    country: "MX",
+    taxIdMasked: "MAML•••••••X1",
+    addressLine1: "Calle Reforma 100",
+    city: "CDMX",
+    stateProvinceRegion: "CMX",
+    postalCode: "06600",
+    idDocCountry: "MX",
+    idDocType: "PASSPORT",
+    selfieFileUrl: "https://cdn.example.com/selfie.jpg",
+    idDocFrontFileUrl: "https://cdn.example.com/front.jpg",
+  } as unknown as KycProfile;
+  const submitEvent = () => ({ preventDefault: vi.fn() }) as unknown as React.FormEvent;
+
+  it("never puts the masked value in the field, and leaves the tax id out when it was not retyped", async () => {
+    mockSubmitKyc.mockResolvedValue({ id: "kyc_1", country: "MX" });
+    const { result } = renderHook(() => useKycForm({ existingProfile: onFile }));
+    await flush();
+
+    expect(result.current.fields.taxId).toBe("");
+    expect(result.current.storedTaxId).toBe("MAML•••••••X1");
+    await act(async () => {
+      await result.current.handleSubmit(submitEvent());
+    });
+
+    expect(mockSubmitKyc).toHaveBeenCalledTimes(1);
+    expect(mockSubmitKyc.mock.calls[0][1].taxId).toBeUndefined();
+  });
+
+  it("asks for it again when the country changes", async () => {
+    const { result } = renderHook(() => useKycForm({ existingProfile: onFile }));
+    await flush();
+    act(() => result.current.setField("country", "AR"));
+
+    expect(result.current.storedTaxId).toBeNull();
+    await act(async () => {
+      await result.current.handleSubmit(submitEvent());
+    });
+
+    expect(result.current.errors.taxId).toBeTruthy();
+    expect(mockSubmitKyc).not.toHaveBeenCalled();
+  });
+
+  it("shows KYC_TAX_ID_REQUIRED on the field", async () => {
+    mockSubmitKyc.mockRejectedValue(Object.assign(new Error("Enter your tax id"), { code: "KYC_TAX_ID_REQUIRED" }));
+    const { result } = renderHook(() => useKycForm({ existingProfile: onFile }));
+    await flush();
+    await act(async () => {
+      await result.current.handleSubmit(submitEvent());
+    });
+
+    expect(result.current.currentStep).toBe(2);
+    expect(result.current.errors.taxId).toBeTruthy();
+    expect(result.current.submitError).toBeNull();
   });
 });

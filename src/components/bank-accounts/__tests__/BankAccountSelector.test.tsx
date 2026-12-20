@@ -36,7 +36,7 @@ const NEW_ACCOUNT: BankAccount = {
   userId: "usr_1",
   country: "CO",
   rail: "ACH_COP_BITSO",
-  accountNumber: "1234567890",
+  accountNumberMasked: "••7890",
   bankName: "Bancolombia",
   holderName: "New Freelancer",
   blindpayBankAccountId: null,
@@ -61,7 +61,7 @@ const DEFAULT_ACCOUNT: BankAccount = {
   userId: "usr_1",
   country: "MX",
   rail: "SPEI_BITSO",
-  accountNumber: "032180000118359719",
+  accountNumberMasked: "••9719",
   bankName: "BBVA",
   holderName: "Jane Doe",
   blindpayBankAccountId: "bp_1",
@@ -76,12 +76,12 @@ const SECONDARY_ACCOUNT: BankAccount = {
   userId: "usr_1",
   country: "BR",
   rail: "PIX",
-  accountNumber: "00012345-6",
+  accountNumberMasked: "••3456",
   bankName: "Banco do Brasil",
   holderName: "Jane Doe",
   blindpayBankAccountId: "bp_2",
   isDefault: false,
-  details: { pix_key: "jane@example.com" },
+  details: { pix_key: "••••@example.com" },
   createdAt: "2026-01-02T00:00:00.000Z",
   updatedAt: "2026-01-02T00:00:00.000Z",
 };
@@ -146,7 +146,7 @@ describe("BankAccountSelector Account Management", () => {
 
     await screen.findByText("BBVA");
     expect(screen.getByText(/Mexico — SPEI/)).toBeInTheDocument();
-    expect(screen.getByText(/•••• 9719/)).toBeInTheDocument();
+    expect(screen.getByText(/••9719/)).toBeInTheDocument();
     expect(screen.getByText("Default")).toBeInTheDocument();
   });
 
