@@ -85,7 +85,8 @@ export function MilestonesField({ totalName }: { totalName: "budget" | "price" }
 
       {isOn && (
         <>
-          <ol className="space-y-3">
+          {/* The rules are about the whole plan, so leaving any of its fields checks all of it */}
+          <ol className="space-y-3" onBlur={() => void trigger("milestones")}>
             {fields.map((field, index) => {
               const rowErrors = errors?.[index];
               const criteriaError = rowErrors?.criteriaIndexes?.message ?? rowErrors?.criteriaIndexes?.root?.message;
