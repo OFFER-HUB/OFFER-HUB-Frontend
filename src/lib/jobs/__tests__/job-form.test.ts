@@ -18,6 +18,8 @@ const valid = (): JobFormOutput => ({
   budget: "300",
   deadline: dayFromNow(10),
   revisionsIncluded: 2,
+  payInMilestones: false,
+  milestones: [],
 });
 
 /** The messages of the schema for a valid job with these changes. */
@@ -110,6 +112,7 @@ describe("what is sent to the API", () => {
       revisionsIncluded: 2,
       deadline: new Date(2026, 11, 11, 23, 59, 59).toISOString(),
       deliveryDays: 10,
+      milestones: [],
     });
   });
 

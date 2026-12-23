@@ -1,3 +1,4 @@
+import type { ScopeMilestone } from "@/types/scope-milestone.types";
 import type { Order } from "@/types/order.types";
 
 // Backend uses UPPERCASE enums
@@ -28,6 +29,8 @@ export interface Service {
   revisionsIncluded?: number | null;
   /** File formats the buyer receives ("SVG"); empty or missing on older services */
   formats?: string[] | null;
+  /** Paid in 2–5 milestones; none for a service paid in one release (OFFER-HUB-API#500). */
+  milestones?: ScopeMilestone[] | null;
   status: ServiceStatus;
   totalOrders: number;
   averageRating: string | null;
@@ -47,6 +50,8 @@ export interface CreateServicePayload {
   revisionsIncluded: number;
   /** Sent in full: an empty list clears them. */
   formats: string[];
+  /** Sent in full: an empty list removes the plan. */
+  milestones: ScopeMilestone[];
 }
 
 export type UpdateServicePayload = Partial<CreateServicePayload>;

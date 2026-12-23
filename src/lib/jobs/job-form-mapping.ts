@@ -1,6 +1,7 @@
 import type { CreateOfferPayload, Offer, UpdateOfferPayload } from "@/lib/api/offers";
 import { dayFromNow, daysUntil, endOfDayIso, toDay } from "@/lib/calendar-day";
 import { SCOPE_LIMITS } from "@/constants/scope-form-copy";
+import { toMilestoneRows, toMilestonesPayload } from "@/lib/scope/milestones";
 import { toRows } from "@/lib/scope/scope.schema";
 import type { JobFormOutput, JobFormValues } from "./job-form.schema";
 
@@ -19,6 +20,8 @@ export function toFormValues(offer?: Offer): JobFormValues {
     budget: offer?.budget ?? "",
     deadline: offer ? savedDay(offer) : "",
     revisionsIncluded: offer?.revisionsIncluded ?? SCOPE_LIMITS.revisions.default,
+    payInMilestones: (offer?.milestones?.length ?? 0) > 0,
+    milestones: toMilestoneRows(offer?.milestones),
   };
 }
 
@@ -33,6 +36,7 @@ export function toCreatePayload(values: JobFormOutput): CreateOfferPayload {
     revisionsIncluded: values.revisionsIncluded,
     deadline: endOfDayIso(values.deadline),
     deliveryDays: Math.min(Math.max(daysUntil(values.deadline), DAYS.min), DAYS.max),
+    milestones: toMilestonesPayload(values, values.budget),
   };
 }
 

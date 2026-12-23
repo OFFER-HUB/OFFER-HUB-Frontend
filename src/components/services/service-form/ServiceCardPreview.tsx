@@ -1,6 +1,7 @@
 "use client";
 
 import { ServiceCard } from "@/components/marketplace/ServiceCard";
+import { MilestonePlanPreview } from "@/components/scope";
 import { SERVICE_FORM_COPY } from "@/constants/service-form-copy";
 import { scopeSummary } from "@/lib/scope/scope-summary";
 import type { ServiceFormValues } from "@/lib/services/service-form.schema";
@@ -38,6 +39,7 @@ export function ServiceCardPreview({ values }: { values: ServiceFormValues }): R
         }}
       />
       <p className="mt-4 text-helper text-text-secondary">{scopeSummary(values, values.price)}</p>
+      <MilestonePlanPreview values={values} total={values.price} />
     </div>
   );
 }
