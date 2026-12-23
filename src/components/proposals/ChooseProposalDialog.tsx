@@ -17,6 +17,8 @@ interface ChooseProposalDialogProps {
   /** What the order costs when the proposal has no rate of its own. */
   budget: string | number;
   deliveryDays?: number | null;
+  /** The job is paid in milestones: they are left out if the proposal asks for another amount. */
+  hasMilestones?: boolean;
   onClose: () => void;
   /** The job or the proposal changed since the page loaded. */
   onStale?: () => void;
@@ -27,12 +29,13 @@ export function ChooseProposalDialog({
   proposal,
   budget,
   deliveryDays,
+  hasMilestones = false,
   onClose,
   onStale,
 }: ChooseProposalDialogProps): React.JSX.Element {
   const id = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const { choose, isChoosing, error } = useChooseProposal(onStale);
+  const { choose, isChoosing, error, droppedOrderId, openOrder } = useChooseProposal(onStale);
   const { dialogRef } = useFocusTrapModal({ isOpen: true, onClose, isBlocking: isChoosing });
 
   // Not the main button: Enter right after opening must not choose anyone
@@ -40,6 +43,8 @@ export function ChooseProposalDialog({
 
   const name = getMarketplaceUserDisplayName(proposal.freelancer);
   const amount = proposal.proposedRate || budget;
+  const willDropMilestones =
+    hasMilestones && Boolean(proposal.proposedRate) && Math.round(Number(proposal.proposedRate) * 100) !== Math.round(Number(budget) * 100);
   const terms = [
     formatUsdc(amount),
     deliveryDays ? `${deliveryDays} day${deliveryDays === 1 ? "" : "s"}` : null,
@@ -85,20 +90,36 @@ export function ChooseProposalDialog({
 
         <FeeBreakdownNote amount={amount} audience="client" showRefundNote />
 
+        {(willDropMilestones || droppedOrderId) && (
+          <Card elevation="inset" padding="sm" role={droppedOrderId ? "status" : undefined}>
+            <p className="text-body text-text-primary">
+              {droppedOrderId ? CHOOSE_COPY.milestonesDropped : CHOOSE_COPY.milestonesWillDrop}
+            </p>
+          </Card>
+        )}
+
         {error && (
           <p role="alert" className="text-body font-medium text-danger">
             {error}
           </p>
         )}
 
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button ref={cancelRef} type="button" variant="secondary" onClick={onClose} disabled={isChoosing}>
-            {CHOOSE_COPY.cancel}
-          </Button>
-          <Button type="button" loading={isChoosing} onClick={() => void choose(proposal.id)}>
-            {isChoosing ? CHOOSE_COPY.confirming : CHOOSE_COPY.confirm}
-          </Button>
-        </div>
+        {droppedOrderId ? (
+          <div className="flex justify-end">
+            <Button type="button" onClick={openOrder}>
+              {CHOOSE_COPY.goToOrder}
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <Button ref={cancelRef} type="button" variant="secondary" onClick={onClose} disabled={isChoosing}>
+              {CHOOSE_COPY.cancel}
+            </Button>
+            <Button type="button" loading={isChoosing} onClick={() => void choose(proposal.id)}>
+              {isChoosing ? CHOOSE_COPY.confirming : CHOOSE_COPY.confirm}
+            </Button>
+          </div>
+        )}
       </div>
     </div>,
     document.body

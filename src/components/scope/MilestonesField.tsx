@@ -28,8 +28,8 @@ export interface MilestoneFormValues {
 }
 
 const CHIP = "min-h-9 rounded-xl px-3 py-1.5 text-helper font-semibold transition-shadow disabled:cursor-not-allowed disabled:opacity-50";
-const CHIP_IDLE = "bg-surface text-text-primary shadow-[3px_3px_6px_#d1d5db,-3px_-3px_6px_#ffffff]";
-const CHIP_ON = "bg-primary text-white shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]";
+const CHIP_IDLE = "bg-surface text-text-primary shadow-small";
+const CHIP_ON = "bg-primary text-white shadow-small";
 
 /**
  * The plan of an order paid in milestones (OFFER-HUB-API#500): only offered

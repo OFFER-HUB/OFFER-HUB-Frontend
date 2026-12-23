@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { ORDER_CONFIRM_PROMPTS, ORDER_LOAD_ERRORS } from "@/constants/order-messages";
 import type { ActionCode } from "@/constants/order-panels";
 import { ROLE_LABEL } from "@/constants/glossary";
-import { MilestonePaymentStatusCard } from "@/components/orders/MilestonePaymentStatusCard";
 import { OrderDialogs } from "@/components/orders/OrderDialogs";
+import { OrderMilestonesCard } from "@/components/orders/OrderMilestonesCard";
 import { OrderNotFoundCard } from "@/components/orders/OrderNotFoundCard";
 import { OrderProgressStepper } from "@/components/orders/OrderProgressStepper";
 import { OrderReviewSection } from "@/components/orders/OrderReviewSection";
@@ -20,6 +20,7 @@ import { WorkspaceLayout } from "@/components/workspace";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useOrderActions } from "@/hooks/useOrderActions";
 import { useOrderData } from "@/hooks/useOrderData";
+import { useMilestoneHandOver } from "@/hooks/useMilestoneHandOver";
 import { useOrderLiveUpdates } from "@/hooks/useOrderLiveUpdates";
 import { useOrderModals } from "@/hooks/useOrderModals";
 import { useOrderRoles } from "@/hooks/useOrderRoles";
@@ -48,6 +49,7 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
     onEvent: refetch,
     isEnabled: order !== null && !TERMINAL_ORDER_STATUSES.has(order.status),
   });
+  const handOver = useMilestoneHandOver(order);
   const [hasRefreshFailed, setHasRefreshFailed] = useState(false);
   const refresh = (): void => {
     setHasRefreshFailed(false);
@@ -166,6 +168,7 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
             />
             <OrderStatusBanner tone="error" message={actions.error} onDismiss={actions.dismissError} />
             <OrderStatusBanner tone="success" message={actions.success} onDismiss={actions.dismissSuccess} />
+            <OrderStatusBanner tone="success" message={handOver.message} onDismiss={handOver.dismiss} />
             <OrderActionBanner
               order={order}
               viewer={viewer}
@@ -199,6 +202,7 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
             )}
             {/* On a phone, what to do comes first */}
             <div className="workspace:hidden">{progress}</div>
+            <OrderMilestonesCard order={order} isSeller={roles.isSeller} />
             <OrderTabs
               order={order}
               isSeller={roles.isSeller}
@@ -209,7 +213,6 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
               onOrderUpdated={data.setOrder}
               onSubmitDelivery={order.status === "IN_PROGRESS" ? panelHandlers.SUBMIT_DELIVERY : undefined}
             />
-            {order.milestones && <MilestonePaymentStatusCard milestones={order.milestones} />}
             {roles.isReviewSectionVisible && (
               <OrderReviewSection
                 review={review}

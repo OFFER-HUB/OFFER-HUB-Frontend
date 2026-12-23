@@ -17,6 +17,7 @@ import { useCountdown } from "@/hooks/useCountdown";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
 import { formatUsdc } from "@/lib/money";
+import { currentMilestoneLine, milestoneActionNote } from "@/lib/orders/milestone-notes";
 import { resolveNextStep } from "@/lib/orders/next-step";
 import { hasDelivery, isFundingStalled, toPanelState } from "@/lib/orders/panel-state";
 import type { Order } from "@/types/order.types";
@@ -94,7 +95,7 @@ export function OrderActionPanel({
   onRefresh,
 }: OrderActionPanelProps): React.JSX.Element {
   const titleId = useId();
-  const { deadlineAt } = resolveNextStep(order, viewer === "client" ? "buyer" : "seller");
+  const { deadlineAt, actionCode } = resolveNextStep(order, viewer === "client" ? "buyer" : "seller");
   const { label, isPast } = useCountdown(deadlineAt);
   const state = toPanelState(order);
 
@@ -111,6 +112,8 @@ export function OrderActionPanel({
   }
 
   const spec: PanelSpec = ORDER_PANELS[state][viewer];
+  const milestoneLine = currentMilestoneLine(order);
+  const milestoneNote = milestoneActionNote(order, actionCode, viewer === "freelancer");
   const ctx = panelContext(order, viewer, counterpartName, deadlineAt, isPast ? null : label);
 
   const usable = (item: PanelAction | undefined): PanelAction | null =>
@@ -148,7 +151,13 @@ export function OrderActionPanel({
   return (
     <Card as="section" aria-labelledby={titleId} className="p-4 workspace:p-6">
       <h2 id={titleId} className="text-title font-semibold text-text-primary">{capitalize(spec.title(ctx))}</h2>
+      {milestoneLine && (
+        <p className="mt-2 inline-block rounded-lg px-2 py-0.5 text-helper font-semibold text-primary shadow-inset">
+          {milestoneLine}
+        </p>
+      )}
       <p className="mt-1 text-body text-text-primary">{capitalize(body)}</p>
+      {milestoneNote && <p className="mt-2 text-helper text-text-secondary">{milestoneNote}</p>}
 
       {(primary || secondary) && (
         <div className={cn("mt-4 grid gap-3", primary && secondary && "workspace:grid-cols-2")}>

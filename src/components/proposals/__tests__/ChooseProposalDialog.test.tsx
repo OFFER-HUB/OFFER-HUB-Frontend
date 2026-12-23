@@ -69,3 +69,35 @@ describe("ChooseProposalDialog", () => {
     expect(push).not.toHaveBeenCalled();
   });
 });
+
+describe("ChooseProposalDialog on a job paid in milestones", () => {
+  beforeEach(() => {
+    push.mockReset();
+    chooseApplication.mockReset();
+  });
+
+  it("warns before choosing a proposal at another price than the budget", () => {
+    open({ hasMilestones: true });
+    expect(screen.getByText(/This job is paid in milestones, but this proposal's price differs/)).toBeInTheDocument();
+  });
+
+  it("says nothing when the proposal asks for the budget", () => {
+    open({ hasMilestones: true, proposal: { ...PROPOSAL, proposedRate: "300.00" } });
+    expect(screen.queryByText(/paid in milestones/)).not.toBeInTheDocument();
+  });
+
+  it("when the API left the milestones out, tells the client before opening the order", async () => {
+    chooseApplication.mockResolvedValue({ order: { id: "ord_9" }, milestonesDropped: true });
+    open({ hasMilestones: true });
+    confirm();
+    expect(
+      await screen.findByText(
+        "Proposal chosen. Its price differs from the job budget, so the order is paid in one release instead of milestones."
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/This job is paid in milestones/)).not.toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Go to the order" }));
+    expect(push).toHaveBeenCalledWith("/app/orders/ord_9");
+  });
+});
