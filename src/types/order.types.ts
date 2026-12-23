@@ -130,6 +130,8 @@ export interface Order {
   nextActor?: OrderNextActor;
   nextAction?: OrderNextAction;
   nextActionDueAt?: string | null;
+  /** On an order paid in milestones, the milestone the next action is about (OFFER-HUB-API#500). */
+  nextActionMilestoneRef?: string | null;
   /** When the freelancer last delivered, for orders that did not go through a delivery with files. */
   deliveredAt?: string | null;
   /** Rounds of changes the client already asked for. */
@@ -212,6 +214,20 @@ export interface Milestone {
   status: 'OPEN' | 'COMPLETED' | 'RELEASED';
   dueDate?: string;
   completedAt?: string;
+  /** Orders paid in milestones (OFFER-HUB-API#500): its ref in the plan ("m1"). */
+  milestoneRef?: string;
+  /** Its place in the escrow: milestones are worked in this order. */
+  onChainIndex?: number | null;
+  /** The acceptance criteria (scope `crt_` ids) it is checked against. */
+  criteriaIds?: string[];
+  /** While it is current, copies of the order's deadline fields for it. */
+  dueAt?: string | null;
+  deliveredAt?: string | null;
+  reviewEndsAt?: string | null;
+  claimable?: boolean;
+  late?: boolean;
+  /** What it costs and what the freelancer receives from it. */
+  feeBreakdown?: FeeBreakdown;
 }
 
 export type PayoutStatus =

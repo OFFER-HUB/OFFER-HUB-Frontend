@@ -1,6 +1,7 @@
 "use client";
 
 import { OfferCard } from "@/components/marketplace/OfferCard";
+import { MilestonePlanPreview } from "@/components/scope";
 import { JOB_FORM_COPY } from "@/constants/job-form-copy";
 import { endOfDayIso } from "@/lib/calendar-day";
 import type { JobFormValues } from "@/lib/jobs/job-form.schema";
@@ -37,6 +38,7 @@ export function JobCardPreview({ values }: { values: JobFormValues }): React.JSX
         }}
       />
       <p className="mt-4 text-helper text-text-secondary">{scopeSummary(values, values.budget)}</p>
+      <MilestonePlanPreview values={values} total={values.budget} />
     </div>
   );
 }

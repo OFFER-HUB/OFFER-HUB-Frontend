@@ -9,6 +9,7 @@ import { getStatusEntry } from "@/constants/status-map";
 import { useCountdown } from "@/hooks/useCountdown";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime } from "@/lib/date-formatters";
+import { currentMilestoneLine, milestoneActionNote } from "@/lib/orders/milestone-notes";
 import { resolveNextStep, type ViewerRole } from "@/lib/orders/next-step";
 import type { Order, OrderNextAction } from "@/types/order.types";
 
@@ -70,6 +71,8 @@ export function OrderActionBanner({
     fromJob: order.source === "APPLICATION",
   };
   const timed = deadlineAt && copy.timed && (isPast ? `Overdue since ${context.date}.` : copy.timed(context));
+  const milestoneLine = currentMilestoneLine(order);
+  const milestoneNote = viewer && milestoneActionNote(order, actionCode, viewer === "seller");
   const needsWallet = onGetWallet !== undefined && !UNSIGNED_ACTIONS.has(actionCode) && handlers[actionCode] !== undefined;
   const handler = needsWallet ? onGetWallet : handlers[actionCode];
 
@@ -78,20 +81,26 @@ export function OrderActionBanner({
       variant={banner}
       title={copy.title(context)}
       body={
-        (timed || copy.body) && (
-          <p>
-            {timed && (
-              <span
-                title={formatDateTime(deadlineAt)}
-                className={cn(isUrgent && "inline-flex items-center gap-1 font-semibold text-danger")}
-              >
-                {isUrgent && <Icon path={ICON_PATHS.clock} size="sm" />}
-                {timed}
-              </span>
+        (timed || copy.body || milestoneLine) && (
+          <>
+            {milestoneLine && <p className="font-semibold text-text-primary">{milestoneLine}</p>}
+            {(timed || copy.body) && (
+              <p>
+                {timed && (
+                  <span
+                    title={formatDateTime(deadlineAt)}
+                    className={cn(isUrgent && "inline-flex items-center gap-1 font-semibold text-danger")}
+                  >
+                    {isUrgent && <Icon path={ICON_PATHS.clock} size="sm" />}
+                    {timed}
+                  </span>
+                )}
+                {timed && copy.body && " "}
+                {copy.body?.(context)}
+              </p>
             )}
-            {timed && copy.body && " "}
-            {copy.body?.(context)}
-          </p>
+            {milestoneNote && <p className="text-helper text-text-secondary">{milestoneNote}</p>}
+          </>
         )
       }
       primary={

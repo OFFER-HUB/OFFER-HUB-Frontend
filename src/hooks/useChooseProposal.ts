@@ -13,6 +13,13 @@ export interface UseChooseProposalReturn {
   isChoosing: boolean;
   error: string | null;
   reset: () => void;
+  /**
+   * Set when the order was created without the job's milestones because the
+   * proposal asks for another amount (`milestonesDropped`). The page stays so
+   * the client reads it, then `openOrder` goes on.
+   */
+  droppedOrderId: string | null;
+  openOrder: () => void;
 }
 
 function toMessage({ status, code }: ApplicationApiError): string {
@@ -31,6 +38,7 @@ export function useChooseProposal(onStale?: () => void): UseChooseProposalReturn
   const token = useAuthStore((state) => state.token);
   const [isChoosing, setIsChoosing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [droppedOrderId, setDroppedOrderId] = useState<string | null>(null);
   const inFlight = useRef(false);
   // A retry sends the same key, so a lost answer can't create a second order
   const attempt = useRef<{ applicationId: string; key: string } | null>(null);
@@ -46,9 +54,10 @@ export function useChooseProposal(onStale?: () => void): UseChooseProposalReturn
       }
 
       try {
-        const { order } = await chooseApplication(token, applicationId, attempt.current.key);
+        const { order, milestonesDropped } = await chooseApplication(token, applicationId, attempt.current.key);
         attempt.current = null;
-        router.push(`/app/orders/${order.id}`);
+        if (milestonesDropped) setDroppedOrderId(order.id);
+        else router.push(`/app/orders/${order.id}`);
       } catch (err) {
         const apiError = err as ApplicationApiError;
         console.error("Failed to choose the proposal:", err);
@@ -62,6 +71,9 @@ export function useChooseProposal(onStale?: () => void): UseChooseProposalReturn
   );
 
   const reset = useCallback(() => setError(null), []);
+  const openOrder = useCallback(() => {
+    if (droppedOrderId) router.push(`/app/orders/${droppedOrderId}`);
+  }, [droppedOrderId, router]);
 
-  return { choose, isChoosing, error, reset };
+  return { choose, isChoosing, error, reset, droppedOrderId, openOrder };
 }

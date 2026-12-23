@@ -1,3 +1,4 @@
+import type { ScopeMilestone } from "@/types/scope-milestone.types";
 import { API_URL } from "@/config/api";
 import { toFormApiError } from "@/lib/api/form-error";
 import type { OfferStatus } from "@/types/client-offer.types";
@@ -40,6 +41,8 @@ export interface Offer {
   deliverables?: string[] | null;
   acceptanceCriteria?: { text: string }[] | null;
   revisionsIncluded?: number | null;
+  /** Paid in 2–5 milestones; none for a job paid in one release (OFFER-HUB-API#500). */
+  milestones?: ScopeMilestone[] | null;
   attachments: OfferAttachment[];
   createdAt: string;
   updatedAt: string;
@@ -55,6 +58,8 @@ export interface CreateOfferPayload {
   acceptanceCriteria: { text: string }[];
   revisionsIncluded: number;
   deliveryDays: number;
+  /** Sent in full: an empty list removes the plan. */
+  milestones: ScopeMilestone[];
 }
 
 export type UpdateOfferPayload = Partial<CreateOfferPayload>;

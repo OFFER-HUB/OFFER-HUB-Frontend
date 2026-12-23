@@ -58,6 +58,8 @@ export interface ChooseApplicationResult {
   application: { id: string; status: ApplicationStatus };
   order: { id: string; status: string; paymentDueAt: string | null };
   onHoldCount: number;
+  /** The job had milestones but the proposal asks for another amount, so the order is paid in one release. */
+  milestonesDropped?: boolean;
 }
 
 /** An application error the UI reacts to, e.g. `OFFER_NOT_OPEN`. */

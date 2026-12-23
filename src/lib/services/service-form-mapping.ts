@@ -1,4 +1,5 @@
 import { SERVICE_LIMITS } from "@/constants/service-form-copy";
+import { toMilestoneRows, toMilestonesPayload } from "@/lib/scope/milestones";
 import { toRows } from "@/lib/scope/scope.schema";
 import type { CreateServicePayload, Service } from "@/types/service.types";
 import { formatsOf } from "./formats";
@@ -17,6 +18,8 @@ export function toServiceFormValues(service?: Service): ServiceFormValues {
     deliveryDays: service ? String(service.deliveryDays) : "",
     revisionsIncluded: service?.revisionsIncluded ?? SERVICE_LIMITS.revisions.default,
     price: service?.price ?? "",
+    payInMilestones: (service?.milestones?.length ?? 0) > 0,
+    milestones: toMilestoneRows(service?.milestones),
   };
 }
 
@@ -32,5 +35,6 @@ export function toServicePayload(values: ServiceFormOutput): CreateServicePayloa
     formats: values.formats,
     acceptanceCriteria: values.acceptanceCriteria,
     revisionsIncluded: values.revisionsIncluded,
+    milestones: toMilestonesPayload(values, values.price),
   };
 }

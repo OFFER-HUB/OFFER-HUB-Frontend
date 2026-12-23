@@ -14,6 +14,8 @@ const VALUES: ServiceFormValues = {
   deliveryDays: "5",
   revisionsIncluded: 2,
   price: "280",
+  payInMilestones: false,
+  milestones: [],
 };
 
 function messages(changes: Partial<ServiceFormValues>): string[] {
@@ -69,6 +71,7 @@ describe("what is sent to the API", () => {
       acceptanceCriteria: [{ text: "Works on mobile 390px" }],
       revisionsIncluded: 2,
       formats: ["SVG", "PDF"],
+      milestones: [],
     });
     expect(send({}).formats).toEqual([]);
   });

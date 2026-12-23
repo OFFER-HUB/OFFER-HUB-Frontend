@@ -52,5 +52,6 @@ test("a freelancer publishes a service with its package on a phone", async ({ pa
     acceptanceCriteria: [{ text: "Works on mobile 390px" }],
     revisionsIncluded: 2,
     formats: ["HTML", "Figma"],
+    milestones: [],
   });
 });

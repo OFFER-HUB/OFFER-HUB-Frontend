@@ -2,7 +2,7 @@
 
 import { useFormContext } from "react-hook-form";
 import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
-import { AmountInput, Field, FormSection } from "@/components/scope";
+import { AmountInput, Field, FormSection, MilestonesField } from "@/components/scope";
 import { SERVICE_FORM_COPY } from "@/constants/service-form-copy";
 import type { ServiceFormValues } from "@/lib/services/service-form.schema";
 
@@ -16,6 +16,7 @@ export function ServicePricingSection({ disabled }: { disabled: boolean }): Reac
         {(aria) => <AmountInput {...aria} {...register("price")} hasError={Boolean(error)} />}
       </Field>
       <FeeBreakdownNote amount={watch("price")} audience="freelancer" />
+      <MilestonesField totalName="price" />
     </FormSection>
   );
 }

@@ -44,6 +44,8 @@ export interface ClientOfferDetail extends Omit<ClientOffer, "applicants"> {
   description: string;
   /** Days to deliver, when the job has a scope. */
   deliveryDays?: number | null;
+  /** How many milestones the job is paid in; 0 for one release (OFFER-HUB-API#500). */
+  milestoneCount?: number;
   applicants: Applicant[];
   attachments?: OfferAttachmentData[];
 }

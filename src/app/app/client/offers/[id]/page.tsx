@@ -86,6 +86,7 @@ function mapApiOfferToDetail(apiOffer: Offer): ClientOfferDetail & { apiAttachme
     status: apiOffer.status,
     createdAt: apiOffer.createdAt.split("T")[0],
     deliveryDays: apiOffer.deliveryDays,
+    milestoneCount: apiOffer.milestones?.length ?? 0,
     applicants: [], // TODO: Will be populated when applicants feature is added
     attachments: undefined,
     apiAttachments: apiOffer.attachments,
@@ -428,6 +429,7 @@ export default function OfferPanelPage(): React.JSX.Element {
           proposal={choosing}
           budget={offer.budget}
           deliveryDays={offer.deliveryDays}
+          hasMilestones={(offer.milestoneCount ?? 0) > 0}
           onClose={closeChoose}
           onStale={reloadOffer}
         />

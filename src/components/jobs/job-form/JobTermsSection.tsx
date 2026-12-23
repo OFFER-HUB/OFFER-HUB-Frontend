@@ -2,7 +2,7 @@
 
 import { Controller, useFormContext } from "react-hook-form";
 import { FeeBreakdownNote } from "@/components/fees/FeeBreakdownNote";
-import { AmountInput, Field, FieldError, FormSection, ReviewWindow, RevisionsField } from "@/components/scope";
+import { AmountInput, Field, FieldError, FormSection, MilestonesField, ReviewWindow, RevisionsField } from "@/components/scope";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { JOB_FORM_COPY } from "@/constants/job-form-copy";
 import { dayFromNow } from "@/lib/calendar-day";
@@ -46,6 +46,7 @@ export function JobTermsSection({ disabled }: { disabled: boolean }): React.JSX.
         <RevisionsField hint={JOB_FORM_COPY.revisions.hint} />
         <ReviewWindow amount={budget} hint={JOB_FORM_COPY.review.hint} />
       </div>
+      <MilestonesField totalName="budget" />
     </FormSection>
   );
 }

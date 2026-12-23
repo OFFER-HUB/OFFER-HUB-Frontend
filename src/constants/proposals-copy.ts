@@ -7,6 +7,13 @@ export const CHOOSE_COPY = {
   cancel: "Cancel",
   confirm: "Choose and continue to payment",
   confirming: "Choosing…",
+  /** Before choosing: the job is paid in milestones and this proposal asks for another amount. */
+  milestonesWillDrop:
+    "This job is paid in milestones, but this proposal's price differs from the budget. The order will be paid in one release.",
+  /** After choosing, when the API says the milestones were left out. */
+  milestonesDropped:
+    "Proposal chosen. Its price differs from the job budget, so the order is paid in one release instead of milestones.",
+  goToOrder: "Go to the order",
 } as const;
 
 export const CHOOSE_ERROR = {

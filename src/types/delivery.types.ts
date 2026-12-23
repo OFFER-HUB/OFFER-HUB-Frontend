@@ -34,6 +34,10 @@ export interface Delivery {
   decidedAt: string | null;
   items: DeliveryItem[];
   criteria: DeliveryCriterion[];
+  /** On an order paid in milestones, the milestone (its `id`) this delivery is for. */
+  milestoneId?: string | null;
+  /** When its final files opened to the client: the order or its milestone was paid. */
+  unlockedAt?: string | null;
 }
 
 /** A short-lived link, or how long to wait while the API checks the file. */
