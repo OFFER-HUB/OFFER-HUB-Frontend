@@ -11,7 +11,7 @@ const proposal = (id: string, changes: Partial<Application> = {}, freelancer: Pa
   status: "PENDING",
   createdAt: `2026-12-0${id.slice(-1)}T10:00:00Z`,
   updatedAt: "",
-  freelancer: { id: `usr_${id}`, firstName: id, completedOrders: 3, averageRating: 4, totalReviews: 3, onTimeRate: 1, ...freelancer },
+  freelancer: { id: `usr_${id}`, firstName: id, completedOrders: 3, averageRating: 4, totalReviews: 3, onTimeRate: 100, ...freelancer },
   ...changes,
 });
 

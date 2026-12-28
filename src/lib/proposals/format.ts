@@ -33,7 +33,7 @@ export function proposalFacts(proposal: Application, budget: string | number, jo
     delivery: days === null ? COPY.none : COPY.days(days),
     rating: isNew || rating === null || rating === undefined ? COPY.none : `${rating.toFixed(1)} (${freelancer?.totalReviews ?? 0})`,
     completed: isNew ? COPY.none : String(freelancer?.completedOrders ?? 0),
-    onTime: isNew || onTime === null || onTime === undefined ? COPY.none : `${Math.round(onTime * 100)}%`,
+    onTime: isNew || onTime === null || onTime === undefined ? COPY.none : `${Math.round(onTime)}%`,
     isNew,
     isUnavailable: !freelancer,
   };

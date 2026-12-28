@@ -39,8 +39,8 @@ export function ProposalActions({ proposal, facts, isJobOpen, layout, onChoose, 
   );
   return (
     <div className={cn("flex items-center gap-2", layout === "row" ? "justify-end" : "flex-wrap")}>
-      {proposal.status !== "PENDING" && <StatusBadge kind="proposal" status={proposal.status} />}
-      {canAct && <ShortlistToggle isOn={proposal.status === "SHORTLISTED"} onToggle={() => void onToggleShortlist(proposal.id)} />}
+      {proposal.status !== "PENDING" && !(canAct && proposal.status === "SHORTLISTED") && <StatusBadge kind="proposal" status={proposal.status} />}
+      {canAct && <ShortlistToggle isOn={proposal.status === "SHORTLISTED"} onToggle={() => void onToggleShortlist(proposal.id)} compact={layout === "row"} />}
       {layout === "row" && choose}
       <ProposalRowMenu proposal={proposal} name={facts.name} onDecline={canAct ? () => onDecline(proposal.id) : undefined} />
       {layout === "card" && choose && <div className="basis-full">{choose}</div>}

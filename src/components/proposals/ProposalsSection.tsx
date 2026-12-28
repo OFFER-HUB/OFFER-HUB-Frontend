@@ -56,7 +56,7 @@ export function ProposalsSection({ data, budget, jobDays, isJobOpen, onChoose, j
           <p className="py-6 text-center text-body text-text-secondary">{COPY.emptyShortlist}</p>
         ) : (
           <>
-            <div className="hidden lg:block">
+            <div className="hidden overflow-x-auto lg:block">
               <ProposalsTable proposals={shown} budget={budget} jobDays={jobDays} isJobOpen={isJobOpen} sort={sort} rowErrors={rowErrors} {...handlers} />
             </div>
             <div className="space-y-3 lg:hidden">

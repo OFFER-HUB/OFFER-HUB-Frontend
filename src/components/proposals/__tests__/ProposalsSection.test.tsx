@@ -24,7 +24,7 @@ const LAURA: Application = {
   status: "PENDING",
   createdAt: "2026-12-20T10:00:00Z",
   updatedAt: "",
-  freelancer: { id: "usr_l", firstName: "Laura", lastName: "M.", professionalTitle: "Web developer", averageRating: 4.9, totalReviews: 12, completedOrders: 12, onTimeRate: 1 },
+  freelancer: { id: "usr_l", firstName: "Laura", lastName: "M.", professionalTitle: "Web developer", averageRating: 4.9, totalReviews: 12, completedOrders: 12, onTimeRate: 100 },
 };
 const PEDRO: Application = {
   ...LAURA,

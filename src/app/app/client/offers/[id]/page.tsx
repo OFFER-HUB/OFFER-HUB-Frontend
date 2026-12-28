@@ -281,7 +281,9 @@ export default function OfferPanelPage(): React.JSX.Element {
               </div>
             </div>
           )}
+        </div>
 
+        <div className="lg:col-span-3 lg:row-start-2">
           <ProposalsSection
             data={proposalsData}
             budget={offer.budget}
@@ -292,7 +294,7 @@ export default function OfferPanelPage(): React.JSX.Element {
           />
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-6 lg:col-start-3 lg:row-start-1">
           <div className={NEUMORPHIC_CARD}>
             <h2 className="text-lg font-semibold text-text-primary mb-4">Details</h2>
             <div className="space-y-4">

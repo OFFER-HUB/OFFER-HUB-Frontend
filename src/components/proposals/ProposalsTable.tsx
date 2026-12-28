@@ -28,7 +28,7 @@ const SORTED_COLUMN: Partial<Record<ProposalSort, { column: "price" | "delivery"
 export function ProposalsTable({ proposals, budget, jobDays, isJobOpen, sort, rowErrors, ...handlers }: ProposalsTableProps): React.JSX.Element {
   const sorted = SORTED_COLUMN[sort];
   const ariaSort = (column: "price" | "delivery" | "rating") => (sorted?.column === column ? sorted.dir : undefined);
-  const th = "sticky top-0 bg-surface px-3 py-2 text-left text-helper font-semibold text-text-secondary";
+  const th = "sticky top-0 whitespace-nowrap bg-surface px-3 py-2 text-left text-helper font-semibold text-text-secondary";
 
   return (
     <table className="w-full border-separate border-spacing-0">

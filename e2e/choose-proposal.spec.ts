@@ -84,6 +84,6 @@ test("the client chooses a proposal and lands on the order awaiting payment", as
 
   await page.goto(`/app/client/offers/${JOB_ID}`);
   await expect(page.getByText(/^You chose Leo Paz\. Lock the payment by/)).toBeVisible();
-  await expect(page.getByText("On hold", { exact: true })).toBeVisible();
+  await expect(page.getByText("On hold", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Choose", exact: true })).toHaveCount(0);
 });
