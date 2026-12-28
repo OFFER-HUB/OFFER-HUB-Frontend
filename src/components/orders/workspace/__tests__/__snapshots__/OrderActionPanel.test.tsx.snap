@@ -2,12 +2,12 @@
 
 exports[`OrderActionPanel > AWAITING_PAYMENT > client 1`] = `
 {
-  "body": "You pay $300.00 USDC into an escrow. Laura only gets it when you approve.",
+  "body": "Funds go into a contract on Stellar. Laura gets paid only when you approve or the review window ends.",
   "buttons": [
-    "Lock payment",
+    "Pay $300.00 USDC",
     "Cancel order",
   ],
-  "title": "Lock the payment to start",
+  "title": "Lock the payment",
 }
 `;
 
@@ -260,12 +260,12 @@ exports[`OrderActionPanel > RELEASING > freelancer 1`] = `
 
 exports[`OrderActionPanel > SECURING_FUNDS > client 1`] = `
 {
-  "body": "This is taking longer than usual. Try again, or cancel if you changed your mind.",
+  "body": "The contract was created, but the payment wasn't locked yet.",
   "buttons": [
-    "Retry",
+    "Retry step 2 of 2",
     "Cancel and unlock",
   ],
-  "title": "Securing your payment",
+  "title": "Finish locking the payment",
 }
 `;
 

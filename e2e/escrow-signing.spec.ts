@@ -142,6 +142,7 @@ test.describe("D2.1 client-side signing — Release Funds", () => {
 test.describe("orders paid in milestones (#748)", () => {
   const milestone = (milestoneRef: string, title: string, status: "OPEN" | "COMPLETED" | "RELEASED", onChainIndex: number) => ({
     id: `mil_${milestoneRef}`,
+    orderId: ORDER_ID,
     milestoneRef,
     title,
     description: "",

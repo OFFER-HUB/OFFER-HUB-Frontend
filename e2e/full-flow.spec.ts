@@ -8,6 +8,7 @@ import {
   ORDER_ID,
   SELLER_ID,
   buildOrder,
+  mockStellarBalances,
   fakeAdminJwt,
   seedSignedInSession,
   seedWalletConfig,
@@ -93,7 +94,9 @@ test.describe("Create and fund the escrow (scenario 2)", () => {
 
     await page.goto(`/app/orders/${ORDER_ID}`);
 
-    await page.getByRole("region", { name: "Lock the payment to start", exact: true }).getByRole("button", { name: "Lock payment" }).click();
+    const checkout = page.getByRole("region", { name: "Lock the payment", exact: true });
+    await expect(checkout.getByText("Your wallet is ready.")).toBeVisible();
+    await checkout.getByRole("button", { name: "Pay $250.00 USDC" }).click();
     const signing = page.getByRole("dialog", { name: "Lock payment" });
     await expect(signing.getByText("Payment locked")).toBeVisible();
     await expect(signing.getByRole("link")).toHaveCount(2);
@@ -102,6 +105,28 @@ test.describe("Create and fund the escrow (scenario 2)", () => {
     expect(submitted).toEqual(["create", "fund"]);
     await expect(page.locator("header").getByText("In progress", { exact: true })).toBeVisible();
     await expect(page.getByRole("listitem").filter({ hasText: "In progress, current" })).toBeVisible();
+  });
+});
+
+test.describe("Checkout readiness (#658)", () => {
+  test("a wallet without enough USDC can't start paying, and is told how much it needs", async ({ page }) => {
+    await seedSignedInSession(page);
+    await mockStellarBalances(page, BUYER_USER.wallet.publicKey, { usdc: "100" });
+    await seedWalletConfig(page, {});
+    await mockQuietApi(page);
+    let prepared = false;
+    await page.route(`**/api/v1/orders/${ORDER_ID}`, (route) => json(route, buildOrder({ status: "ORDER_CREATED", metadata: {} })));
+    await page.route("**/api/v1/orders/**/escrow/prepare", (route) => {
+      prepared = true;
+      return json(route, {});
+    });
+
+    await page.goto(`/app/orders/${ORDER_ID}`);
+    const checkout = page.getByRole("region", { name: "Lock the payment", exact: true });
+    await expect(checkout.getByText("You need $250.00 USDC. Your wallet has $100.00 USDC.")).toBeVisible();
+    await expect(checkout.getByRole("button", { name: "Pay $250.00 USDC" })).toBeDisabled();
+    await expect(checkout.getByRole("link", { name: "Add USDC" })).toHaveAttribute("href", "/app/wallet");
+    expect(prepared).toBe(false);
   });
 });
 

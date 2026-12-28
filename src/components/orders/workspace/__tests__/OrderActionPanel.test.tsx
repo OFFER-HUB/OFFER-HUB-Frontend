@@ -119,7 +119,24 @@ describe("OrderActionPanel", () => {
   });
 
   it("only lets a stalled funding be cancelled", () => {
-    expect(show({ ...ORDERS.SECURING_FUNDS, fundingStalled: false }, "client").buttons).toEqual(["Continue"]);
+    expect(show({ ...ORDERS.SECURING_FUNDS, fundingStalled: false }, "client").buttons).toEqual(["Retry step 2 of 2"]);
+  });
+
+  it("while the contract is being created, the client can continue", () => {
+    expect(show({ ...ORDERS.SECURING_FUNDS, status: "ESCROW_CREATING", fundingStalled: false }, "client").buttons).toEqual(["Continue"]);
+  });
+
+  it("once the contract exists, only locking the payment is left", () => {
+    const { panel } = show(ORDERS.SECURING_FUNDS, "client");
+    expect(panel).toHaveTextContent("Finish locking the payment");
+    expect(panel).toHaveTextContent("The contract was created, but the payment wasn't locked yet.");
+  });
+
+  it("waiting for payment, the client pays the whole amount in one action", () => {
+    const { panel, buttons } = show(ORDERS.AWAITING_PAYMENT, "client");
+    expect(buttons[0]).toBe("Pay $300.00 USDC");
+    expect(panel).toHaveTextContent("gets paid only when you approve or the review window ends.");
+    expect(panel).toHaveTextContent("You'll confirm 2 steps in your wallet.");
   });
 
   it("leaves out actions whose flow does not exist", () => {

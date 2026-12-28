@@ -14,13 +14,13 @@ const SENDING = "Sending to Stellar…";
 
 export const SIGNING_COPY: Record<SigningOperation, SigningStepCopy> = {
   create: {
-    stepName: "Create the escrow",
+    stepName: "Create the payment contract",
     awaiting: "This creates the contract that will hold the payment. No money moves yet.",
     submitting: SENDING,
     confirmed: "Escrow created",
   },
   fund: {
-    stepName: "Fund the escrow",
+    stepName: "Lock the payment in the contract",
     awaiting: "This sends the payment from your wallet to the contract.",
     submitting: SENDING,
     confirmed: "Escrow funded",

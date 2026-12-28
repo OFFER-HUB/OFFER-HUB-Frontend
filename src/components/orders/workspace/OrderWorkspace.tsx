@@ -30,6 +30,8 @@ import { resolveOrderProgress } from "@/lib/orders/progress";
 import { useAuthStore } from "@/stores/auth-store";
 import { TERMINAL_ORDER_STATUSES } from "@/types/order.types";
 import { OrderActionBanner, type OrderActionHandlers } from "./OrderActionBanner";
+import { CheckoutActionPanel } from "@/components/checkout/CheckoutActionPanel";
+import { toPanelState } from "@/lib/orders/panel-state";
 import { OrderActionPanel } from "./OrderActionPanel";
 import { OrderAsideSummary } from "./OrderAsideSummary";
 import { OrderDeadlineCard } from "./OrderDeadlineCard";
@@ -39,6 +41,7 @@ import { OrderWorkspaceHeader } from "./OrderWorkspaceHeader";
 import { OrderWorkspaceSkeleton } from "./OrderWorkspaceSkeleton";
 
 const PAYOUT_ANCHOR = "order-payout";
+const CHECKOUT_ANCHOR = "order-checkout";
 
 /** The order page on the Workspace template. */
 export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Element {
@@ -108,6 +111,9 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
   const disputeId = order.dispute?.id;
 
   const progress = <OrderProgressStepper progress={resolveOrderProgress(order)} />;
+  // Paying is one screen: what it costs, whether the wallet can pay, and one Pay button
+  const isCheckout = roles.isBuyer && !needsWallet && toPanelState(order) === "AWAITING_PAYMENT";
+  const ActionPanel = isCheckout ? CheckoutActionPanel : OrderActionPanel;
 
   const openDispute = disputeId
     ? () => router.push(`${roles.isSeller ? "/app/freelancer/disputes" : "/app/disputes"}/${disputeId}`)
@@ -135,7 +141,10 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
   const available = new Set((Object.keys(panelHandlers) as ActionCode[]).filter((code) => panelHandlers[code]));
 
   const handlers: OrderActionHandlers = {
-    PAY: actions.handleLockPayment,
+    // The checkout checks the wallet first, so the banner takes the client there
+    PAY: isCheckout
+      ? () => document.getElementById(CHECKOUT_ANCHOR)?.scrollIntoView({ behavior: "smooth", block: "start" })
+      : actions.handleLockPayment,
     FINISH_FUNDING: actions.handleLockPayment,
     DELIVER: actions.handleMarkCompleted,
     REVIEW_DELIVERY: modals.openReleaseModal,
@@ -184,21 +193,23 @@ export function OrderWorkspace({ orderId }: { orderId: string }): React.JSX.Elem
         main={
           <div className="space-y-3 workspace:space-y-6">
             {viewer && (
-              <OrderActionPanel
-                order={order}
-                viewer={roles.isBuyer ? "client" : "freelancer"}
-                counterpartName={counterpartName}
-                onAction={(code) => {
-                  setLastAction(code);
-                  panelHandlers[code]?.();
-                }}
-                available={available}
-                isProcessing={actions.isProcessing}
-                processingAction={lastAction}
-                needsWallet={needsWallet}
-                hasError={actions.error !== null}
-                onRefresh={refresh}
-              />
+              <div id={CHECKOUT_ANCHOR} className="scroll-mt-4">
+                <ActionPanel
+                  order={order}
+                  viewer={roles.isBuyer ? "client" : "freelancer"}
+                  counterpartName={counterpartName}
+                  onAction={(code) => {
+                    setLastAction(code);
+                    panelHandlers[code]?.();
+                  }}
+                  available={available}
+                  isProcessing={actions.isProcessing}
+                  processingAction={lastAction}
+                  needsWallet={needsWallet}
+                  hasError={actions.error !== null}
+                  onRefresh={refresh}
+                />
+              </div>
             )}
             {/* On a phone, what to do comes first */}
             <div className="workspace:hidden">{progress}</div>

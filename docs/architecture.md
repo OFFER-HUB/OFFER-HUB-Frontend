@@ -151,6 +151,18 @@ Orders paid in one release sign exactly as before.
 
 Only "Enable USDC" (`useUsdcTrustline`) signs a transaction outside it, because it can appear inside the modal.
 
+### Checkout (paying an order)
+
+While an order waits for payment, the client's panel is `CheckoutActionPanel` (`src/components/checkout/`). It shows three things:
+
+- **Summary:** the price, the fees and who pays them, what the freelancer receives, and the payment deadline.
+- **Wallet check:** `useCheckoutReadiness`, built on `checkoutReadiness` in `src/lib/checkout/readiness.ts`. It checks that the connected wallet is the account's, exists on Stellar, holds USDC and holds enough of it. Each problem has one fix button.
+- **Pay button:** "Pay $X" runs `lockPayment` (create, then fund) in the signing modal. It stays disabled until the wallet is ready. If Stellar RPC can't be read, the client can still pay, because the network refuses a payment the wallet can't cover.
+
+The banner's "Lock payment" scrolls to the panel instead of signing, so the wallet check always runs first. When only the funding is left (the contract exists), the panel offers "Retry step 2 of 2", which skips the create step.
+
+Playwright answers the app's Stellar RPC balance read with `mockStellarBalances` (`e2e/fixtures.ts`), applied by `seedSignedInSession`.
+
 ## API Layer
 
 All communication with the NestJS backend goes through `src/lib/api/`.
