@@ -6,7 +6,7 @@ import { WalletConnectModal } from "@/components/wallet/WalletConnectModal";
 import { useWalletKit } from "@/hooks/use-wallet-kit";
 import { getOrderById } from "@/lib/api/orders";
 import { SigningError, toSigningError } from "@/lib/signing/errors";
-import type { SignedTx, SigningFlow, SigningRole, SigningStatus } from "@/lib/signing/types";
+import type { SignedTx, SigningFlow, SigningProgress, SigningRole, SigningStatus } from "@/lib/signing/types";
 import { externalWalletRequiredMessage } from "@/lib/signing/wallet";
 import { isWalletCancellation, toWalletErrorMessage } from "@/lib/wallet-error-messages";
 import { useAuthStore } from "@/stores/auth-store";
@@ -34,6 +34,8 @@ export interface SigningState {
   status: SigningStatus;
   error: SigningError | null;
   txs: SignedTx[];
+  /** The milestone being signed, on an order paid in milestones. */
+  progress: SigningProgress | null;
 }
 
 interface Session {
@@ -55,7 +57,7 @@ interface SigningFlowContextValue {
   getDraft: <I>(flow: SigningFlow<I>, orderId: string) => I | undefined;
 }
 
-const IDLE: SigningState = { flowId: null, stepIndex: 0, status: "idle", error: null, txs: [] };
+const IDLE: SigningState = { flowId: null, stepIndex: 0, status: "idle", error: null, txs: [], progress: null };
 
 const SigningFlowContext = createContext<SigningFlowContextValue | null>(null);
 
@@ -141,7 +143,7 @@ export function SigningFlowProvider({ children }: { children: React.ReactNode })
 
       for (let index = firstIndex; index < flow.steps.length; index += 1) {
         const step = flow.steps[index];
-        update({ stepIndex: index, status: "building", error: null });
+        update({ stepIndex: index, status: "building", error: null, progress: null });
         try {
           if (step.isDone && index === firstIndex) {
             // The answer of a failed attempt may have been lost after the step went through, so ask again
@@ -152,7 +154,10 @@ export function SigningFlowProvider({ children }: { children: React.ReactNode })
               continue;
             }
           }
-          const ctx = { token, orderId, callerRole, sign };
+          const onProgress = (progress: SigningProgress | null): void => {
+            if (!isStopped()) update({ progress });
+          };
+          const ctx = { token, orderId, callerRole, order: options.order, onProgress, sign };
           const { txHash } = await step.run(ctx, options.input);
           if (isStopped()) return;
           if (txHash) {

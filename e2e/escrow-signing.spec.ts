@@ -138,3 +138,47 @@ test.describe("D2.1 client-side signing — Release Funds", () => {
     await expect(page.getByPlaceholder(/describe the issue/)).toHaveValue(text);
   });
 });
+
+test.describe("orders paid in milestones (#748)", () => {
+  const milestone = (milestoneRef: string, title: string, status: "OPEN" | "COMPLETED" | "RELEASED", onChainIndex: number) => ({
+    id: `mil_${milestoneRef}`,
+    milestoneRef,
+    title,
+    description: "",
+    amount: "200.00",
+    status,
+    onChainIndex,
+  });
+  const order = buildOrder({
+    amount: "600.00",
+    nextActionMilestoneRef: "m2",
+    milestones: [milestone("m1", "Wireframes", "RELEASED", 0), milestone("m2", "Final designs", "COMPLETED", 1), milestone("m3", "Hand-off", "OPEN", 2)],
+  });
+
+  test("the client releases the current milestone and the modal names it", async ({ page }) => {
+    await seedSignedInSession(page);
+    await seedWalletConfig(page, { signTransactionDelayMs: 1500 });
+    await mockOrderApi(page, { order, releasePrepare: { step: null, signer: null, unsignedXdr: null, expiresAt: null } });
+    const steps = ["approve_milestone", "release"];
+    await page.route("**/api/v1/orders/**/resolution/milestones/m2/release/prepare", (route) =>
+      route.fulfill({ json: { data: { step: steps[0], signer: "buyer", unsignedXdr: FAKE_XDR, expiresAt: FUTURE_EXPIRY, milestoneRef: "m2", milestoneIndex: 1 } } })
+    );
+    const submitted: Array<{ operation: string; milestoneRef?: string }> = [];
+    await page.route("**/api/v1/orders/**/escrow/submit", (route) => {
+      submitted.push(route.request().postDataJSON());
+      steps.shift();
+      return route.fulfill({ json: { data: { transactionHash: `e2e-tx-${submitted.length}`, order } } });
+    });
+
+    await openReleaseFundsModal(page);
+
+    const dialog = page.getByRole("dialog", { name: "Approve & release" });
+    await expect(dialog.getByText("Confirm in E2E Test Wallet")).toBeVisible();
+    await expect(dialog.getByText("Milestone 2 of 3")).toBeVisible();
+    await expect(dialog.getByText("Payment released")).toBeVisible({ timeout: 10_000 });
+    expect(submitted).toEqual([
+      expect.objectContaining({ operation: "release", milestoneRef: "m2" }),
+      expect.objectContaining({ operation: "release", milestoneRef: "m2" }),
+    ]);
+  });
+});
