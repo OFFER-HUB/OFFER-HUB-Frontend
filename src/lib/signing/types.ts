@@ -14,11 +14,22 @@ export type SigningOperation =
 
 export type SigningRole = "buyer" | "seller";
 
+/** Which milestone a step of an order paid in milestones is signing. */
+export interface SigningProgress {
+  /** 1-based, in escrow order. */
+  current: number;
+  total: number;
+}
+
 /** What a step needs to do its work. */
 export interface SigningCtx {
   token: string;
   orderId: string;
   callerRole: SigningRole;
+  /** The order as the page had it, so a step knows whether it is paid in milestones. */
+  order?: Order;
+  /** Shows "Milestone N of M" while a step signs for one milestone of several. */
+  onProgress: (progress: SigningProgress | null) => void;
   /** Asks the connected wallet to sign. Rejects if the user declines it or has closed the flow. */
   sign: (unsignedXdr: string) => Promise<string>;
 }

@@ -1,6 +1,6 @@
 /** Text of the signing modal: one entry per operation, and one per error. */
 import type { SigningError } from "@/lib/signing/errors";
-import type { SigningOperation } from "@/lib/signing/types";
+import type { SigningOperation, SigningProgress } from "@/lib/signing/types";
 
 export interface SigningStepCopy {
   stepName: string;
@@ -83,6 +83,9 @@ const UNKNOWN_STEP: SigningStepCopy = {
 };
 
 /** An operation without copy is a bug: it never borrows the text of another one. */
+/** "Milestone 2 of 3": which milestone of an order paid in milestones is being signed. */
+export const milestoneProgress = ({ current, total }: SigningProgress): string => `Milestone ${current} of ${total}`;
+
 export function getStepInfo(operation: SigningOperation): SigningStepCopy {
   const copy = SIGNING_COPY[operation];
   if (copy) return copy;

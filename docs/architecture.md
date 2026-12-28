@@ -140,6 +140,15 @@ Every on-chain action of an order or a payout goes through one modal. The server
 
 Retry runs only the step that failed, with the same input. To add an action, add its flow and its copy; don't call `signTransaction` from a component.
 
+Orders paid in milestones (OFFER-HUB-API#499/#500) sign per milestone. Pass the `order` to `start`, and the flows handle the rest:
+
+- **Deliver and release** sign for the current milestone (`currentMilestone`, from `nextActionMilestoneRef`). They prepare through `resolution/milestones/{ref}/release/prepare` and submit with that `milestoneRef`.
+- **Dispute and refund** sign each step that `dispute/prepare` and `refund/prepare` return (one per milestone still holding funds), asking again until nothing is left.
+- **The modal** shows "Milestone N of M" while a milestone is being signed.
+- **Claim** needs nothing extra: `claim/prepare` already picks the milestone under review.
+
+Orders paid in one release sign exactly as before.
+
 Only "Enable USDC" (`useUsdcTrustline`) signs a transaction outside it, because it can appear inside the modal.
 
 ## API Layer

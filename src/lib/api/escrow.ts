@@ -40,6 +40,10 @@ export interface PrepareEscrowStepResult {
   signer: "buyer" | "seller" | null;
   unsignedXdr: string | null;
   expiresAt: number | null;
+  /** On an order paid in milestones, the milestone this step is for (OFFER-HUB-API#499). */
+  milestoneRef?: string;
+  /** That milestone's index in the escrow. */
+  milestoneIndex?: number;
 }
 
 /** Result of POST /orders/:id/escrow/submit. Mirrors `SubmitEscrowXdrResult`. */
@@ -133,6 +137,26 @@ export async function prepareReleaseStep(token: string, orderId: string): Promis
 }
 
 /**
+ * Next unsigned step of the release of one milestone, on an order paid in
+ * milestones. Same three steps as `prepareReleaseStep`; submit each one with
+ * the same `milestoneRef`. `step: null` means that milestone is released.
+ * POST /orders/:orderId/resolution/milestones/:ref/release/prepare
+ */
+export async function prepareMilestoneReleaseStep(token: string, orderId: string, milestoneRef: string): Promise<PrepareEscrowStepResult> {
+  const response = await fetch(`${API_URL}/orders/${orderId}/resolution/milestones/${encodeURIComponent(milestoneRef)}/release/prepare`, {
+    method: "POST",
+    headers: authHeaders(token),
+  });
+
+  if (!response.ok) {
+    throw await parseEscrowError(response, "Failed to prepare release step");
+  }
+
+  const json = await response.json();
+  return json.data;
+}
+
+/**
  * Next unsigned step of a refund. Only the buyer's dispute step is returned
  * from here — the platform signs the resolution server-side.
  * POST /orders/:orderId/resolution/refund/prepare
@@ -192,7 +216,8 @@ export async function prepareClaim(token: string, orderId: string): Promise<Prep
  * which operation this belongs to — which step of a step-wise operation it
  * is follows from the source account already signed into the transaction.
  * Requires an Idempotency-Key so a network retry can never resubmit the same
- * transaction twice.
+ * transaction twice. A release step of an order paid in milestones also names
+ * its `milestoneRef`.
  * POST /orders/:id/escrow/submit
  */
 export async function submitEscrowXdr(
@@ -200,7 +225,8 @@ export async function submitEscrowXdr(
   orderId: string,
   signedXdr: string,
   operation: EscrowOperation,
-  idempotencyKey: string
+  idempotencyKey: string,
+  milestoneRef?: string
 ): Promise<SubmitEscrowXdrResult> {
   const response = await fetch(`${API_URL}/orders/${orderId}/escrow/submit`, {
     method: "POST",
@@ -208,7 +234,7 @@ export async function submitEscrowXdr(
       ...authHeaders(token),
       "Idempotency-Key": idempotencyKey,
     },
-    body: JSON.stringify({ signedXdr, operation }),
+    body: JSON.stringify(milestoneRef ? { signedXdr, operation, milestoneRef } : { signedXdr, operation }),
   });
 
   if (!response.ok) {

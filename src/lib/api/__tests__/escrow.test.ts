@@ -6,6 +6,7 @@ import {
   prepareEscrowCreate,
   prepareEscrowFund,
   prepareReleaseStep,
+  prepareMilestoneReleaseStep,
   prepareRefundStep,
   prepareDisputeStep,
   submitEscrowXdr,
@@ -125,7 +126,29 @@ describe("step-wise prepare endpoints", () => {
   });
 });
 
+describe("prepareMilestoneReleaseStep", () => {
+  it("POSTs to the release of one milestone and keeps its ref", async () => {
+    const body = { data: { orderId: ORDER_ID, operation: "release", step: "approve_milestone", signer: "buyer", unsignedXdr: "AAAA", expiresAt: 1, milestoneRef: "m2", milestoneIndex: 1 } };
+    global.fetch = vi.fn().mockResolvedValue(jsonResponse(body)) as unknown as typeof fetch;
+
+    const result = await prepareMilestoneReleaseStep(TOKEN, ORDER_ID, "m2");
+
+    expect(lastCall()?.[0]).toBe(`${BASE}/orders/${ORDER_ID}/resolution/milestones/m2/release/prepare`);
+    expect(result.milestoneRef).toBe("m2");
+  });
+});
+
 describe("submitEscrowXdr", () => {
+  it("sends the milestoneRef of a milestone release, and leaves it out otherwise", async () => {
+    global.fetch = vi.fn().mockResolvedValue(jsonResponse({ data: { transactionHash: "h", order: {} } })) as unknown as typeof fetch;
+
+    await submitEscrowXdr(TOKEN, ORDER_ID, "SIGNED", "release", "key-1", "m2");
+    expect(JSON.parse(lastCall()?.[1].body)).toEqual({ signedXdr: "SIGNED", operation: "release", milestoneRef: "m2" });
+
+    await submitEscrowXdr(TOKEN, ORDER_ID, "SIGNED", "release", "key-2");
+    expect(JSON.parse(lastCall()?.[1].body)).toEqual({ signedXdr: "SIGNED", operation: "release" });
+  });
+
   it("POSTs signedXdr + operation with the Idempotency-Key header", async () => {
     const body = { data: { transactionHash: "tx_hash_123", order: { id: ORDER_ID, status: "IN_PROGRESS" } } };
     global.fetch = vi.fn().mockResolvedValue(jsonResponse(body)) as unknown as typeof fetch;

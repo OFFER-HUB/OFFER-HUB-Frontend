@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   fund: vi.fn(),
   release: vi.fn(),
+  milestoneRelease: vi.fn(),
   dispute: vi.fn(),
   refund: vi.fn(),
   claim: vi.fn(),
@@ -40,6 +41,7 @@ vi.mock("@/lib/api/escrow", () => ({
   prepareEscrowCreate: mocks.create,
   prepareEscrowFund: mocks.fund,
   prepareReleaseStep: mocks.release,
+  prepareMilestoneReleaseStep: mocks.milestoneRelease,
   prepareDisputeStep: mocks.dispute,
   prepareRefundStep: mocks.refund,
   prepareClaim: mocks.claim,
@@ -161,6 +163,86 @@ describe("two steps", () => {
     await start(approveAndRelease, { input: undefined });
     await nextStep("Payment released");
     expect(mocks.signTransaction).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("orders paid in milestones", () => {
+  const milestone = (milestoneRef: string, status: string, onChainIndex: number) => ({ id: `mil_${milestoneRef}`, milestoneRef, status, onChainIndex, title: milestoneRef, amount: "200.00" });
+  const order = {
+    id: "ord_1",
+    nextActionMilestoneRef: "m2",
+    milestones: [milestone("m1", "RELEASED", 0), milestone("m2", "COMPLETED", 1), milestone("m3", "OPEN", 2)],
+  } as never;
+  const inMilestone = (milestoneRef: string, step: string, signer: string): object => ({ ...prepared(step, signer), milestoneRef });
+  const done = { unsignedXdr: null, expiresAt: null, step: null, signer: null };
+  /** What the modal said each time the wallet was asked to sign. */
+  const seenAtSignature = (): string[] => {
+    const seen: string[] = [];
+    mocks.signTransaction.mockImplementation(async () => {
+      // Lets the modal render what the step reported before reading it
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      seen.push(document.body.textContent ?? "");
+      return { signedTxXdr: "SIGNED" };
+    });
+    return seen;
+  };
+
+  it("releases the current milestone through its own endpoint and names it", async () => {
+    const seen = seenAtSignature();
+    mocks.milestoneRelease.mockResolvedValueOnce(inMilestone("m2", "approve_milestone", "buyer")).mockResolvedValue(inMilestone("m2", "release", "buyer"));
+    await start(approveAndRelease, { input: undefined, order });
+    await nextStep("Payment released");
+    expect(mocks.release).not.toHaveBeenCalled();
+    expect(mocks.milestoneRelease).toHaveBeenCalledWith("t", "ord_1", "m2");
+    expect(mocks.submit.mock.calls.map((call) => call[5])).toEqual(["m2", "m2"]);
+    expect(seen.every((text) => text.includes("Milestone 2 of 3"))).toBe(true);
+  });
+
+  it("the freelancer delivers the current milestone", async () => {
+    const delivering = { ...(order as object), nextActionMilestoneRef: "m3", milestones: [milestone("m1", "RELEASED", 0), milestone("m2", "RELEASED", 1), milestone("m3", "OPEN", 2)] } as never;
+    mocks.milestoneRelease.mockResolvedValue(inMilestone("m3", "complete_milestone", "seller"));
+    await start(markDelivered, { input: undefined, order: delivering, callerRole: "seller" });
+    await nextStep("Work marked as delivered");
+    expect(mocks.milestoneRelease).toHaveBeenCalledWith("t", "ord_1", "m3");
+    expect(mocks.submit).toHaveBeenCalledWith("t", "ord_1", "SIGNED", "release", expect.any(String), "m3");
+    expect(mocks.markCompleted).toHaveBeenCalledOnce();
+  });
+
+  it("a dispute signs every milestone still holding funds, then records the dispute once", async () => {
+    const seen = seenAtSignature();
+    mocks.dispute
+      .mockResolvedValueOnce(inMilestone("m2", "dispute", "buyer"))
+      .mockResolvedValueOnce(inMilestone("m3", "dispute", "buyer"))
+      .mockResolvedValue(done);
+    await start(openDisputeFlow, { input: { reason: "NOT_DELIVERED", description: "Nothing arrived after two weeks." }, order });
+    await nextStep("Dispute opened");
+    expect(mocks.submit.mock.calls.map((call) => call[5])).toEqual(["m2", "m3"]);
+    expect(seen[0]).toContain("Milestone 2 of 3");
+    expect(seen[1]).toContain("Milestone 3 of 3");
+    expect(mocks.openDispute).toHaveBeenCalledOnce();
+  });
+
+  it("a refund loops the same way", async () => {
+    mocks.refund.mockResolvedValueOnce(inMilestone("m2", "dispute", "buyer")).mockResolvedValueOnce(inMilestone("m3", "dispute", "buyer")).mockResolvedValue(done);
+    await start(refund, { input: { reason: "Never delivered" }, order });
+    await nextStep("Refund requested");
+    expect(mocks.signTransaction).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops when the API still asks for the milestone it just signed", async () => {
+    mocks.refund.mockResolvedValue(inMilestone("m2", "dispute", "buyer"));
+    await start(refund, { input: { reason: "Never delivered" }, order });
+    await nextStep("The last milestone isn't confirmed yet. Try again in a moment.");
+    expect(mocks.signTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("an order paid in one release keeps signing once, with no milestone", async () => {
+    mocks.release.mockResolvedValue(prepared("release", "buyer"));
+    await start(approveAndRelease, { input: undefined, order: { id: "ord_1", milestones: [milestone("m1", "COMPLETED", 0)] } as never });
+    await nextStep("Payment released");
+    expect(mocks.milestoneRelease).not.toHaveBeenCalled();
+    expect(mocks.submit.mock.calls.every((call) => call[5] === undefined)).toBe(true);
+    expect(dialog()).not.toHaveTextContent("Milestone");
   });
 });
 

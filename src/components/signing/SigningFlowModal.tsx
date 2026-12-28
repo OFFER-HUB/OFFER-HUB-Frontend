@@ -6,7 +6,7 @@ import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { ConnectedWalletReadiness } from "@/components/wallet/ConnectedWalletReadiness";
 import { useFocusTrapModal } from "@/hooks/useFocusTrapModal";
 import { cn } from "@/lib/cn";
-import { errorCopy, getStepInfo } from "@/lib/escrow-signing-copy";
+import { errorCopy, getStepInfo, milestoneProgress } from "@/lib/escrow-signing-copy";
 import { explorerUrl } from "@/lib/explorer";
 import type { SigningFlow } from "@/lib/signing/types";
 import { currentWalletName } from "@/lib/signing/wallet";
@@ -58,7 +58,7 @@ function Message({ icon, title, text }: { icon: React.ReactNode; title: string; 
 
 /** Shows the running signing flow: which step it is on, what to do in the wallet, and how it ended. */
 export function SigningFlowModal({ flow, state, onRetry, onChangeWallet, onClose }: SigningFlowModalProps): React.JSX.Element {
-  const { status, stepIndex, error, txs } = state;
+  const { status, stepIndex, error, txs, progress } = state;
   const copy = getStepInfo(flow.steps[stepIndex].operation);
   const isSubmitting = status === "submitting";
   const isOver = status === "done" || status === "error";
@@ -97,6 +97,9 @@ export function SigningFlowModal({ flow, state, onRetry, onChangeWallet, onClose
                 </span>
               )}
               {copy.stepName}
+              {progress && (
+                <span className="block text-caption text-text-secondary">{milestoneProgress(progress)}</span>
+              )}
             </p>
           )}
           {status === "building" && <Message icon={spinner} title="Preparing the transaction…" />}

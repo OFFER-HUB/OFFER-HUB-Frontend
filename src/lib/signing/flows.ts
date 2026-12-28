@@ -3,6 +3,7 @@ import {
   prepareDisputeStep,
   prepareEscrowCreate,
   prepareEscrowFund,
+  prepareMilestoneReleaseStep,
   prepareRefundStep,
   prepareReleaseStep,
   submitEscrowXdr,
@@ -12,6 +13,7 @@ import {
 import { markOrderCompleted, openDispute, type OpenDisputePayload } from "@/lib/api/orders";
 import { preparePayoutTransfer, submitPayoutTransfer, type PreparePayoutTransferResult } from "@/lib/api/payout";
 import { prepareUsdbTrustline, submitUsdbTrustline } from "@/lib/api/usdb-funding";
+import { currentMilestone, orderMilestones } from "@/lib/orders/milestones";
 import { SigningError } from "./errors";
 import type { SigningCtx, SigningFlow } from "./types";
 
@@ -20,9 +22,13 @@ interface Prepared {
   expiresAt: number | null;
   step?: EscrowStepName | null;
   signer?: "buyer" | "seller" | null;
+  milestoneRef?: string;
 }
 
 type Prepare = (token: string, orderId: string) => Promise<Prepared>;
+
+/** More milestones than an order can have (OFFER-HUB-API#500 allows 5): a loop past this is the API repeating itself. */
+const MAX_MILESTONES = 5;
 
 /** The signatures of a release, in the order the contract needs them. */
 const RELEASE_ORDER: EscrowStepName[] = ["complete_milestone", "approve_milestone", "release"];
@@ -42,7 +48,7 @@ async function signEscrowStep(
   prepare: Prepare,
   operation: EscrowOperation,
   expected?: EscrowStepName
-): Promise<{ txHash?: string }> {
+): Promise<{ txHash?: string; milestoneRef?: string }> {
   const prepared = await prepare(ctx.token, ctx.orderId);
   if (!prepared.unsignedXdr) return {};
   if (expected && prepared.step && RELEASE_ORDER.indexOf(prepared.step) > RELEASE_ORDER.indexOf(expected)) return {};
@@ -59,8 +65,50 @@ async function signEscrowStep(
   assertNotExpired(prepared.expiresAt);
   const signed = await ctx.sign(prepared.unsignedXdr);
   // A new key per attempt: a retry must never reuse the one of a failed request
-  const result = await submitEscrowXdr(ctx.token, ctx.orderId, signed, operation, crypto.randomUUID());
-  return { txHash: result.transactionHash };
+  const result = await submitEscrowXdr(ctx.token, ctx.orderId, signed, operation, crypto.randomUUID(), prepared.milestoneRef);
+  return { txHash: result.transactionHash, milestoneRef: prepared.milestoneRef };
+}
+
+/**
+ * A release step. On an order paid in milestones it is the release of the milestone being worked on,
+ * through its own endpoint, and the modal says which one.
+ */
+function signReleaseStep(ctx: SigningCtx, expected: EscrowStepName): Promise<{ txHash?: string }> {
+  const placed = ctx.order ? currentMilestone(ctx.order) : null;
+  const milestoneRef = placed?.milestone.milestoneRef;
+  if (!placed || !milestoneRef) return signEscrowStep(ctx, prepareReleaseStep, "release", expected);
+  ctx.onProgress({ current: placed.position, total: placed.count });
+  return signEscrowStep(ctx, (token, orderId) => prepareMilestoneReleaseStep(token, orderId, milestoneRef), "release", expected);
+}
+
+/**
+ * A dispute or refund. On an order paid in milestones the API returns one signature per milestone
+ * still holding funds: each is signed in turn, asking again until nothing is left.
+ * An order paid in one release signs once, as before.
+ */
+async function signEveryMilestone(ctx: SigningCtx, prepare: Prepare, operation: EscrowOperation): Promise<{ txHash?: string }> {
+  const milestones = ctx.order ? orderMilestones(ctx.order) : [];
+  let last: { txHash?: string } = {};
+  let previousRef: string | undefined;
+  for (let round = 0; round < MAX_MILESTONES; round += 1) {
+    const signed = await signEscrowStep(ctx, (token, orderId) =>
+      prepare(token, orderId).then((prepared) => {
+        if (prepared.milestoneRef) {
+          // The same milestone again right after its signature landed: the API hasn't seen it yet
+          if (prepared.unsignedXdr && prepared.milestoneRef === previousRef) {
+            throw new SigningError("API_ERROR", "The last milestone isn't confirmed yet. Try again in a moment.");
+          }
+          const position = milestones.findIndex((m) => m.milestoneRef === prepared.milestoneRef) + 1;
+          if (position > 0) ctx.onProgress({ current: position, total: milestones.length });
+        }
+        return prepared;
+      }), operation);
+    if (!signed.txHash) return last;
+    last = signed;
+    if (!signed.milestoneRef) return last;
+    previousRef = signed.milestoneRef;
+  }
+  return last;
 }
 
 export const lockPayment: SigningFlow = {
@@ -93,7 +141,7 @@ export const markDelivered: SigningFlow = {
       linkLabel: "Deliver",
       // If saving it fails after the signature, Retry only saves it
       run: async (ctx) => {
-        const signed = await signEscrowStep(ctx, prepareReleaseStep, "release", "complete_milestone");
+        const signed = await signReleaseStep(ctx, "complete_milestone");
         await markOrderCompleted(ctx.token, ctx.orderId);
         return signed;
       },
@@ -109,12 +157,12 @@ export const approveAndRelease: SigningFlow = {
     {
       operation: "approve",
       linkLabel: "Approve",
-      run: (ctx) => signEscrowStep(ctx, prepareReleaseStep, "release", "approve_milestone"),
+      run: (ctx) => signReleaseStep(ctx, "approve_milestone"),
     },
     {
       operation: "release",
       linkLabel: "Release",
-      run: (ctx) => signEscrowStep(ctx, prepareReleaseStep, "release", "release"),
+      run: (ctx) => signReleaseStep(ctx, "release"),
     },
   ],
 };
@@ -148,7 +196,7 @@ export const openDisputeFlow: SigningFlow<DisputeInput> = {
       linkLabel: "Dispute",
       // The dispute is recorded only after the contract holds the payment. If that fails, Retry only records it.
       run: async (ctx, input) => {
-        const signed = await signEscrowStep(ctx, prepareDisputeStep, "dispute");
+        const signed = await signEveryMilestone(ctx, prepareDisputeStep, "dispute");
         await openDispute(ctx.token, {
           orderId: ctx.orderId,
           openedBy: ctx.callerRole === "buyer" ? "BUYER" : "SELLER",
@@ -174,7 +222,7 @@ export const refund: SigningFlow<RefundInput> = {
     {
       operation: "refund",
       linkLabel: "Refund",
-      run: (ctx) => signEscrowStep(ctx, prepareRefundStep, "refund"),
+      run: (ctx) => signEveryMilestone(ctx, prepareRefundStep, "refund"),
     },
   ],
 };
