@@ -25,9 +25,9 @@ import {
   ACTION_BUTTON_SUBTLE,
 } from "@/lib/styles";
 import { getOfferById, deleteOffer, updateOfferStatus, type Offer, type OfferCategory, type OfferAttachment } from "@/lib/api/offers";
-import { getOfferApplications, updateApplicationStatus } from "@/lib/api/applications";
 import { JobHiringBanner } from "@/components/jobs/JobHiringBanner";
-import { ApplicationCard } from "@/components/offers/ApplicationCard";
+import { ProposalsSection } from "@/components/proposals/ProposalsSection";
+import { useOfferProposals } from "@/hooks/useOfferProposals";
 import { ChooseProposalDialog } from "@/components/proposals/ChooseProposalDialog";
 import type { Application } from "@/types/application.types";
 import { isOfferEligibleForDispute } from "@/lib/disputes/helpers";
@@ -104,9 +104,14 @@ export default function OfferPanelPage(): React.JSX.Element {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
-  const [applications, setApplications] = useState<Application[]>([]);
-  const [isLoadingApplications, setIsLoadingApplications] = useState(false);
   const [choosing, setChoosing] = useState<Application | null>(null);
+  const proposalsData = useOfferProposals({
+    offerId: offer?.id ?? null,
+    budget: offer?.budget ?? 0,
+    jobDays: offer?.deliveryDays,
+    reloadKey: offer,
+  });
+  const applications = proposalsData.proposals;
   const orderToReview = useOrderToReview(applications, token);
 
   useEffect(() => {
@@ -150,41 +155,6 @@ export default function OfferPanelPage(): React.JSX.Element {
       console.error("Failed to reload the job:", error);
     }
   }, [token, params.id]);
-
-  // Fetch applications for this offer
-  useEffect(() => {
-    if (!token || !offer) return;
-
-    const offerId = offer.id;
-    async function fetchApplications() {
-      if (!token) return;
-      setIsLoadingApplications(true);
-      try {
-        const apps = await getOfferApplications(token, offerId);
-        setApplications(apps);
-      } catch (error) {
-        console.error('Failed to fetch applications:', error);
-      } finally {
-        setIsLoadingApplications(false);
-      }
-    }
-
-    fetchApplications();
-  }, [token, offer]);
-
-  async function handleRejectApplication(applicationId: string): Promise<void> {
-    if (!token || !offer) return;
-
-    try {
-      await updateApplicationStatus(token, applicationId, { status: 'REJECTED' });
-      // Refresh applications
-      const apps = await getOfferApplications(token, offer.id);
-      setApplications(apps);
-    } catch (error) {
-      console.error('Failed to reject application:', error);
-      throw error;
-    }
-  }
 
   async function handleDelete(): Promise<void> {
     if (!token || !offer) return;
@@ -311,39 +281,20 @@ export default function OfferPanelPage(): React.JSX.Element {
               </div>
             </div>
           )}
-
-          <div className={NEUMORPHIC_CARD}>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-text-primary">
-                Applicants ({applications.length})
-              </h2>
-            </div>
-            {isLoadingApplications ? (
-              <div className="text-center py-8">
-                <LoadingSpinner className="text-primary mx-auto" />
-              </div>
-            ) : applications.length === 0 ? (
-              <div className="text-center py-8">
-                <Icon path={ICON_PATHS.users} size="xl" className="text-text-secondary mx-auto mb-2" />
-                <p className="text-text-secondary">No applicants yet</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {applications.map((application) => (
-                  <ApplicationCard
-                    key={application.id}
-                    application={application}
-                    onChoose={offer.status === "ACTIVE" ? setChoosing : undefined}
-                    onReject={handleRejectApplication}
-                    showActions
-                  />
-                ))}
-              </div>
-            )}
-          </div>
         </div>
 
-        <div className="space-y-6">
+        <div className="lg:col-span-3 lg:row-start-2">
+          <ProposalsSection
+            data={proposalsData}
+            budget={offer.budget}
+            jobDays={offer.deliveryDays}
+            isJobOpen={offer.status === "ACTIVE"}
+            onChoose={setChoosing}
+            jobUrl={typeof window === "undefined" ? `/marketplace/offers/${offer.id}` : `${window.location.origin}/marketplace/offers/${offer.id}`}
+          />
+        </div>
+
+        <div className="space-y-6 lg:col-start-3 lg:row-start-1">
           <div className={NEUMORPHIC_CARD}>
             <h2 className="text-lg font-semibold text-text-primary mb-4">Details</h2>
             <div className="space-y-4">

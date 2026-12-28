@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
-const LINES_CLASS = { 3: "line-clamp-3", 6: "line-clamp-6" } as const;
+const LINES_CLASS = { 2: "line-clamp-2", 3: "line-clamp-3", 6: "line-clamp-6" } as const;
 
 interface ClampedTextProps {
   children: string;
