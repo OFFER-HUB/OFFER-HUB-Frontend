@@ -36,6 +36,12 @@ interface OrderActionPanelProps {
   /** The last action failed. The page banner says why. */
   hasError?: boolean;
   onRefresh: () => void;
+  /** Shown between the text and the buttons, e.g. the checkout summary. */
+  details?: React.ReactNode;
+  /** The main action can't run yet; `details` says why. */
+  primaryBlocked?: boolean;
+  /** Id of what explains the main action, read with its label. */
+  primaryDescribedBy?: string;
 }
 
 const DEFAULT_ROUNDS = 2;
@@ -75,6 +81,7 @@ function panelContext(
         dispute.openedBy !== (viewer === "client" ? "BUYER" : "SELLER")
     ),
     fundingStalled: isFundingStalled(order),
+    contractCreated: order.status === "ESCROW_FUNDING" || Boolean(order.escrow?.trustlessContractId),
     hasDelivery: hasDelivery(order),
     settlement: dispute ? "dispute" : isOldClosed ? "unknown" : "paid",
     fromJob: order.source === "APPLICATION",
@@ -93,7 +100,11 @@ export function OrderActionPanel({
   needsWallet = false,
   hasError = false,
   onRefresh,
+  details,
+  primaryBlocked = false,
+  primaryDescribedBy,
 }: OrderActionPanelProps): React.JSX.Element {
+  const noteId = useId();
   const titleId = useId();
   const { deadlineAt, actionCode } = resolveNextStep(order, viewer === "client" ? "buyer" : "seller");
   const { label, isPast } = useCountdown(deadlineAt);
@@ -133,6 +144,8 @@ export function OrderActionPanel({
 
   const button = (item: PanelAction, variant: "primary" | "secondary" | "tertiary"): React.JSX.Element => {
     const isRunning = isProcessing && processingAction === item.code;
+    const isMain = variant === "primary" && item.code !== CLAIM_WALLET.code;
+    const describedBy = isMain ? [primaryDescribedBy, spec.note && noteId].filter(Boolean).join(" ") || undefined : undefined;
     return (
       <Button
         key={item.code}
@@ -140,7 +153,8 @@ export function OrderActionPanel({
         variant={variant}
         fullWidth={variant !== "tertiary"}
         loading={isRunning}
-        disabled={isProcessing}
+        disabled={isProcessing || (isMain && primaryBlocked)}
+        aria-describedby={describedBy}
         onClick={() => onAction(item.code)}
       >
         {item.label(ctx)}
@@ -158,6 +172,7 @@ export function OrderActionPanel({
       )}
       <p className="mt-1 text-body text-text-primary">{capitalize(body)}</p>
       {milestoneNote && <p className="mt-2 text-helper text-text-secondary">{milestoneNote}</p>}
+      {details && !asksForWallet && <div className="mt-4 space-y-4">{details}</div>}
 
       {(primary || secondary) && (
         <div className={cn("mt-4 grid gap-3", primary && secondary && "workspace:grid-cols-2")}>
@@ -165,13 +180,13 @@ export function OrderActionPanel({
           {secondary && button(secondary, "secondary")}
         </div>
       )}
+      {spec.note && <p id={noteId} className="mt-2 text-center text-helper text-text-secondary">{spec.note(ctx)}</p>}
       {tertiary.length > 0 && (
         <div className="mt-2 flex flex-col items-center workspace:flex-row workspace:justify-center">
           {tertiary.map((item) => button(item, "tertiary"))}
         </div>
       )}
       {hasError && <p className="mt-3 text-helper text-danger">Something went wrong. Try again.</p>}
-      {spec.note && <p className="mt-3 text-helper text-text-secondary">{spec.note(ctx)}</p>}
     </Card>
   );
 }

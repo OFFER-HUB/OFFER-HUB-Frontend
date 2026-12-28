@@ -119,7 +119,7 @@ describe("two steps", () => {
     const onDone = vi.fn();
     await start(lockPayment, { input: undefined, onDone });
     expect(within(dialog()).getByText("Escrow created")).toBeInTheDocument();
-    expect(dialog()).toHaveTextContent("Step 1 of 2 · Create the escrow");
+    expect(dialog()).toHaveTextContent("Step 1 of 2 · Create the payment contract");
     await nextStep("Payment locked");
     expect(screen.getByRole("link", { name: /Create transaction/ })).toHaveAttribute("href", expect.stringContaining("/tx/hash-create-1"));
     expect(screen.getByRole("link", { name: /Fund transaction/ })).toHaveAttribute("href", expect.stringContaining("/tx/hash-fund-2"));
@@ -132,7 +132,7 @@ describe("two steps", () => {
     mocks.fund.mockRejectedValueOnce(new Error("Network down"));
     await start(lockPayment, { input: undefined });
     await nextStep("Network down");
-    expect(dialog()).toHaveTextContent("Step 2 of 2 · Fund the escrow");
+    expect(dialog()).toHaveTextContent("Step 2 of 2 · Lock the payment in the contract");
     await click("Retry step 2");
     await nextStep("Payment locked");
     expect(mocks.create).toHaveBeenCalledTimes(1);

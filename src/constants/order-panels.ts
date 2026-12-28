@@ -44,6 +44,8 @@ export interface PanelCtx {
   /** The viewer has to answer the dispute the other side opened. */
   mustRespond: boolean;
   fundingStalled: boolean;
+  /** The payment contract exists, so only locking the payment in it is left. */
+  contractCreated: boolean;
   hasDelivery: boolean;
   /** How the money ended: to the freelancer, as a dispute decided, or not known (old orders). */
   settlement: "paid" | "dispute" | "unknown";
@@ -66,6 +68,7 @@ export interface PanelSpec {
   secondary?: PanelAction;
   /** Text links under the buttons. */
   tertiary?: PanelAction[];
+  /** Under the main buttons, e.g. what pressing them involves. */
   note?: (c: PanelCtx) => string;
 }
 
@@ -114,10 +117,11 @@ const inDispute: PanelSpec = {
 export const ORDER_PANELS: Record<PanelState, Record<PanelViewer, PanelSpec>> = {
   AWAITING_PAYMENT: {
     client: {
-      title: () => "Lock the payment to start",
-      body: (c) => `You pay ${c.amount} into an escrow. ${c.counterpart} only gets it when you approve.`,
-      primary: action("LOCK_PAYMENT", "Lock payment"),
+      title: () => "Lock the payment",
+      body: (c) => `Funds go into a contract on Stellar. ${c.counterpart} gets paid only when you approve or the review window ends.`,
+      primary: { code: "LOCK_PAYMENT", label: (c) => `Pay ${c.amount}` },
       tertiary: [action("CANCEL_ORDER", "Cancel order")],
+      note: () => "You'll confirm 2 steps in your wallet.",
     },
     freelancer: {
       title: () => "Waiting for the client to pay",
@@ -127,12 +131,17 @@ export const ORDER_PANELS: Record<PanelState, Record<PanelViewer, PanelSpec>> = 
   },
   SECURING_FUNDS: {
     client: {
-      title: () => "Securing your payment",
+      title: (c) => (c.contractCreated ? "Finish locking the payment" : "Creating the payment contract"),
       body: (c) =>
-        c.fundingStalled
-          ? "This is taking longer than usual. Try again, or cancel if you changed your mind."
-          : "The escrow is created and funded on Stellar with your signature. If your wallet didn't ask you to sign, continue here.",
-      primary: { code: "RETRY_FUNDING", label: (c) => (c.fundingStalled ? "Retry" : "Continue") },
+        c.contractCreated
+          ? "The contract was created, but the payment wasn't locked yet."
+          : c.fundingStalled
+            ? "This is taking longer than usual. Try again, or cancel if you changed your mind."
+            : "This can take a few seconds. If your wallet didn't ask you to sign, continue here.",
+      primary: {
+        code: "RETRY_FUNDING",
+        label: (c) => (c.contractCreated ? "Retry step 2 of 2" : c.fundingStalled ? "Retry" : "Continue"),
+      },
       tertiary: [action("CANCEL_ORDER", "Cancel and unlock", (c) => c.fundingStalled)],
     },
     freelancer: {

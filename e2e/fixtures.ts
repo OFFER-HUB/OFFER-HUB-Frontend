@@ -1,4 +1,5 @@
 import type { Page, Route } from "@playwright/test";
+import { Asset, StrKey, xdr } from "@stellar/stellar-sdk";
 import { E2E_TEST_WALLET_ADDRESS } from "../src/lib/e2e/test-wallet-module";
 import type { E2EWalletConfig } from "../src/lib/e2e/test-wallet-module";
 import type { Order } from "../src/types/order.types";
@@ -128,6 +129,64 @@ export async function seedSignedInSession(
       onboardingStateJson: JSON.stringify(onboardingState),
       walletAddress: user.wallet.publicKey,
       connected: swkConnected,
+    }
+  );
+  await mockStellarBalances(page, user.wallet.publicKey);
+}
+
+/** Circle's testnet USDC issuer, the one the app reads balances for. */
+const TESTNET_USDC_ISSUER = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
+const stroops = (amount: string): xdr.Int64 => xdr.Int64.fromString((BigInt(Math.round(Number(amount) * 100)) * BigInt(100_000)).toString());
+
+/**
+ * Answers the app's Stellar RPC balance read (`getLedgerEntries`) for `address`, so wallet checks see a
+ * funded account holding USDC instead of asking the real testnet about a made-up wallet.
+ * `usdc: null` leaves the USDC trustline out.
+ */
+export async function mockStellarBalances(
+  page: Page,
+  address: string,
+  { xlm = "5", usdc = "1000" }: { xlm?: string; usdc?: string | null } = {}
+): Promise<void> {
+  if (!StrKey.isValidEd25519PublicKey(address)) return;
+  const accountId = xdr.PublicKey.publicKeyTypeEd25519(StrKey.decodeEd25519PublicKey(address));
+  const asset = new Asset("USDC", TESTNET_USDC_ISSUER).toTrustLineXDRObject();
+  const entries = [
+    {
+      key: xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId })),
+      val: xdr.LedgerEntryData.account(
+        new xdr.AccountEntry({
+          accountId,
+          balance: stroops(xlm),
+          seqNum: xdr.Int64.fromString("1"),
+          numSubEntries: usdc === null ? 0 : 1,
+          inflationDest: null,
+          flags: 0,
+          homeDomain: "",
+          thresholds: Buffer.from([1, 0, 0, 0]),
+          signers: [],
+          ext: new xdr.AccountEntryExt(0),
+        })
+      ),
+    },
+    ...(usdc === null
+      ? []
+      : [
+          {
+            key: xdr.LedgerKey.trustline(new xdr.LedgerKeyTrustLine({ accountId, asset })),
+            val: xdr.LedgerEntryData.trustline(
+              new xdr.TrustLineEntry({ accountId, asset, balance: stroops(usdc), limit: xdr.Int64.fromString("9223372036854775807"), flags: 1, ext: new xdr.TrustLineEntryExt(0) })
+            ),
+          },
+        ]),
+  ].map(({ key, val }) => ({ key: key.toXDR("base64"), xdr: val.toXDR("base64"), lastModifiedLedgerSeq: 1 }));
+
+  await page.route(
+    (url) => url.hostname === "soroban-testnet.stellar.org",
+    (route) => {
+      const request = route.request().postDataJSON() as { id?: number; method?: string } | null;
+      const result = request?.method === "getLedgerEntries" ? { entries, latestLedger: 1 } : {};
+      return route.fulfill({ json: { jsonrpc: "2.0", id: request?.id ?? 1, result } });
     }
   );
 }
