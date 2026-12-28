@@ -172,6 +172,11 @@ export async function mockOrderApi(page: Page, options: MockOrderApiOptions): Pr
   // priority for its own more specific pattern, falling back to this one only
   // for calls this flow doesn't otherwise care about (analytics, etc.).
   await page.route("**/api/v1/**", (route) => json(route, {}));
+  // Shaped like the real answers, so the app shell doesn't throw on the catch-all's `{}`
+  await page.route("**/api/v1/conversations", (route) => json(route, []));
+  await page.route("**/api/v1/**/stream?*", (route) =>
+    route.fulfill({ status: 200, contentType: "text/event-stream", body: ": connected\n\n" })
+  );
 
   await page.route("**/api/v1/reviews/order/**", (route) =>
     json(route, { mine: null, theirs: null, revealsAt: null })
