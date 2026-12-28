@@ -133,7 +133,6 @@ export default function MyApplicationsPage(): React.JSX.Element {
               <ApplicationCard
                 key={app.id}
                 application={app}
-                variant="freelancer"
                 onWithdraw={setWithdrawingId}
               />
             ))}

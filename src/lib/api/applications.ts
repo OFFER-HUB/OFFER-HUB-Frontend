@@ -1,5 +1,5 @@
 import { API_URL } from "@/config/api";
-import type { Application, ApplicationApiError, ChooseApplicationResult, CreateApplicationPayload, UpdateApplicationStatusPayload, ApplicationFilters } from '@/types/application.types';
+import type { Application, ApplicationApiError, ApplicationStatus, ChooseApplicationResult, CreateApplicationPayload, UpdateApplicationStatusPayload, ApplicationFilters } from '@/types/application.types';
 
 const API_BASE_URL = API_URL;
 
@@ -107,6 +107,36 @@ export async function chooseApplication(
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const error: ApplicationApiError = new Error(body?.error?.message || 'Failed to choose the proposal');
+    error.code = body?.error?.code;
+    error.status = response.status;
+    throw error;
+  }
+
+  const data = await response.json();
+  return data.data;
+}
+
+/**
+ * Client: put a proposal on the shortlist, or take it off.
+ * PATCH /applications/:id/shortlist
+ */
+export async function shortlistApplication(
+  token: string,
+  applicationId: string,
+  shortlisted: boolean
+): Promise<{ id: string; status: ApplicationStatus }> {
+  const response = await fetch(`${API_BASE_URL}/applications/${applicationId}/shortlist`, {
+    method: 'PATCH',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ shortlisted }),
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    const error: ApplicationApiError = new Error(body?.error?.message || 'Failed to update the shortlist');
     error.code = body?.error?.code;
     error.status = response.status;
     throw error;

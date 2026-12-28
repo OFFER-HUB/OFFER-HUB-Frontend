@@ -16,6 +16,24 @@ export const ORDER_PROPOSAL_STATUSES: ReadonlySet<ApplicationStatus> = new Set<A
   'ACCEPTED',
 ]);
 
+/**
+ * The freelancer behind a proposal: their public profile and, on the client's
+ * list of a job's proposals, their track record. Never an email.
+ */
+export interface ProposalFreelancer {
+  id: string;
+  username?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  avatarUrl?: string | null;
+  professionalTitle?: string | null;
+  averageRating?: number | null;
+  totalReviews?: number;
+  completedOrders?: number;
+  /** Share of measured orders delivered on time, 0 to 1; null before any. */
+  onTimeRate?: number | null;
+}
+
 export interface Application {
   id: string;
   offerId: string;
@@ -27,14 +45,9 @@ export interface Application {
   orderId?: string | null;
   createdAt: string;
   updatedAt: string;
-  freelancer?: {
-    id: string;
-    username?: string | null;
-    firstName?: string | null;
-    lastName?: string | null;
-    avatarUrl?: string | null;
-    professionalTitle?: string | null;
-  };
+  /** Days the freelancer asks for; null when they kept the job's. */
+  proposedDeliveryDays?: number | null;
+  freelancer?: ProposalFreelancer;
   offer?: {
     id: string;
     title: string;
