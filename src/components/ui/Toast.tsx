@@ -1,12 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Icon, ICON_PATHS } from "./Icon";
 
+export interface ToastAction {
+  label: string;
+  href: string;
+}
+
 interface ToastProps {
   message: string;
   type?: "success" | "error" | "info";
+  /** A link shown next to the message, such as "View proposal". */
+  action?: ToastAction;
   duration?: number;
   onClose: () => void;
 }
@@ -23,10 +31,15 @@ const TOAST_ICONS = {
   info: ICON_PATHS.chat,
 };
 
+/** A toast with a link stays longer, so there is time to reach it with the keyboard. */
+const DEFAULT_DURATION_MS = 3000;
+const ACTION_DURATION_MS = 8000;
+
 export function Toast({
   message,
   type = "success",
-  duration = 3000,
+  action,
+  duration = action ? ACTION_DURATION_MS : DEFAULT_DURATION_MS,
   onClose,
 }: ToastProps): React.JSX.Element {
   const [isVisible, setIsVisible] = useState(true);
@@ -42,10 +55,10 @@ export function Toast({
 
   return (
     <div
+      role={type === "error" ? "alert" : "status"}
       className={cn(
         "fixed bottom-6 right-6 z-50",
-        "px-4 py-3 rounded-xl border",
-        "shadow-[4px_4px_8px_#d1d5db,-4px_-4px_8px_#ffffff]",
+        "px-4 py-3 rounded-xl border shadow-raised",
         "flex items-center gap-3",
         "transition-all duration-300",
         TOAST_STYLES[type],
@@ -54,7 +67,14 @@ export function Toast({
     >
       <Icon path={TOAST_ICONS[type]} size="md" />
       <span className="text-sm font-medium">{message}</span>
+      {action && (
+        <Link href={action.href} className="text-sm font-bold underline underline-offset-2 hover:no-underline">
+          {action.label}
+        </Link>
+      )}
       <button
+        type="button"
+        aria-label="Dismiss"
         onClick={() => {
           setIsVisible(false);
           setTimeout(onClose, 300);

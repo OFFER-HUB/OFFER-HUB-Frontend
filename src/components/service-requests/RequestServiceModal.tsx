@@ -11,6 +11,7 @@ import { dayFromNow, dayToIso, parseDay } from "@/lib/calendar-day";
 import { formatDate } from "@/lib/date-formatters";
 import { getMarketplaceUserDisplayName } from "@/lib/marketplace-display";
 import { formatUsdc } from "@/lib/money";
+import { requestRoute } from "@/lib/routes";
 import { useAuthStore } from "@/stores/auth-store";
 import type { ServiceRequestApiError } from "@/types/service-request.types";
 import { DialogActions, RequestDialog, TextArea } from "./RequestDialog";
@@ -76,7 +77,7 @@ export function RequestServiceModal({ service, onClose }: RequestServiceModalPro
     }
   }
 
-  if (isSent) {
+  if (isSent && requestId) {
     return (
       <RequestDialog key="sent" title={REQUEST_COPY.sentTitle} onClose={onClose}>
         <div className="flex items-center gap-4" role="status">
@@ -87,7 +88,7 @@ export function RequestServiceModal({ service, onClose }: RequestServiceModalPro
         </div>
         <DialogActions>
           <Button type="button" variant="secondary" onClick={onClose}>{REQUEST_COPY.keepBrowsing}</Button>
-          <ButtonLink href={`/app/requests/${requestId}`}>{REQUEST_COPY.view}</ButtonLink>
+          <ButtonLink href={requestRoute(requestId)}>{REQUEST_COPY.view}</ButtonLink>
         </DialogActions>
       </RequestDialog>
     );
@@ -131,7 +132,7 @@ export function RequestServiceModal({ service, onClose }: RequestServiceModalPro
           <p role="alert" className="text-body font-medium text-danger">
             {error}{" "}
             {requestId && (
-              <a href={`/app/requests/${requestId}`} className="font-semibold underline">{REQUEST_COPY.view}</a>
+              <a href={requestRoute(requestId)} className="font-semibold underline">{REQUEST_COPY.view}</a>
             )}
           </p>
         )}

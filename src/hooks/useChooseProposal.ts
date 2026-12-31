@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CHOOSE_ERROR } from "@/constants/proposals-copy";
 import { chooseApplication } from "@/lib/api/applications";
+import { orderRoute } from "@/lib/routes";
 import { useAuthStore } from "@/stores/auth-store";
 import type { ApplicationApiError } from "@/types/application.types";
 
@@ -57,7 +58,7 @@ export function useChooseProposal(onStale?: () => void): UseChooseProposalReturn
         const { order, milestonesDropped } = await chooseApplication(token, applicationId, attempt.current.key);
         attempt.current = null;
         if (milestonesDropped) setDroppedOrderId(order.id);
-        else router.push(`/app/orders/${order.id}`);
+        else router.push(orderRoute(order.id));
       } catch (err) {
         const apiError = err as ApplicationApiError;
         console.error("Failed to choose the proposal:", err);
@@ -72,7 +73,7 @@ export function useChooseProposal(onStale?: () => void): UseChooseProposalReturn
 
   const reset = useCallback(() => setError(null), []);
   const openOrder = useCallback(() => {
-    if (droppedOrderId) router.push(`/app/orders/${droppedOrderId}`);
+    if (droppedOrderId) router.push(orderRoute(droppedOrderId));
   }, [droppedOrderId, router]);
 
   return { choose, isChoosing, error, reset, droppedOrderId, openOrder };

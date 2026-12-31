@@ -10,6 +10,7 @@ import {
   getServiceRequest,
 } from "@/lib/api/service-requests";
 import { requestStatus } from "@/lib/service-request-status";
+import { orderRoute } from "@/lib/routes";
 import { useAuthStore } from "@/stores/auth-store";
 import type { AcceptServiceRequestPayload, ServiceRequestApiError } from "@/types/service-request.types";
 
@@ -61,7 +62,7 @@ export function useServiceRequestActions(onChanged: () => void): UseServiceReque
       await run(
         async (authToken) => {
           const { order } = await acceptServiceRequest(authToken, id, payload, key);
-          router.push(`/app/orders/${order.id}`);
+          router.push(orderRoute(order.id));
         },
         async ({ code }) => {
           // The API did answer, so trying again is a new attempt
@@ -80,7 +81,7 @@ export function useServiceRequestActions(onChanged: () => void): UseServiceReque
           const current = await getServiceRequest(token, id).catch(() => null);
           if (current?.orderId) {
             // Accepted from another tab: that order is the one to open
-            router.push(`/app/orders/${current.orderId}`);
+            router.push(orderRoute(current.orderId));
             return null;
           }
           onChanged();

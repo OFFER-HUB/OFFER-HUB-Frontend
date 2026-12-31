@@ -160,6 +160,11 @@ body {
   outline-offset: 2px;
 }
 
+/* A proposal heading only takes focus after a ?highlight= link; the card's ring already marks it */
+[data-proposal-heading]:focus-visible {
+  outline: none;
+}
+
 /* Remove default outline for mouse users, keep for keyboard */
 :focus:not(:focus-visible) {
   outline: none;
