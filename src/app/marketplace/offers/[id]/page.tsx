@@ -4,7 +4,9 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { getPublicOfferById, type MarketplaceOffer } from "@/lib/api/marketplace";
-import { applyToOffer, getMyApplications } from "@/lib/api/applications";
+import { applyToOffer, getApplicationById, getMyApplications } from "@/lib/api/applications";
+import { APPLIED_COPY } from "@/constants/proposals-copy";
+import { ORDERS_ROUTE, orderRoute, proposalsRoute } from "@/lib/routes";
 import { getStatusHelper } from "@/constants/status-map";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ORDER_PROPOSAL_STATUSES, type ApplicationStatus } from "@/types/application.types";
@@ -12,7 +14,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { ApplyModal } from "@/components/marketplace/ApplyModal";
 import { Icon, ICON_PATHS, LoadingSpinner } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Toast } from "@/components/ui/Toast";
+import { Toast, type ToastAction } from "@/components/ui/Toast";
 import { Navbar } from "@/components/landing/Navbar";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/date-formatters";
@@ -64,10 +66,11 @@ export default function OfferDetailPage(): React.JSX.Element {
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [hasApplied, setHasApplied] = useState(false);
   const [applicationStatus, setApplicationStatus] = useState<ApplicationStatus>("PENDING");
+  const [proposalId, setProposalId] = useState<string | null>(null);
   const [proposalOrderId, setProposalOrderId] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedOfferId, setCopiedOfferId] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error"; action?: ToastAction } | null>(null);
   const [activeTab, setActiveTab] = useState<"overview" | "client" | "process" | "faq">("overview");
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
@@ -102,10 +105,15 @@ export default function OfferDetailPage(): React.JSX.Element {
         const myApplications = await getMyApplications(token);
         const mine = myApplications.find((app) => app.offerId === offerId);
         setHasApplied(Boolean(mine));
-        if (mine) {
-          setApplicationStatus(mine.status);
-          setProposalOrderId(mine.orderId ?? null);
+        if (!mine) return;
+        setApplicationStatus(mine.status);
+        setProposalId(mine.id);
+        let orderId = mine.orderId ?? null;
+        if (!orderId && ORDER_PROPOSAL_STATUSES.has(mine.status)) {
+          // An older list answer may leave the order out: the proposal itself has it
+          orderId = (await getApplicationById(token, mine.id).catch(() => null))?.orderId ?? null;
         }
+        setProposalOrderId(orderId);
       } catch (err) {
         console.error("Failed to check existing application:", err);
       }
@@ -118,15 +126,19 @@ export default function OfferDetailPage(): React.JSX.Element {
     if (!token) return;
 
     try {
-      await applyToOffer(token, offerId, { coverLetter, proposedRate });
+      const created = await applyToOffer(token, offerId, { coverLetter, proposedRate });
       setHasApplied(true);
       setApplicationStatus("PENDING");
-      const refreshedData = await getPublicOfferById(offerId);
-      setOffer(refreshedData);
+      setProposalId(created.id);
       setToast({
-        message: "Proposal submitted successfully!",
+        message: APPLIED_COPY.sent,
         type: "success",
+        action: { label: APPLIED_COPY.viewProposal, href: proposalsRoute(created.id) },
       });
+      // The proposal is sent: a failed refresh of the count must not undo that
+      getPublicOfferById(offerId)
+        .then(setOffer)
+        .catch((err) => console.error("Failed to refresh the job:", err));
     } catch (error) {
       console.error("Failed to apply to offer:", error);
       setToast({
@@ -839,23 +851,31 @@ export default function OfferDetailPage(): React.JSX.Element {
                     </p>
                   </div>
                 ) : hasApplied ? (
-                  <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 text-center">
+                  <div className="p-4 rounded-2xl bg-background shadow-inset text-center">
                     <div className="flex items-center justify-center gap-2 text-primary font-bold text-sm mb-1">
                       <Icon path={ICON_PATHS.checkCircle} size="sm" />
-                      <span>Your proposal</span>
+                      <span>{APPLIED_COPY.title}</span>
                       <StatusBadge kind="proposal" status={applicationStatus} size="sm" />
                     </div>
                     <p className="text-xs text-text-secondary">
                       {getStatusHelper("proposal", applicationStatus, "freelancer")}
                     </p>
-                    {ORDER_PROPOSAL_STATUSES.has(applicationStatus) && (
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                       <Link
-                        href={proposalOrderId ? `/app/orders/${proposalOrderId}` : "/app/orders"}
-                        className="mt-3 inline-block text-xs font-bold text-primary hover:underline"
+                        href={proposalsRoute(proposalId ?? undefined)}
+                        className="text-xs font-bold text-primary hover:underline"
                       >
-                        View order
+                        {APPLIED_COPY.viewProposal}
                       </Link>
-                    )}
+                      {ORDER_PROPOSAL_STATUSES.has(applicationStatus) && (
+                        <Link
+                          href={proposalOrderId ? orderRoute(proposalOrderId) : ORDERS_ROUTE}
+                          className="text-xs font-bold text-primary hover:underline"
+                        >
+                          {APPLIED_COPY.goToOrder}
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 ) : (
                   <button
@@ -945,6 +965,7 @@ export default function OfferDetailPage(): React.JSX.Element {
         <Toast
           message={toast.message}
           type={toast.type}
+          action={toast.action}
           onClose={() => setToast(null)}
         />
       )}

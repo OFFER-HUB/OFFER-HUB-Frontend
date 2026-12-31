@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { getMyApplications, withdrawApplication } from "@/lib/api/applications";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import type { Application, ApplicationStatus } from "@/types/application.types";
 import { PROPOSAL_STATUS } from "@/constants/status-map";
 import { pageTitle } from "@/lib/page-title";
+import { proposalCardId, useHighlightedProposal } from "@/hooks/useHighlightedProposal";
 
 const FILTER_STATUSES: ApplicationStatus[] = [
   "PENDING",
@@ -24,6 +25,22 @@ const FILTER_STATUSES: ApplicationStatus[] = [
 ];
 
 export default function MyApplicationsPage(): React.JSX.Element {
+  return (
+    <Suspense fallback={<PageSpinner />}>
+      <MyApplications />
+    </Suspense>
+  );
+}
+
+function PageSpinner(): React.JSX.Element {
+  return (
+    <div className="flex items-center justify-center min-h-screen">
+      <LoadingSpinner className="text-primary" />
+    </div>
+  );
+}
+
+function MyApplications(): React.JSX.Element {
   const { token } = useAuthStore();
   const router = useRouter();
 
@@ -31,6 +48,13 @@ export default function MyApplicationsPage(): React.JSX.Element {
   const [isLoading, setIsLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<ApplicationStatus | "ALL">("ALL");
   const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
+
+  const showAll = useCallback(() => setFilterStatus("ALL"), []);
+  const prepend = useCallback(
+    (app: Application) => setApplications((prev) => (prev.some((a) => a.id === app.id) ? prev : [app, ...prev])),
+    []
+  );
+  const highlightedId = useHighlightedProposal({ token, applications, isLoading, showAll, prepend });
 
   useEffect(() => {
     async function fetchApplications() {
@@ -64,13 +88,7 @@ export default function MyApplicationsPage(): React.JSX.Element {
     }
   }
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <LoadingSpinner className="text-primary" />
-      </div>
-    );
-  }
+  if (isLoading) return <PageSpinner />;
 
   return (
     <>
@@ -132,6 +150,8 @@ export default function MyApplicationsPage(): React.JSX.Element {
             {applications.map((app) => (
               <ApplicationCard
                 key={app.id}
+                id={proposalCardId(app.id)}
+                highlighted={app.id === highlightedId}
                 application={app}
                 onWithdraw={setWithdrawingId}
               />

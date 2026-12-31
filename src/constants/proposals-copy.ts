@@ -84,3 +84,11 @@ export const PROPOSALS_COPY = {
   emptyShortlist: "You haven't shortlisted anyone yet.",
   profileLink: (name: string) => `${name}'s profile (opens in a new tab)`,
 } as const;
+
+/** The freelancer's side after sending a proposal (H-07). */
+export const APPLIED_COPY = {
+  title: "Your proposal",
+  sent: "Proposal sent.",
+  viewProposal: "View proposal",
+  goToOrder: "Go to your order",
+} as const;

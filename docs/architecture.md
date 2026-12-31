@@ -130,6 +130,21 @@ Auth.js v5 is configured in `src/auth.ts` and exposes:
 - `signIn()` - Sign in function
 - `signOut()` - Sign out function
 
+## Where actions land
+
+Paths to records come from `src/lib/routes.ts` (`orderRoute`, `requestRoute`, `proposalsRoute`, `jobRoute`). After a hiring action the app opens the exact page where the next step happens, right after the API answers, with no timers:
+
+| Action | Who | Destination |
+|---|---|---|
+| Choose a proposal | Client | `orderRoute(order.id)` |
+| Send a proposal | Freelancer | stays on the job; the "Proposal sent." toast and the proposal box link to `proposalsRoute(app.id)` |
+| Proposal chosen or hired | Freelancer | "Go to your order" → `orderRoute(app.orderId)` |
+| Request a service | Client | success view → `requestRoute(req.id)` |
+| Accept a request | Freelancer | `orderRoute(order.id)` |
+| Post a job | Client | `jobRoute(offer.id)` |
+
+My proposals reads `?highlight={applicationId}` (`useHighlightedProposal`): it shows every status, fetches the proposal if the list left it out, scrolls it to the centre, moves focus to its heading and rings it for 2 seconds. When a signed-out visitor opens a link inside `/app`, the login page gets the whole link, query included, as `redirect`.
+
 ## Signing transactions
 
 Every on-chain action of an order or a payout goes through one modal. The server never signs for a user.

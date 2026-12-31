@@ -9,39 +9,45 @@ import type { Application } from "@/types/application.types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/date-formatters";
 import { formatUsdc } from "@/lib/money";
+import { orderRoute } from "@/lib/routes";
 import { getStatusHelper } from "@/constants/status-map";
 import { ORDER_PROPOSAL_STATUSES } from "@/types/application.types";
 
 export interface ApplicationCardProps {
   application: Application;
   onWithdraw?: (applicationId: string) => void;
+  /** DOM id, so `?highlight=` can scroll to this card. */
+  id?: string;
+  /** Rings the card for a moment after a link pointed at it. */
+  highlighted?: boolean;
 }
 
 /**
  * One of the freelancer's own proposals. The client compares a job's proposals
  * in `ProposalsSection` instead (H-03).
  */
-export function ApplicationCard({ application, onWithdraw }: ApplicationCardProps): React.JSX.Element {
+export function ApplicationCard({ application, onWithdraw, id, highlighted = false }: ApplicationCardProps): React.JSX.Element {
   const router = useRouter();
   const proposalDate = formatDate(application.createdAt);
 
   return (
     <div
+      id={id}
       className={cn(
-        "p-6 rounded-3xl bg-white",
-        "shadow-[6px_6px_12px_#d1d5db,-6px_-6px_12px_#ffffff]"
+        "p-6 rounded-3xl bg-white shadow-raised scroll-mt-24 transition-shadow duration-300",
+        highlighted && "ring-2 ring-primary/60"
       )}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1">
           <div className="flex flex-col items-start gap-2 mb-2 sm:flex-row sm:gap-3">
-            <h3 className="text-lg font-semibold text-text-primary sm:flex-1">
+            <h3 data-proposal-heading tabIndex={-1} className="text-lg font-semibold text-text-primary sm:flex-1">
               {application.offer?.title || "Proposal"}
             </h3>
             <StatusBadge kind="proposal" status={application.status} />
           </div>
 
-          <div className="flex items-center gap-4 text-sm text-text-secondary mb-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-secondary mb-3">
             {application.offer?.budget && (
               <>
                 <span>Budget: {formatUsdc(application.offer.budget, { compact: true })}</span>
@@ -85,7 +91,7 @@ export function ApplicationCard({ application, onWithdraw }: ApplicationCardProp
             </button>
 
             {application.orderId && ORDER_PROPOSAL_STATUSES.has(application.status) && (
-              <ButtonLink href={`/app/orders/${application.orderId}`} variant="secondary" size="sm">
+              <ButtonLink href={orderRoute(application.orderId)} variant="secondary" size="sm">
                 View order
               </ButtonLink>
             )}

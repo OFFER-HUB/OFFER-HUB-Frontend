@@ -73,7 +73,10 @@ export function AppLayoutClient({ children }: AppLayoutClientProps): React.JSX.E
   useEffect(() => {
     if (!hasHydrated) return;
     if (!isAuthenticated) {
-      router.replace("/login");
+      // Keep the whole link, query included, so a deep link such as
+      // ?highlight= still works after signing in
+      const back = `${window.location.pathname}${window.location.search}`;
+      router.replace(`/login?redirect=${encodeURIComponent(back)}`);
       return;
     }
     if (needsOnboarding) {
